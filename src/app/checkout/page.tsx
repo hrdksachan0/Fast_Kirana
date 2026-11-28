@@ -2,11 +2,12 @@
 import { apiUrl } from '@/lib/api-url';
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { useCart } from '@/hooks/use-cart'
 import { useCartStore } from '@/stores/cart-store'
 import { useUIStore } from '@/stores/ui-store'
 import { toast } from 'sonner'
-import { ShieldCheck } from 'lucide-react'
+import { ShieldCheck, ArrowLeft } from 'lucide-react'
 import { isProductStoreClosed } from '@/lib/utils'
 
 // Hooks
@@ -31,6 +32,7 @@ import { PaymentFailedCodModal } from '@/components/checkout/payment-failed-cod-
 import { CheckoutProcessingOverlay } from '@/components/checkout/checkout-processing-overlay'
 
 export default function CheckoutPage() {
+  const router = useRouter()
   const {
     items,
     removeItem,
@@ -230,27 +232,40 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-6 max-w-5xl space-y-4 sm:space-y-6 pb-24 sm:pb-8">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
-        <div>
-          <h1 className="text-base sm:text-xl font-black text-text-primary tracking-tight">
-            ⚡ Quick Checkout
-          </h1>
-          <p className="text-[11px] text-text-muted mt-0.5">
-            {activeCity ? `${activeCity} fastest local delivery to your doorstep` : 'Fastest local delivery to your doorstep'}
-          </p>
-        </div>
-        <div className="hidden sm:flex items-center gap-1.5 text-xs font-bold text-accent bg-accent/10 px-3 py-1 rounded-full border border-accent/20">
-          <ShieldCheck className="h-4 w-4" />
-          <span>100% Secure Checkout</span>
+    <div className="min-h-screen bg-slate-50/70 dark:bg-zinc-950 pb-32 sm:pb-8">
+      {/* Sticky Blinkit-Style Checkout Header */}
+      <div className="sticky top-0 z-30 md:static bg-white dark:bg-zinc-950 border-b border-zinc-200/80 dark:border-zinc-800/90 px-3 sm:px-4 py-2.5 md:bg-transparent md:border-b-0 md:pt-4">
+        <div className="container mx-auto max-w-5xl flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="md:hidden flex w-8 h-8 rounded-full bg-zinc-100/90 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 items-center justify-center transition-colors cursor-pointer active:scale-90 shrink-0"
+              aria-label="Go back"
+            >
+              <ArrowLeft size={17} className="stroke-[2.4]" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-xl font-black text-text-primary tracking-tight leading-tight">
+                Checkout
+              </h1>
+              <p className="text-[11px] text-text-muted truncate">
+                {activeCity ? `Instant delivery in ${activeCity}` : 'Instant doorstep delivery'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1 text-[10.5px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 rounded-full border border-emerald-200/80 dark:border-emerald-800/60 shrink-0">
+            <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span>100% Secure</span>
+          </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+      <div className="container mx-auto px-3 sm:px-4 pt-3 sm:pt-4 max-w-5xl">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Left: Checkout Details */}
-        <div className="lg:col-span-2 space-y-4 sm:space-y-6">
-          <div className="bg-card border border-border p-3.5 sm:p-5 rounded-2xl shadow-xs space-y-5 sm:space-y-6 animate-fade-in">
+        <div className="lg:col-span-2 space-y-3 sm:space-y-4">
+          <div className="space-y-3 sm:space-y-4 animate-fade-in">
             {/* Delivery Address Section */}
             <CheckoutAddressSection
               addresses={addresses}
@@ -303,12 +318,6 @@ export default function CheckoutPage() {
               freeGiftDetails={pricing.appliedCoupon?.freeGiftDetails}
               offerName={pricing.appliedCoupon?.badgeText || pricing.appliedCoupon?.code}
             />
-
-            {/* Trust Banner */}
-            <div className="flex items-center gap-2 border border-accent/20 bg-accent/5 p-3 rounded-xl text-xs font-semibold text-accent">
-              <ShieldCheck className="h-5 w-5 shrink-0" />
-              <span>100% Secure &amp; Verified Order • Fast &amp; Reliable Delivery</span>
-            </div>
 
             {/* Desktop Proceed-to-Pay Bar (Matches Mobile & Flutter CheckoutBottomBar) */}
             <div className="hidden md:flex items-center justify-between gap-4 border-t border-border/50 pt-5">
@@ -372,6 +381,7 @@ export default function CheckoutPage() {
           distanceKm={pricing.distanceKm}
           grandTotal={pricing.grandTotal}
         />
+      </div>
       </div>
 
       {/* Mobile Sticky Bar */}

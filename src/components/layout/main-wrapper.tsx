@@ -10,6 +10,12 @@ export function MainWrapper({ children }: { children: React.ReactNode }) {
   const hasCartItems = useCartStore((s) => (s?.items?.length || 0) > 0)
   const isCategoryPage = pathname?.startsWith('/category/')
   const isCategoryDetail = Boolean(pathname && pathname.startsWith('/category/') && pathname !== '/category')
+  const isFocusedPostCart = Boolean(
+    pathname?.startsWith('/checkout') ||
+    pathname?.startsWith('/order/') ||
+    pathname?.startsWith('/order-success/') ||
+    pathname?.startsWith('/doorstep-pay/')
+  )
   const isStorefrontPage = pathname?.startsWith('/food/') || pathname?.startsWith('/restaurant') || pathname?.startsWith('/cafe') || pathname?.startsWith('/cart') || pathname?.startsWith('/checkout') || pathname?.startsWith('/account') || isCategoryPage
 
   const isFoodRestaurant = pathname?.startsWith('/food/')
@@ -27,7 +33,7 @@ export function MainWrapper({ children }: { children: React.ReactNode }) {
       hidesFooter ? (hasCartItems ? "pb-36" : "pb-20") : "pb-4",
       isFoodRestaurant
         ? "pt-0"
-        : isCategoryDetail
+        : isCategoryDetail || isFocusedPostCart
         ? "pt-0 md:pt-[72px]"
         : isStorefrontPage
         ? "pt-[52px] md:pt-[72px]"
@@ -36,10 +42,10 @@ export function MainWrapper({ children }: { children: React.ReactNode }) {
       <MotionConfig reducedMotion="user">
         <motion.div
           key={pathname}
-          initial={{ opacity: 0.92, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0.92 }}
+          animate={{ opacity: 1 }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full will-change-transform"
+          className="w-full"
         >
           {children}
         </motion.div>

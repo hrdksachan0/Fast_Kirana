@@ -49,7 +49,7 @@ export function TrackerRiderCard({
                   <>
                     <span>•</span>
                     <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                      {trackingMetrics.isArrived ? 'Arriving now' : `${trackingMetrics.distance} km (${trackingMetrics.eta} mins away)`}
+                      {trackingMetrics.isArrived ? 'Arriving now' : `${trackingMetrics.distance} km away`}
                     </span>
                   </>
                 )}

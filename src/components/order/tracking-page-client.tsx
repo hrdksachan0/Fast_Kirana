@@ -4,7 +4,7 @@ import { apiUrl } from '@/lib/api-url';
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { OrderTracker } from '@/components/order/order-tracker'
-import { Loader2 } from 'lucide-react'
+import { Loader2, ArrowLeft, Home } from 'lucide-react'
 import { supabase } from '@/lib/supabase-client'
 
 interface TrackingPageClientProps {
@@ -181,12 +181,35 @@ export function TrackingPageClient({ orderId, initialOrder }: TrackingPageClient
   }
 
   return (
-    <div className="container mx-auto px-2.5 min-[375px]:px-4 py-4 min-[375px]:py-8 max-w-3xl space-y-6">
-      <div className="flex flex-col gap-4">
-        <h1 className="text-xl md:text-2xl font-black text-text-primary tracking-tight">Track Your Delivery</h1>
+    <div className="min-h-screen bg-slate-50/70 dark:bg-zinc-950 pb-12">
+      {/* Sticky App-Style Tracking Header */}
+      <div className="sticky top-0 z-30 md:static bg-white dark:bg-zinc-950 border-b border-zinc-200/80 dark:border-zinc-800/90 px-3 sm:px-4 py-2.5 md:bg-transparent md:border-b-0 md:pt-4">
+        <div className="container mx-auto max-w-3xl flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link
+              href="/account"
+              className="md:hidden flex w-8 h-8 rounded-full bg-zinc-100/90 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 items-center justify-center transition-colors active:scale-90 shrink-0"
+              aria-label="Back to orders"
+            >
+              <ArrowLeft size={17} className="stroke-[2.4]" />
+            </Link>
+            <h1 className="text-base sm:text-xl font-black text-text-primary tracking-tight truncate">
+              Track Your Delivery
+            </h1>
+          </div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-[11px] font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200/70 transition-colors shrink-0"
+          >
+            <Home size={12} />
+            <span>Home</span>
+          </Link>
+        </div>
       </div>
 
-      {order && <OrderTracker initialOrder={order} companionOrder={companionOrder} isCafeOpen={isCafeOpen} />}
+      <div className="container mx-auto px-2.5 min-[375px]:px-4 pt-3 sm:pt-4 max-w-3xl">
+        {order && <OrderTracker initialOrder={order} companionOrder={companionOrder} isCafeOpen={isCafeOpen} />}
+      </div>
     </div>
   )
 }

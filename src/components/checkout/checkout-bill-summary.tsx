@@ -71,12 +71,12 @@ export function CheckoutBillSummary({
   const totalSavings = totalProductDiscount + couponDiscount
 
   return (
-    <div className="bg-white/80 dark:bg-zinc-900/85 backdrop-blur-md border border-white/60 dark:border-zinc-800/60 p-5 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.02)] h-fit space-y-5">
+    <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 sm:p-5 rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.03)] h-fit space-y-4">
       <h3 className="text-sm font-black text-text-primary border-b border-border/40 pb-2.5 flex items-center justify-between">
         <span className="flex items-center gap-1.5">
           <span>🧾</span> Bill Summary
         </span>
-        <span className="text-xs text-text-muted font-bold">{totalItemsCount} items</span>
+        <span className="text-xs text-text-muted font-bold">{totalItemsCount} {totalItemsCount === 1 ? 'item' : 'items'}</span>
       </h3>
 
       <div className="space-y-2.5 text-xs font-semibold">

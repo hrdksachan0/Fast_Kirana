@@ -55,7 +55,7 @@ export function OrderTracker({
   })
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-3.5 sm:space-y-5 animate-fade-in">
       {/* Kitchen Closed Banner */}
       {isCafeOrder && !isCafeOpen && (order.status === 'PENDING' || order.status === 'CONFIRMED') && (
         <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 p-4 rounded-2xl flex items-start gap-3">
@@ -167,7 +167,7 @@ export function OrderTracker({
 
       {/* Payment Status Reassurance or Pay Online Option */}
       {order.paymentStatus === 'PAID' ? (
-        <div className="p-4 sm:p-5 bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-500/30 rounded-3xl shadow-sm flex items-center gap-3.5">
+        <div className="p-3.5 sm:p-4 bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-500/30 rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex items-center gap-3">
           <div className="h-10 w-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0 border border-emerald-500/20">
             💳
           </div>
@@ -238,7 +238,7 @@ export function OrderTracker({
       />
 
       {/* 5. Destination Card */}
-      <div className="bg-card border border-border p-4 min-[375px]:p-5 rounded-2xl shadow-sm space-y-3">
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.03)] space-y-2.5">
         <h3 className="text-sm font-bold text-text-primary border-b border-border/40 pb-2 flex items-center gap-2">
           <MapPin className="h-4 w-4 text-primary" />
           {order.deliveryMethod === 'PICKUP' ? 'Pickup Location' : 'Delivery Destination'}

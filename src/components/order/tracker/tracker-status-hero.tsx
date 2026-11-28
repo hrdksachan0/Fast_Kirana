@@ -192,7 +192,7 @@ export function TrackerStatusHero({
               : order.status === 'PACKED'
               ? 'Items packed safely. Waiting for rider pickup.'
               : (order.status === 'ADMIN_PENDING' || combinedStatus === 'ADMIN_PENDING')
-              ? 'Our team is reviewing your order details. Verification takes less than 2 minutes.'
+              ? 'Our team is quickly reviewing your order details right now.'
               : 'Your order is being freshly prepared with hygiene checks.'}
           </p>
         </div>

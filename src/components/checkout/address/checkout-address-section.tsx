@@ -150,26 +150,22 @@ export function CheckoutAddressSection({
         <div id="address-section" className="space-y-3 scroll-mt-24">
           {/* Primary Active Delivery Card (App-Style Full-Width Clean Layout) */}
           {!showNewAddressForm && selectedAddress && (
-            <div className="rounded-[18px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 sm:p-4 relative overflow-hidden transition-all shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-2.5">
+            <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 sm:p-4 relative overflow-hidden transition-all shadow-[0_1px_4px_rgba(0,0,0,0.03)] space-y-2">
               {/* Row 1: Icon + Label + Default Badge (Left) | Change Button (Right) */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className={cn('w-9 h-9 rounded-xl border flex items-center justify-center shrink-0', getAddressIconBg(selectedAddress.label))}>
+                  <div className={cn('w-8 h-8 rounded-xl border flex items-center justify-center shrink-0', getAddressIconBg(selectedAddress.label))}>
                     {getAddressIcon(selectedAddress.label)}
                   </div>
-                  <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                    <span className="font-black text-[14px] text-[#0F172A] dark:text-white leading-none">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-black text-[14px] text-[#0F172A] dark:text-white leading-none truncate">
                       {selectedAddress.label || 'Home'}
                     </span>
                     {selectedAddress.isDefault && (
-                      <span className="text-[9.5px] font-extrabold text-[#E20A22] dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded-[6px] border border-rose-200/80 dark:border-rose-800/60 leading-none">
+                      <span className="text-[9.5px] font-extrabold text-[#E20A22] dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded-[6px] border border-rose-200/80 dark:border-rose-800/60 leading-none shrink-0">
                         Default
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1 text-[9.5px] font-extrabold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-[6px] border border-emerald-200/80 dark:border-emerald-800/60 leading-none whitespace-nowrap">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      Express
-                    </span>
                   </div>
                 </div>
 
@@ -210,7 +206,7 @@ export function CheckoutAddressSection({
                       <button
                         type="button"
                         onClick={() => setIsAdjustingPin(true)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[9px] text-[11px] font-extrabold text-[#E20A22] dark:text-rose-400 bg-rose-50 dark:bg-rose-950/35 hover:bg-rose-100/80 dark:hover:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/60 transition-colors cursor-pointer whitespace-nowrap active:scale-95"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#E20A22] dark:text-rose-400 hover:underline transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <MapPin className="h-3 w-3 stroke-[2.5] shrink-0" />
                         <span>{isDefaultOrMissingPin ? 'Set House Pin' : 'Adjust Pin'}</span>
@@ -274,19 +270,14 @@ export function CheckoutAddressSection({
                 }
 
                 return (
-                  <div className="rounded-[12px] bg-emerald-50/75 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/50 px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-zinc-200">
-                      <Check className="w-3.5 h-3.5 text-[#16A34A] stroke-[2.8] shrink-0" />
-                      <span className="tabular-nums">
-                        <strong className="text-[#15803D] dark:text-emerald-400">{addrDist.toFixed(1)} km</strong> away
-                      </span>
-                      <span className="text-slate-300 dark:text-zinc-600">•</span>
-                      <span>
-                        Fee <strong className="text-slate-900 dark:text-white">₹{currentFee}</strong> (Free ₹{currentThreshold}+)
-                      </span>
-                    </div>
-                    <span className="text-[9.5px] font-black uppercase px-1.5 py-0.5 rounded-[5px] bg-white dark:bg-zinc-900 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70 shrink-0">
-                      Tier {currentTier}
+                  <div className="rounded-xl bg-emerald-50/75 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-800/50 px-2.5 py-1.5 flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-zinc-200">
+                    <Check className="w-3.5 h-3.5 text-[#16A34A] stroke-[2.8] shrink-0" />
+                    <span className="tabular-nums">
+                      <strong className="text-[#15803D] dark:text-emerald-400">{addrDist.toFixed(1)} km</strong> away
+                    </span>
+                    <span className="text-slate-300 dark:text-zinc-600">•</span>
+                    <span>
+                      Fee <strong className="text-slate-900 dark:text-white">₹{currentFee}</strong> (Free ₹{currentThreshold}+)
                     </span>
                   </div>
                 )

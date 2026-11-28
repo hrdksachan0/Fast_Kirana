@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { toast } from 'sonner'
 import type { CartItem } from '@/stores/cart-store'
-import { isCafeProduct, isProductStoreClosed } from '@/lib/utils'
+import { useUIStore } from '@/stores/ui-store'
+import { isCafeProduct } from '@/lib/utils'
 
 export function EmptyCartScreen() {
   return (
@@ -83,12 +84,13 @@ export function InventoryIssueScreen({
         >
           Remove Out-of-Stock Items & Proceed
         </button>
-        <Link
-          href="/cart"
-          className="w-full px-6 py-3 bg-muted text-text-primary font-black text-xs rounded-full hover:bg-muted/80 transition-all text-center"
+        <button
+          type="button"
+          onClick={() => useUIStore.getState().setCartOpen(true)}
+          className="w-full px-6 py-3 bg-muted text-text-primary font-black text-xs rounded-full hover:bg-muted/80 transition-all text-center cursor-pointer"
         >
-          Go Back to Cart
-        </Link>
+          Open Cart
+        </button>
       </div>
     </div>
   )
@@ -155,12 +157,13 @@ export function StoreClosedScreen({ closedItems, removeItem }: StoreClosedScreen
         >
           Remove Closed Items & Proceed
         </button>
-        <Link
-          href="/cart"
-          className="px-6 py-3 bg-primary text-white font-black text-xs rounded-full hover:bg-primary/95 transition-all shadow-md active:scale-98 text-center"
+        <button
+          type="button"
+          onClick={() => useUIStore.getState().setCartOpen(true)}
+          className="px-6 py-3 bg-muted text-text-primary font-black text-xs rounded-full hover:bg-muted/80 transition-all active:scale-98 text-center cursor-pointer"
         >
-          Go Back to Cart
-        </Link>
+          Open Cart
+        </button>
         <Link
           href="/"
           className="px-6 py-3 border-2 border-border text-text-secondary font-black text-xs rounded-full hover:bg-muted/30 transition-all active:scale-98 text-center"

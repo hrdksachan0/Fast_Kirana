@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { ShoppingBag } from 'lucide-react'
 import type { CartItem } from '@/stores/cart-store'
+import { useUIStore } from '@/stores/ui-store'
 import { formatPrice } from '@/lib/formatters'
 import { BogoCartGiftCard } from '@/components/cart/bogo-cart-gift-card'
 
@@ -21,25 +21,31 @@ export function CheckoutCartReview({
   freeGiftDetails,
   offerName,
 }: CheckoutCartReviewProps) {
+  const setCartOpen = useUIStore((s) => s.setCartOpen)
+
   return (
-    <div className="border-t border-border/40 pt-4 space-y-3">
+    <div className="space-y-2">
       {freeGiftDetails && (
-        <div className="mb-3">
+        <div className="mb-2">
           <BogoCartGiftCard giftItem={freeGiftDetails} offerName={offerName || 'BOGO Deal'} />
         </div>
       )}
 
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-black text-text-primary flex items-center gap-2">
+      <div className="flex items-center justify-between px-0.5">
+        <h3 className="text-xs sm:text-sm font-black text-text-primary flex items-center gap-1.5">
           <ShoppingBag className="h-4 w-4 text-primary" />
           <span>Order Items ({items.length})</span>
         </h3>
-        <Link href="/cart" className="text-xs font-bold text-primary hover:underline">
+        <button
+          type="button"
+          onClick={() => setCartOpen(true)}
+          className="text-xs font-bold text-primary hover:underline cursor-pointer"
+        >
           Edit Cart
-        </Link>
+        </button>
       </div>
 
-      <div className="rounded-2xl border border-border/70 bg-muted/10 p-3 sm:p-4 space-y-3">
+      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 sm:p-4 space-y-2.5 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
         <div className="divide-y divide-border/40">
           {items.map((item) => (
             <div
@@ -77,7 +83,7 @@ export function CheckoutCartReview({
             <span className="text-sm shrink-0">📝</span>
             <input
               type="text"
-              placeholder="Add delivery instructions (e.g. Ring bell, leave at door)..."
+              placeholder="Delivery instructions (e.g. Ring bell)..."
               value={cookingInstruction}
               onChange={(e) => setCookingInstruction(e.target.value)}
               className="w-full text-xs font-semibold bg-transparent placeholder:text-text-muted/60 focus:outline-none"

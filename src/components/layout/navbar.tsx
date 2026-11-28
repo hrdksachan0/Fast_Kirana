@@ -57,6 +57,12 @@ export function Navbar() {
   const campaign = useCampaign(campaignStoreId, pathname === '/')
   const isCategoryPage = pathname?.startsWith('/category/')
   const isCategoryDetail = Boolean(pathname && pathname.startsWith('/category/') && pathname !== '/category')
+  const isFocusedPostCart = Boolean(
+    pathname?.startsWith('/checkout') ||
+    pathname?.startsWith('/order/') ||
+    pathname?.startsWith('/order-success/') ||
+    pathname?.startsWith('/doorstep-pay/')
+  )
   const isStorefrontPage = pathname?.startsWith('/food/') || pathname?.startsWith('/restaurant') || pathname?.startsWith('/cafe') || pathname?.startsWith('/cart') || pathname?.startsWith('/checkout') || pathname?.startsWith('/account') || isCategoryPage
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -361,7 +367,7 @@ export function Navbar() {
         data-site-navbar
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-colors duration-200 border-b bg-white dark:bg-zinc-950",
-          isCategoryDetail && "hidden md:block",
+          (isCategoryDetail || isFocusedPostCart) && "hidden md:block",
           isScrolled
             ? "border-zinc-200/80 dark:border-zinc-800/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] py-2"
             : "border-zinc-100 dark:border-zinc-900 py-2"

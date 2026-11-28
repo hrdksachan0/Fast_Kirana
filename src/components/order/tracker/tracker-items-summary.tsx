@@ -27,7 +27,7 @@ export function TrackerItemsSummary({
 }: TrackerItemsSummaryProps) {
   const isSecretGift = (order.notes || '').includes('SECRET GIFT')
   return (
-    <div className="bg-white dark:bg-zinc-900 border border-border/60 p-5 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-4">
+    <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.03)] space-y-3.5">
       <div className="flex items-center gap-2 border-b border-dashed border-border/60 pb-3">
         <span className="text-lg">🧾</span>
         <div>
