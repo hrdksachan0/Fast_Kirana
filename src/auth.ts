@@ -37,7 +37,7 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
         try {
           const dbUser = await prisma.user.findUnique({
             where: { id: token.id as string },
-            select: { role: true, assignedRestaurantId: true, assignedStoreId: true, phone: true, isBlocked: true, deletedAt: true }
+            select: { role: true, assignedRestaurantId: true, assignedStoreId: true, phone: true, isBlocked: true, deletedAt: true, passwordHash: true }
           })
           if (!dbUser || dbUser.isBlocked || dbUser.deletedAt !== null) {
             const rawToken = token as Record<string, unknown>
@@ -45,6 +45,15 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
             rawToken.isBlocked = true
             session.user = null as any
             return session
+          }
+          const dbPwdVer = dbUser.passwordHash ? String(dbUser.passwordHash).slice(-10) : null
+          const dbRoleUpper = String(dbUser.role || 'USER').toUpperCase()
+          if ((dbRoleUpper === 'ADMIN' || dbRoleUpper === 'SUPER_ADMIN') && dbPwdVer && token.pwdVer && token.pwdVer !== dbPwdVer) {
+            session.user = null as any
+            return session
+          }
+          if (!token.pwdVer && dbPwdVer) {
+            token.pwdVer = dbPwdVer
           }
           token.role = dbUser.role as any
           token.assignedRestaurantId = dbUser.assignedRestaurantId
@@ -71,6 +80,7 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
         session.user.phone = token.phone as string
         session.user.assignedRestaurantId = token.assignedRestaurantId as string
         session.user.assignedStoreId = token.assignedStoreId as string
+        ;(session.user as any).pwdVer = (token.pwdVer as string | null) ?? null
         if (token.email) {
           session.user.email = token.email as string
         }
@@ -80,7 +90,6 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
           const secretStr = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || ''
           if (secretStr && token.id) {
             const secret = new TextEncoder().encode(secretStr)
-            const expSeconds = 30 * 24 * 60 * 60 // 30 days
             const fastToken = await new SignJWT({
               id: token.id,
               sub: token.id,
@@ -89,10 +98,11 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
               phone: (token.phone || (session.user as any)?.phone || null) as string | null,
               assignedRestaurantId: (token.assignedRestaurantId || null) as string | null,
               assignedStoreId: (token.assignedStoreId || null) as string | null,
+              pwdVer: (token.pwdVer || null) as string | null,
             })
               .setProtectedHeader({ alg: 'HS256' })
               .setIssuedAt()
-              .setExpirationTime('30d')
+              .setExpirationTime(isRoleAdmin ? '12h' : '30d')
               .sign(secret)
 
             session.fastapiToken = fastToken

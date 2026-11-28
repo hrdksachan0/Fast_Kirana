@@ -189,6 +189,16 @@ export function AdminDashboard({
 }: AdminDashboardProps) {
   const { data: session } = useSession()
   const activeUser = session?.user || serverUser
+
+  useEffect(() => {
+    const fastToken = (session as any)?.fastapiToken || (session?.user as any)?.fastapiToken
+    if (fastToken && typeof window !== 'undefined') {
+      localStorage.setItem('fastapi_token', fastToken)
+      localStorage.setItem('fastkirana_token', fastToken)
+      document.cookie = `fastapi_token=${fastToken}; path=/; max-age=43200; SameSite=Lax; Secure`
+      document.cookie = `fastkirana_token=${fastToken}; path=/; max-age=43200; SameSite=Lax; Secure`
+    }
+  }, [session])
   const sessionUserId = (activeUser as any)?.id || ''
   const sessionUserRole = activeUser?.role || ''
   const sessionUserEmail = ((activeUser as any)?.email || '').toLowerCase().trim()
