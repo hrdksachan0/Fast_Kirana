@@ -146,10 +146,10 @@ async def get_current_user(
             # Admin Session & OTP Protection Guards:
             is_supabase_otp = user.get("aud") == "authenticated"
             is_store_ops_admin = (
-                (db_user.email or "").lower().strip() == "yuviyadav277@gmail.com"
-                or re.sub(r"\D", "", db_user.phone or "")[-10:] == "7054470303"
+                (db_user.email or "").lower().strip() == "hardiksachan26@gmail.com"
+                or re.sub(r"\D", "", db_user.phone or "")[-10:] == "8112849854"
             )
-            # 1) Shared Store Ops Admin (yuviyadav277@gmail.com / 7054470303) cannot authenticate via Supabase OTP
+            # 1) Shared Store Ops Admin (hardiksachan26@gmail.com / 8112849854) cannot authenticate via Supabase OTP
             if is_supabase_otp and is_store_ops_admin:
                 logger.warning(f"[AUTH_REVOKED] Supabase OTP blocked for Store Ops Admin user_id={db_user.id}")
                 return None
@@ -684,7 +684,7 @@ async def login(
     if raw_identifier == "superadmin":
         raw_identifier = "yuvrajyadavgtm26@gmail.com"
     elif raw_identifier == "admin":
-        raw_identifier = "yuviyadav277@gmail.com"
+        raw_identifier = "hardiksachan26@gmail.com"
 
     # Check if identifier is an Indian phone number
     clean_digits = re.sub(r"\D", "", raw_identifier)
@@ -745,9 +745,9 @@ async def login(
             ))
             await db.commit()
 
-            # Send 2FA OTP to personal WhatsApp (never shared store phone 7054470303; fallback to Super Admin +919170942500)
+            # Send 2FA OTP to personal WhatsApp (never shared store phone 8112849854; fallback to Super Admin +917054470303)
             user_phone_digits = re.sub(r"\D", "", user.phone or "")[-10:]
-            target_phone = f"+91{user_phone_digits}" if (len(user_phone_digits) == 10 and user_phone_digits != "7054470303") else "+919170942500"
+            target_phone = f"+91{user_phone_digits}" if (len(user_phone_digits) == 10 and user_phone_digits != "8112849854") else "+917054470303"
             await send_whatsapp_otp(target_phone, otp_2fa)
             channel_label = f"+91 ******{target_phone[-4:]}"
             from fastapi.responses import JSONResponse
@@ -977,7 +977,7 @@ async def send_otp(
     if not phone or len(phone) != 10 or phone[0] < '6':
         raise HTTPException(status_code=400, detail="Invalid Indian phone number")
 
-    if phone == "7054470303":
+    if phone == "8112849854":
         raise HTTPException(
             status_code=403,
             detail="OTP login is disabled for Store Ops Admin. Please sign in with password."
@@ -1096,7 +1096,7 @@ async def verify_otp(
     phone = normalize_phone(raw_ident)
     entered_otp = "".join(c for c in (body.otp or "") if c.isdigit())
 
-    if phone == "7054470303":
+    if phone == "8112849854":
         raise HTTPException(
             status_code=403,
             detail="OTP login is disabled for Store Ops Admin. Please sign in with password."
@@ -1566,7 +1566,7 @@ async def check_email(
     if normalized_email == "superadmin":
         normalized_email = "yuvrajyadavgtm26@gmail.com"
     if normalized_email == "admin":
-        normalized_email = "yuviyadav277@gmail.com"
+        normalized_email = "hardiksachan26@gmail.com"
 
     clean_digits = re.sub(r"\D", "", trimmed)
     is_phone = len(clean_digits) == 10 or (len(clean_digits) > 10 and clean_digits.startswith("91") and len(clean_digits) == 12)

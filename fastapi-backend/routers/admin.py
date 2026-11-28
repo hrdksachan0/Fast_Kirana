@@ -1658,7 +1658,7 @@ async def admin_update_user(
 
         # Root admin downgrade safeguard
         is_root_admin = (
-            user.email in ["yuviyadav277@gmail.com", "yuvrajyadavgtm26@gmail.com"]
+            user.email in ["hardiksachan26@gmail.com", "yuvrajyadavgtm26@gmail.com"]
             or (user.phone and ("7054470303" in user.phone or "9170942500" in user.phone))
         )
         if is_root_admin and role_str != Role.ADMIN.value:

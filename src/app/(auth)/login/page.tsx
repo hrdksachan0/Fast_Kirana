@@ -17,7 +17,7 @@ const getRoleRedirect = (role: string, email: string, callbackUrl: string) => {
   
   const isMaster =
     role === 'ADMIN' ||
-    cleanEmail === 'yuviyadav277@gmail.com' ||
+    cleanEmail === 'hardiksachan26@gmail.com' ||
     cleanEmail === 'yuvrajyadavgtm26@gmail.com' ||
     cleanEmail.startsWith('admin') ||
     cleanEmail.startsWith('superadmin') ||
@@ -159,7 +159,7 @@ function LoginForm() {
     const isInputPhone = isPhoneNumber(email)
     let normalizedInput = isInputPhone ? normalizePhoneNumber(email) : email.toLowerCase().trim()
     if (normalizedInput === 'superadmin') normalizedInput = 'yuvrajyadavgtm26@gmail.com'
-    if (normalizedInput === 'admin') normalizedInput = 'yuviyadav277@gmail.com'
+    if (normalizedInput === 'admin') normalizedInput = 'hardiksachan26@gmail.com'
 
     // Instant WhatsApp OTP: Skip redundant email/check round-trip for 10-digit mobile numbers
     if (loginType === 'WHATSAPP' || isInputPhone) {

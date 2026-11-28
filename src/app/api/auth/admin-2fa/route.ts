@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (input.toLowerCase() === 'superadmin') input = 'yuvrajyadavgtm26@gmail.com'
-    if (input.toLowerCase() === 'admin') input = 'yuviyadav277@gmail.com'
+    if (input.toLowerCase() === 'admin') input = 'hardiksachan26@gmail.com'
 
     const isPhone = isValidIndianPhone(input)
     const normPhone = normalizePhone(input)
@@ -98,17 +98,17 @@ export async function POST(request: NextRequest) {
     }
 
     const userPhoneDigits = getLast10Digits(user.phone || '')
-    // Never send 2FA OTP to the shared store phone (7054470303); send to personal WhatsApp or Super Admin fallback
-    if (userPhoneDigits.length === 10 && userPhoneDigits !== '7054470303') {
+    // Never send 2FA OTP to the shared store phone (8112849854); send to personal WhatsApp or Super Admin fallback
+    if (userPhoneDigits.length === 10 && userPhoneDigits !== '8112849854') {
       const sent = await sendWhatsAppOtp(`+91${userPhoneDigits}`, otp).catch(() => false)
       if (sent) {
         channels.push(`+91 ******${userPhoneDigits.slice(-4)}`)
       }
     } else if (channels.length === 0) {
-      // Fallback: route 2FA OTP to owner's personal WhatsApp (+919170942500)
-      const sent = await sendWhatsAppOtp('+919170942500', otp).catch(() => false)
+      // Fallback: route 2FA OTP to owner's personal WhatsApp (+917054470303)
+      const sent = await sendWhatsAppOtp('+917054470303', otp).catch(() => false)
       if (sent) {
-        channels.push('+91 ******2500')
+        channels.push('+91 ******0303')
       }
     }
 

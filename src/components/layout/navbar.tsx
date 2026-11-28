@@ -104,7 +104,7 @@ export function Navbar() {
     if (
       (role as string) === 'ADMIN' ||
       (role as string) === 'SUPER_ADMIN' ||
-      email === 'yuviyadav277@gmail.com' ||
+      email === 'hardiksachan26@gmail.com' ||
       email === 'yuvrajyadavgtm26@gmail.com'
     ) {
       return '/admin'

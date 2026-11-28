@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
     let normalizedEmail = trimmed.toLowerCase()
 
     if (normalizedEmail === 'superadmin') normalizedEmail = 'yuvrajyadavgtm26@gmail.com'
-    if (normalizedEmail === 'admin') normalizedEmail = 'yuviyadav277@gmail.com'
+    if (normalizedEmail === 'admin') normalizedEmail = 'hardiksachan26@gmail.com'
 
     const isPhone = isValidIndianPhone(trimmed)
     const phoneDigits = isPhone ? getLast10Digits(trimmed) : ''
@@ -87,10 +87,10 @@ export async function POST(request: NextRequest) {
       for (const u of matchingUsers) {
         if (u.email) candidateEmails.add(u.email.toLowerCase())
       }
-      if (phoneDigits === '9170942500') {
+      if (phoneDigits === '7054470303') {
         candidateEmails.add('yuvrajyadavgtm26@gmail.com')
       }
-      if (phoneDigits === '7054470303') {
+      if (phoneDigits === '8112849854') {
         return NextResponse.json(
           { error: 'OTP login is disabled for Store Ops Admin. Please sign in with your admin password.' },
           { status: 403 }
@@ -107,8 +107,8 @@ export async function POST(request: NextRequest) {
       }
 
       const canonicalUser = matchingUsers.find(u =>
-        (phoneDigits === '9170942500' && u.email === 'yuvrajyadavgtm26@gmail.com') ||
-        (phoneDigits === '7054470303' && u.email === 'yuviyadav277@gmail.com') ||
+        (phoneDigits === '7054470303' && u.email === 'yuvrajyadavgtm26@gmail.com') ||
+        (phoneDigits === '8112849854' && u.email === 'hardiksachan26@gmail.com') ||
         (phoneDigits === '9696678006' && u.email === 'admin.hub-224122@fastkirana.in') ||
         (phoneDigits === '8565935405' && u.email === 'picker@fastkirana.com') ||
         u.role === 'PICKER' ||
@@ -198,7 +198,7 @@ export async function POST(request: NextRequest) {
     const isRootAdmin = (
       phoneDigits === '7054470303' || 
       phoneDigits === '9170942500' || 
-      user.email === 'yuviyadav277@gmail.com' || 
+      user.email === 'hardiksachan26@gmail.com' || 
       user.email === 'yuvrajyadavgtm26@gmail.com' ||
       user.phone?.includes('7054470303') ||
       user.phone?.includes('9170942500')

@@ -120,7 +120,7 @@ async def request_admin_export_otp(
     await db.commit()
 
     phone_digits = re.sub(r"\D", "", actor.get("phone") or "")[-10:]
-    target_phone = f"+91{phone_digits}" if (len(phone_digits) == 10 and phone_digits != "7054470303") else "+919170942500"
+    target_phone = f"+91{phone_digits}" if (len(phone_digits) == 10 and phone_digits != "8112849854") else "+917054470303"
     await send_whatsapp_otp(target_phone, otp_code)
     return {
         "sent": True,
@@ -1618,7 +1618,7 @@ async def admin_update_user(
         ) if clean_user_phone else None
         is_root_admin = (
             (sa_res.scalars().first() is not None if sa_res else False)
-            or user.email in ["yuviyadav277@gmail.com", "yuvrajyadavgtm26@gmail.com"]
+            or user.email in ["hardiksachan26@gmail.com", "yuvrajyadavgtm26@gmail.com"]
         )
         if is_root_admin and new_role_upper != "ADMIN":
             raise HTTPException(status_code=403, detail="Root Admin accounts cannot be downgraded")

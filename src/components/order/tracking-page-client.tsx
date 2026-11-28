@@ -3,9 +3,11 @@ import { apiUrl } from '@/lib/api-url';
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { OrderTracker } from '@/components/order/order-tracker'
 import { Loader2, ArrowLeft, Home } from 'lucide-react'
 import { supabase } from '@/lib/supabase-client'
+import { useSwipeBack } from '@/components/shared/swipe-back-wrapper'
 
 interface TrackingPageClientProps {
   orderId: string
@@ -13,6 +15,16 @@ interface TrackingPageClientProps {
 }
 
 export function TrackingPageClient({ orderId, initialOrder }: TrackingPageClientProps) {
+  const router = useRouter()
+  const { swipeHandlers, swipeStyle } = useSwipeBack({
+    onBack: () => {
+      if (typeof window !== 'undefined' && window.history.length > 1) {
+        router.back()
+      } else {
+        router.push('/account')
+      }
+    },
+  })
   const [order, setOrder] = useState<any>(initialOrder || null)
   const orderRef = useRef<any>(initialOrder || null)
   orderRef.current = order
@@ -181,7 +193,7 @@ export function TrackingPageClient({ orderId, initialOrder }: TrackingPageClient
   }
 
   return (
-    <div className="bg-slate-50/70 dark:bg-zinc-950 pb-4">
+    <div {...swipeHandlers} style={swipeStyle} className="bg-slate-50/70 dark:bg-zinc-950 pb-4">
       {/* Sticky App-Style Tracking Header */}
       <div className="sticky top-0 z-30 md:static bg-white dark:bg-zinc-950 border-b border-zinc-200/80 dark:border-zinc-800/90 px-3 sm:px-4 py-2.5 md:bg-transparent md:border-b-0 md:pt-4">
         <div className="container mx-auto max-w-3xl flex items-center justify-between gap-3">

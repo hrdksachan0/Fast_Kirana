@@ -22,6 +22,7 @@ import { isProductEligibleForCoupon } from '@/lib/coupon-rules'
 import { CartBillBreakdown } from '@/components/cart/cart-bill-summary'
 import { CartCouponSection } from '@/components/cart/cart-coupon-section'
 import { CartDrawerItem } from '@/components/cart/cart-drawer-item'
+import { useSwipeBack } from '@/components/shared/swipe-back-wrapper'
 
 export function CartDrawer() {
   const isOpen = useUIStore((s) => s.isCartOpen)
@@ -500,10 +501,32 @@ export function CartDrawer() {
   }
 
   const [mounted, setMounted] = useState(false)
+  const { swipeHandlers, swipeStyle } = useSwipeBack({
+    enabled: isOpen && isMobile,
+    onBack: () => setCartOpen(false),
+  })
 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  // Support Android/browser native back gesture to close full-page Cart instead of leaving the page
+  useEffect(() => {
+    if (!isOpen || !isMobile || typeof window === 'undefined') return
+    let closedByPop = false
+    window.history.pushState({ fkCartOpen: true }, '')
+    const handlePopState = () => {
+      closedByPop = true
+      setCartOpen(false)
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => {
+      window.removeEventListener('popstate', handlePopState)
+      if (!closedByPop && window.history.state?.fkCartOpen) {
+        window.history.back()
+      }
+    }
+  }, [isOpen, isMobile, setCartOpen])
 
   // Prevent body scroll when drawer is open
   useEffect(() => {
@@ -537,6 +560,8 @@ export function CartDrawer() {
             animate={{ y: 0, x: 0 }}
             exit={isMobile ? { y: '100%', x: 0 } : { x: '100%', y: 0 }}
             transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+            {...swipeHandlers}
+            style={swipeStyle}
             className="gpu-accelerated fixed inset-0 sm:left-auto sm:right-0 sm:top-0 sm:bottom-0 z-[70] h-[100dvh] max-h-[100dvh] sm:h-full w-full max-w-full sm:w-[420px] bg-white dark:bg-zinc-950 rounded-none shadow-2xl flex flex-col focus:outline-none sm:border-l border-zinc-100 dark:border-zinc-900/50 overflow-hidden"
           >
             {/* Header */}

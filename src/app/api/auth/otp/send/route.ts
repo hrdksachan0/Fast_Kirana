@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     const getNormalizedPhone = (val: string) => normalizePhone(val)
 
     if (normalizedEmail === 'superadmin') normalizedEmail = 'yuvrajyadavgtm26@gmail.com'
-    if (normalizedEmail === 'admin') normalizedEmail = 'yuviyadav277@gmail.com'
+    if (normalizedEmail === 'admin') normalizedEmail = 'hardiksachan26@gmail.com'
 
     const phoneDigits = isPhoneNumber(trimmed) ? getLast10Digits(trimmed) : null
 

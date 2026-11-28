@@ -315,8 +315,8 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
         const cleanDigits = rawPhoneInput ? getLast10Digits(rawPhoneInput) : ''
         const normalizedPhone = cleanDigits ? `+91${cleanDigits}` : ''
 
-        // Security: Shared Store Ops Admin (+917054470303 / yuviyadav277@gmail.com) must use password login, never OTP
-        if (cleanDigits === '7054470303' || email === 'yuviyadav277@gmail.com' || email === 'admin') {
+        // Security: Shared Store Ops Admin (+918112849854 / hardiksachan26@gmail.com) must use password login, never OTP
+        if (cleanDigits === '8112849854' || email === 'hardiksachan26@gmail.com' || email === 'admin') {
           return null
         }
 
@@ -444,7 +444,7 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
             phone: user.phone,
             role: user.role,
           }) ||
-          cleanDigits === '7054470303' ||
+          cleanDigits === '8112849854' ||
           cleanDigits === '9170942500' ||
           isRootAdminAccount({ email })
 
