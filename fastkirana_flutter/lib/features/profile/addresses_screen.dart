@@ -163,10 +163,10 @@ class AddressesScreen extends ConsumerWidget {
                     confirmLabel: 'Delete',
                     icon: Icons.delete_outline_rounded,
                   );
-                  if (confirmed == true) {
+                  if (confirmed == true && context.mounted) {
                     try {
                       await ref.read(addressRepositoryProvider).deleteAddress(addr.id);
-                      ref.invalidate(addressesProvider);
+                      if (context.mounted) ref.invalidate(addressesProvider);
                     } catch (e) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(

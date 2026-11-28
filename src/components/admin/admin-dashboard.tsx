@@ -2,6 +2,7 @@
 import { apiUrl } from '@/lib/api-url';
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
+import dynamic from 'next/dynamic'
 import { useSession } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 import {
@@ -14,23 +15,32 @@ import { DashboardStatsCards } from '@/components/admin/dashboard/stats-cards'
 import { BottleneckBanner } from '@/components/admin/dashboard/bottleneck-banner'
 import { StoreControlBar } from '@/components/admin/dashboard/store-control-bar'
 import { OrderManagementTab } from '@/components/admin/dashboard/OrderManagementTab'
-import { AdminInventoryHubTab } from '@/components/admin/dashboard/AdminInventoryHubTab'
-import { RiderDispatchPanel } from '@/components/admin/dashboard/RiderDispatchPanel'
-import { AdminReportsTab } from '@/components/admin/dashboard/AdminReportsTab'
-import { AdminDarkStoresTab } from '@/components/admin/dashboard/AdminDarkStoresTab'
-import { UsersTab } from '@/components/admin/users-tab'
-import { CouponsTab } from '@/components/admin/coupons-tab'
-import { ReviewsTab } from '@/components/admin/reviews-tab'
-import { BannersTab } from '@/components/admin/banners-tab'
-import { PushNotificationsTab } from '@/components/admin/push-notifications-tab'
-import { FlashDealsTab } from '@/components/admin/flash-deals-tab'
-import { RestaurantConsoleTab } from '@/components/admin/restaurant-console-tab'
-import { VendorConsoleTab } from '@/components/admin/vendor-console-tab'
-import { PriceHistoryTab } from '@/components/admin/price-history-tab'
-import { GiftingStoreTab } from '@/components/admin/gifting-store-tab'
-import { HomeLayoutTab } from '@/components/admin/home-layout-tab'
-import { FinancialSummary } from '@/components/admin/dashboard/FinancialSummary'
-import { WhatsAppAlertModal } from '@/components/admin/dashboard/whatsapp-alert-modal'
+
+const TabLoadingFallback = () => (
+  <div className="w-full rounded-2xl border border-border/70 bg-card p-8 flex items-center justify-center gap-2.5 text-xs font-bold text-text-secondary">
+    <span className="h-4 w-4 rounded-full border-2 border-[#E20A22] border-t-transparent animate-spin" />
+    <span>Loading workspace...</span>
+  </div>
+)
+
+// Lazy-load secondary heavy admin tabs so /admin initial bundle stays ultra-fast
+const AdminInventoryHubTab = dynamic(() => import('@/components/admin/dashboard/AdminInventoryHubTab').then(m => m.AdminInventoryHubTab), { ssr: false, loading: TabLoadingFallback })
+const RiderDispatchPanel = dynamic(() => import('@/components/admin/dashboard/RiderDispatchPanel').then(m => m.RiderDispatchPanel), { ssr: false, loading: TabLoadingFallback })
+const AdminReportsTab = dynamic(() => import('@/components/admin/dashboard/AdminReportsTab').then(m => m.AdminReportsTab), { ssr: false, loading: TabLoadingFallback })
+const AdminDarkStoresTab = dynamic(() => import('@/components/admin/dashboard/AdminDarkStoresTab').then(m => m.AdminDarkStoresTab), { ssr: false, loading: TabLoadingFallback })
+const UsersTab = dynamic(() => import('@/components/admin/users-tab').then(m => m.UsersTab), { ssr: false, loading: TabLoadingFallback })
+const CouponsTab = dynamic(() => import('@/components/admin/coupons-tab').then(m => m.CouponsTab), { ssr: false, loading: TabLoadingFallback })
+const ReviewsTab = dynamic(() => import('@/components/admin/reviews-tab').then(m => m.ReviewsTab), { ssr: false, loading: TabLoadingFallback })
+const BannersTab = dynamic(() => import('@/components/admin/banners-tab').then(m => m.BannersTab), { ssr: false, loading: TabLoadingFallback })
+const PushNotificationsTab = dynamic(() => import('@/components/admin/push-notifications-tab').then(m => m.PushNotificationsTab), { ssr: false, loading: TabLoadingFallback })
+const FlashDealsTab = dynamic(() => import('@/components/admin/flash-deals-tab').then(m => m.FlashDealsTab), { ssr: false, loading: TabLoadingFallback })
+const RestaurantConsoleTab = dynamic(() => import('@/components/admin/restaurant-console-tab').then(m => m.RestaurantConsoleTab), { ssr: false, loading: TabLoadingFallback })
+const VendorConsoleTab = dynamic(() => import('@/components/admin/vendor-console-tab').then(m => m.VendorConsoleTab), { ssr: false, loading: TabLoadingFallback })
+const PriceHistoryTab = dynamic(() => import('@/components/admin/price-history-tab').then(m => m.PriceHistoryTab), { ssr: false, loading: TabLoadingFallback })
+const GiftingStoreTab = dynamic(() => import('@/components/admin/gifting-store-tab').then(m => m.GiftingStoreTab), { ssr: false, loading: TabLoadingFallback })
+const HomeLayoutTab = dynamic(() => import('@/components/admin/home-layout-tab').then(m => m.HomeLayoutTab), { ssr: false, loading: TabLoadingFallback })
+const FinancialSummary = dynamic(() => import('@/components/admin/dashboard/FinancialSummary').then(m => m.FinancialSummary), { ssr: false, loading: TabLoadingFallback })
+const WhatsAppAlertModal = dynamic(() => import('@/components/admin/dashboard/whatsapp-alert-modal').then(m => m.WhatsAppAlertModal), { ssr: false })
 import { toast } from 'sonner'
 import { PRESET_KITCHEN_PHOTOS } from '@/lib/preset-photos'
 import { compressImageClient } from '@/lib/image-compression'
@@ -61,7 +71,6 @@ import {
   IndianRupee,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
-import dynamic from 'next/dynamic'
 import { StoreHubsManager } from './store-hubs-manager'
 import { getLast10Digits } from '@/lib/phone'
 
@@ -857,36 +866,32 @@ export function AdminDashboard({
 
   const tabConfig = useMemo(() => {
     return [
-      { key: 'orders' as TabType, label: 'Orders', icon: ShoppingBag, count: orderHook.orderTotal },
-      { key: 'finance' as TabType, label: '💰 Daily Finance', icon: IndianRupee },
-      { key: 'liveops' as TabType, label: 'Live Ops Tracker', icon: Zap, count: activeCartsCount },
+      { key: 'orders' as TabType, label: 'Orders', icon: ShoppingBag, count: currentActiveOrdersCount },
+      { key: 'finance' as TabType, label: 'Daily Finance', icon: IndianRupee },
+      { key: 'liveops' as TabType, label: 'Live Ops', icon: Zap, count: activeCartsCount },
       { key: 'products' as TabType, label: 'Products', icon: Package, count: productHook.productTotal },
       { key: 'categories' as TabType, label: 'Categories', icon: Layers, count: storeCategoryCount },
       { key: 'alerts' as TabType, label: 'Stock Alerts', icon: AlertCircle, count: storeAlertsCount },
-      { key: 'inward' as TabType, label: 'Inward Items (GRN)', icon: Building2 },
-      { key: 'vendors' as TabType, label: 'Vendor Console', icon: Truck },
+      { key: 'inward' as TabType, label: 'Inward (GRN)', icon: Building2 },
+      { key: 'vendors' as TabType, label: 'Vendors', icon: Truck },
       { key: 'bulk-update' as TabType, label: 'Bulk Update', icon: SlidersHorizontal },
-      { key: 'csv-import' as TabType, label: 'CSV Import', icon: Download },
-      { key: 'restaurant-report' as TabType, label: 'Restaurant Payout', icon: Utensils },
-      { key: 'reports' as TabType, label: 'Ledger Report', icon: FileText },
+      { key: 'restaurant-report' as TabType, label: 'Payouts', icon: Utensils },
+      { key: 'reports' as TabType, label: 'Ledger', icon: FileText },
       { key: 'price-history' as TabType, label: 'Rate History', icon: History },
-      { key: 'users' as TabType, label: 'Staff & Customers', icon: Users, count: userHook.userTotal },
-      { key: 'rider-cash' as TabType, label: '🛵 Rider Fleet & Cash', icon: Wallet },
+      { key: 'users' as TabType, label: 'Staff & Users', icon: Users, count: userHook.userTotal },
+      { key: 'rider-cash' as TabType, label: 'Rider Cash', icon: Wallet },
       { key: 'reviews' as TabType, label: 'Reviews', icon: Star, count: reviewCouponHook.reviews?.length || 0 },
       { key: 'coupons' as TabType, label: 'Offers', icon: Ticket, count: reviewCouponHook.coupons?.length || 0 },
-      { key: 'banners' as TabType, label: 'Promo Banners', icon: ImageIcon },
-      { key: 'campaigns' as TabType, label: 'Campaign Manager', icon: ImageIcon },
-      { key: 'bento-cards' as TabType, label: '6-Card Bento', icon: LayoutGrid },
-      { key: 'flash-deals' as TabType, label: 'Store Highlights', icon: Zap },
-      { key: 'gifting-store' as TabType, label: 'Gifting Store', icon: Gift },
-      { key: 'home-layout' as TabType, label: '📱 Home Reorder', icon: Layers },
-      { key: 'push-notifications' as TabType, label: 'Push Notifications', icon: Bell },
+      { key: 'banners' as TabType, label: 'Banners', icon: ImageIcon },
+      { key: 'campaigns' as TabType, label: 'Campaigns', icon: ImageIcon },
+      { key: 'home-layout' as TabType, label: 'Home Layout', icon: Layers },
+      { key: 'push-notifications' as TabType, label: 'Push Alerts', icon: Bell },
       { key: 'settings' as TabType, label: 'Store Settings', icon: Settings },
       { key: 'analytics' as TabType, label: 'Analytics', icon: TrendingUp },
-      { key: 'forecast' as TabType, label: 'AI Forecasting', icon: BrainCircuit },
+      { key: 'forecast' as TabType, label: 'AI Forecast', icon: BrainCircuit },
     ]
   }, [
-    orderHook.orderTotal,
+    currentActiveOrdersCount,
     activeCartsCount,
     productHook.productTotal,
     storeCategoryCount,
@@ -935,19 +940,7 @@ export function AdminDashboard({
         }}
       />
 
-      {/* Browser Autoplay Sound Unblock Notice Banner */}
-      {isAudioBlocked && (
-        <button
-          type="button"
-          onClick={handleUnblockAudio}
-          className="w-full text-center text-xs font-black text-rose-600 bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/25 py-3 rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer animate-pulse shadow-xs"
-        >
-          <span>🔊</span>
-          <span>Browser has muted audio. <b>Click anywhere or tap here</b> to unlock Live Order Buzzer & Sound Alerts!</span>
-        </button>
-      )}
-
-      {/* Live Orders Roller Alert Strip (Swiggy / Zomato Merchant Style) */}
+      {/* Live Orders Alert Strip */}
       {(livePendingOrders?.length || 0) > 0 && (
         <div className="relative overflow-hidden rounded-2xl border border-rose-500/40 bg-gradient-to-r from-rose-500/15 via-amber-500/15 to-rose-500/15 p-4 shadow-sm backdrop-blur-md animate-fade-in flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -958,7 +951,6 @@ export function AdminDashboard({
             <div>
               <div className="text-xs font-black text-rose-900 uppercase tracking-wider flex items-center gap-2">
                 <span>🚨 {livePendingOrders?.length || 0} New Live {(livePendingOrders?.length || 0) === 1 ? 'Order' : 'Orders'} Awaiting Action</span>
-                <span className="text-[10px] bg-rose-600/15 text-rose-800 border border-rose-500/30 px-2 py-0.5 rounded-full font-black animate-pulse">Buzzer Ringing</span>
               </div>
               <p className="text-[11px] text-text-secondary mt-0.5">
                 Latest order #{((livePendingOrders?.[0]?.readableId || livePendingOrders?.[0]?.id || '') as string).slice(0, 8)} • ₹{Math.round(livePendingOrders?.[0]?.total || 0)}
@@ -975,18 +967,6 @@ export function AdminDashboard({
               className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition-all cursor-pointer"
             >
               Open Live Orders ⚡
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsChimeMuted(!isChimeMuted)}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
-                isChimeMuted
-                  ? 'bg-zinc-500/10 border-zinc-500/20 text-zinc-600'
-                  : 'bg-rose-500/10 border-rose-500/30 text-rose-600'
-              }`}
-              title={isChimeMuted ? 'Unmute Buzzer' : 'Mute Buzzer'}
-            >
-              {isChimeMuted ? '🔕 Buzzer Muted' : '🔔 Sound ON (Mute)'}
             </button>
           </div>
         </div>

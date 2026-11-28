@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -133,29 +134,45 @@ class AppCachedImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cleanUrl = normalizeUrl(imageUrl);
-    final hasValidUrl = cleanUrl != null &&
-        (cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://'));
-
+    final rawTrimmed = imageUrl?.trim() ?? '';
     Widget content;
-    if (!hasValidUrl) {
-      content = _buildFallback();
+    if (rawTrimmed.startsWith('data:image')) {
+      try {
+        final b64 = rawTrimmed.contains(',') ? rawTrimmed.split(',').last : rawTrimmed;
+        content = Image.memory(
+          base64Decode(b64),
+          width: width,
+          height: height,
+          fit: fit,
+          errorBuilder: (_, __, ___) => errorWidget ?? _buildFallback(),
+        );
+      } catch (_) {
+        content = errorWidget ?? _buildFallback();
+      }
     } else {
-      content = CachedNetworkImage(
-        imageUrl: cleanUrl,
-        cacheManager: FastKiranaImageCacheManager.instance,
-        width: width,
-        height: height,
-        fit: fit,
-        memCacheWidth: memCacheWidth,
-        memCacheHeight: memCacheHeight,
-        fadeInDuration: Duration.zero,
-        fadeOutDuration: Duration.zero,
-        useOldImageOnUrlChange: true,
-        placeholder: (context, url) =>
-            placeholder ?? buildShimmerPlaceholder(width: width, height: height, borderRadius: borderRadius),
-        errorWidget: (context, url, error) => errorWidget ?? _buildFallback(),
-      );
+      final cleanUrl = normalizeUrl(imageUrl);
+      final hasValidUrl = cleanUrl != null &&
+          (cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://'));
+
+      if (!hasValidUrl) {
+        content = _buildFallback();
+      } else {
+        content = CachedNetworkImage(
+          imageUrl: cleanUrl,
+          cacheManager: FastKiranaImageCacheManager.instance,
+          width: width,
+          height: height,
+          fit: fit,
+          memCacheWidth: memCacheWidth,
+          memCacheHeight: memCacheHeight,
+          fadeInDuration: Duration.zero,
+          fadeOutDuration: Duration.zero,
+          useOldImageOnUrlChange: true,
+          placeholder: (context, url) =>
+              placeholder ?? buildShimmerPlaceholder(width: width, height: height, borderRadius: borderRadius),
+          errorWidget: (context, url, error) => errorWidget ?? _buildFallback(),
+        );
+      }
     }
 
     if (borderRadius != null) {

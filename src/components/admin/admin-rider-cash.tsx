@@ -255,27 +255,30 @@ export function AdminRiderCash({ storeId }: AdminRiderCashProps = {}) {
   })
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-border p-5 rounded-3xl shadow-xs">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-black text-text-primary flex items-center gap-2.5">
-            <span className="p-2 rounded-2xl bg-primary/10 text-primary">
-              <Bike className="h-6 w-6" />
-            </span>
-            Rider Fleet, Work, Money &amp; Cash Ledger
-          </h1>
-          <p className="text-xs text-text-muted mt-1 font-medium">
-            Live delivery workload, order fulfillment volume, collected cash reconciliation, and instant settlement.
-          </p>
+    <div className="space-y-4">
+      {/* Compact Header */}
+      <div className="flex items-center justify-between gap-3 bg-card border border-border/80 p-3.5 sm:p-4 rounded-2xl shadow-2xs">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+            <Bike className="h-4.5 w-4.5" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-sm sm:text-base font-black text-text-primary tracking-tight truncate">
+              Rider Fleet &amp; Cash Ledger
+            </h1>
+            <p className="text-[11px] text-text-muted font-medium truncate">
+              Delivery workload, COD cash-in-hand &amp; instant settlement
+            </p>
+          </div>
         </div>
         <button
+          type="button"
           onClick={fetchData}
           disabled={isLoading}
-          className="inline-flex items-center justify-center gap-2 bg-muted hover:bg-muted/80 text-text-primary px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
+          className="h-9 px-3.5 inline-flex items-center justify-center gap-1.5 bg-muted/60 hover:bg-muted border border-border/70 text-text-primary rounded-xl text-xs font-extrabold transition-all cursor-pointer disabled:opacity-50 shrink-0"
         >
-          <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-          <span>Refresh Fleet &amp; Cash</span>
+          <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+          <span className="hidden sm:inline">Refresh</span>
         </button>
       </div>
 

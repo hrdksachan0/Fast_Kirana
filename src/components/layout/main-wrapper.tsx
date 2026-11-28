@@ -9,15 +9,29 @@ export function MainWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const hasCartItems = useCartStore((s) => (s?.items?.length || 0) > 0)
   const isCategoryPage = pathname?.startsWith('/category/')
-  const isStorefrontPage = pathname?.startsWith('/food/') || pathname?.startsWith('/restaurant') || pathname?.startsWith('/cafe') || pathname?.startsWith('/cart') || pathname?.startsWith('/checkout') || isCategoryPage
+  const isCategoryDetail = Boolean(pathname && pathname.startsWith('/category/') && pathname !== '/category')
+  const isStorefrontPage = pathname?.startsWith('/food/') || pathname?.startsWith('/restaurant') || pathname?.startsWith('/cafe') || pathname?.startsWith('/cart') || pathname?.startsWith('/checkout') || pathname?.startsWith('/account') || isCategoryPage
 
   const isFoodRestaurant = pathname?.startsWith('/food/')
+  const hidesFooter =
+    pathname?.startsWith('/admin') ||
+    pathname?.startsWith('/restaurant-kitchen') ||
+    pathname?.startsWith('/cafe-kitchen') ||
+    pathname?.startsWith('/picker') ||
+    pathname?.startsWith('/delivery') ||
+    pathname?.startsWith('/checkout')
 
   return (
     <main className={cn(
       "flex-grow min-h-[calc(100vh-80px)] transition-all duration-300 md:pb-0",
-      hasCartItems ? "pb-44" : "pb-24",
-      isFoodRestaurant ? "pt-0" : isStorefrontPage ? "pt-[52px] md:pt-[65px]" : "pt-[118px] sm:pt-[122px] md:pt-[76px]"
+      hidesFooter ? (hasCartItems ? "pb-36" : "pb-20") : "pb-4",
+      isFoodRestaurant
+        ? "pt-0"
+        : isCategoryDetail
+        ? "pt-0 md:pt-[72px]"
+        : isStorefrontPage
+        ? "pt-[52px] md:pt-[72px]"
+        : "pt-[104px] sm:pt-[106px] md:pt-[72px]"
     )}>
       <motion.div
         key={pathname}

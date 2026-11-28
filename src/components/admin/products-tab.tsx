@@ -297,76 +297,48 @@ export function ProductsTab({
   }, [vendorsList, newProduct.vendorId, newProduct.vendor])
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4 animate-fade-in">
 
-      {/* Controls row */}
-      <div className="bg-card p-4 rounded-2xl border border-border shadow-sm space-y-4">
-        {/* Dark Store Hub Switcher & Active Indicator */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/40 p-3 rounded-xl border border-border/70">
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent font-bold text-sm">
-              🏪
-            </div>
-            <div>
-              <div className="text-[10px] font-black uppercase text-text-muted tracking-wider flex items-center gap-1.5">
-                <span>Active Dark Store Hub</span>
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              </div>
-              <div className="font-extrabold text-xs text-text-primary">
-                {currentHubName}
-              </div>
-            </div>
-          </div>
-
-          {storesList && storesList.length > 0 && (
-            <div className="flex items-center gap-2">
-              <label className="text-[11px] font-bold text-text-secondary hidden sm:inline">
-                Select Store Hub:
-              </label>
-              <select
-                value={selectedHubId || 'all'}
-                onChange={(e) => onSelectHub?.(e.target.value)}
-                className="px-3 py-1.5 text-xs rounded-xl border border-border bg-card font-extrabold text-text-primary focus:ring-2 focus:ring-accent outline-none cursor-pointer shadow-xs"
-              >
-                <option value="all">🌐 All Hubs (Global Master Catalog)</option>
-                {storesList.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    📍 {s.name} {s.city ? `(${s.city})` : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
-
-        {/* Row 1: Search & Type & Category Filters */}
-        <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
-          <div className="relative w-full md:max-w-md">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-text-muted" />
+      {/* Unified Products Command Bar (Search + Filters + Primary CTA + Clean Tools Strip) */}
+      <div className="bg-card p-3 sm:p-4 rounded-2xl border border-border/80 shadow-2xs space-y-3">
+        {/* Row 1: Search + Primary Add Product CTA */}
+        <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+          <div className="relative flex-1 sm:max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-muted" />
             <input
               type="text"
               placeholder="Search products by name, ID, or barcode..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-4 py-2.5 w-full text-xs rounded-xl border border-border bg-muted/30 focus:outline-none focus:border-primary font-semibold"
+              className="pl-8.5 pr-8 h-9 w-full text-xs rounded-xl border border-border/80 bg-muted/30 focus:bg-card focus:outline-none focus:border-[#E20A22] font-semibold"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
 
-          <div className="flex gap-3 w-full md:w-auto">
+          <div className="flex items-center gap-2">
             <select
               value={selectedTypeFilter}
               onChange={(e) => setSelectedTypeFilter(e.target.value)}
-              className="flex-1 md:flex-none px-3 py-2 text-xs rounded-xl border border-border bg-card font-bold text-text-secondary focus:outline-none cursor-pointer"
+              className="flex-1 sm:flex-none h-9 px-2.5 text-xs rounded-xl border border-border/80 bg-card font-bold text-text-secondary focus:outline-none cursor-pointer"
             >
-              <option value="all">🌐 All Items (Catalog)</option>
-              <option value="grocery">📦 Grocery Mart Only</option>
-              <option value="restaurant">🍳 All Restaurants</option>
+              <option value="all">All Catalog</option>
+              <option value="grocery">Grocery Only</option>
+              <option value="restaurant">All Restaurants</option>
               {restaurantsList.map((r) => (
                 <option key={r.id} value={r.id}>
-                  🍽️ {r.name}
+                  {r.name}
                 </option>
               ))}
             </select>
+
             {(() => {
               const storeCatIds = new Set(allProducts?.map((p: any) => p.categoryId).filter(Boolean) || [])
               const availableCategories = (allProducts && allProducts.length > 0)
@@ -377,10 +349,10 @@ export function ProductsTab({
                 <select
                   value={selectedCategoryFilter}
                   onChange={(e) => setSelectedCategoryFilter(e.target.value)}
-                  className="flex-1 md:flex-none px-3 py-2 text-xs rounded-xl border border-border bg-card font-bold text-text-secondary focus:outline-none cursor-pointer"
+                  className="flex-1 sm:flex-none h-9 px-2.5 text-xs rounded-xl border border-border/80 bg-card font-bold text-text-secondary focus:outline-none cursor-pointer max-w-[175px]"
                 >
                   <option value="">
-                    {productTotal === 0 ? 'No Categories (New Store)' : `All Categories (${availableCategories.length})`}
+                    {productTotal === 0 ? 'No Categories' : `All Categories (${availableCategories.length})`}
                   </option>
                   {availableCategories.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -390,55 +362,76 @@ export function ProductsTab({
                 </select>
               )
             })()}
+
+            <button
+              type="button"
+              onClick={() => {
+                if (showAddProduct) {
+                  if (resetNewProductForm) resetNewProductForm()
+                  const formEl = document.getElementById('add-product-form-container')
+                  if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                } else {
+                  if (resetNewProductForm) resetNewProductForm()
+                  setShowAddProduct(true)
+                }
+              }}
+              className="h-9 px-3.5 bg-[#0C831F] hover:bg-[#0A6E1A] text-white text-xs font-black rounded-xl transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 shadow-xs shrink-0 whitespace-nowrap"
+            >
+              <PlusCircle className="h-3.5 w-3.5 stroke-[2.5]" />
+              <span>Add Product</span>
+            </button>
           </div>
         </div>
 
-        {/* Row 2: Action Buttons */}
-        <div className="flex flex-wrap gap-2 pt-2 border-t border-border/40">
-          <button
-            onClick={() => {
-              if (showAddProduct) {
-                if (resetNewProductForm) resetNewProductForm()
-                const formEl = document.getElementById('add-product-form-container')
-                if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              } else {
-                if (resetNewProductForm) resetNewProductForm()
-                setShowAddProduct(true)
-              }
-            }}
-            className="flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground text-xs font-bold rounded-xl hover:bg-primary/95 transition-all cursor-pointer"
-          >
-            <PlusCircle className="h-4 w-4" />
-            Add New Product
-          </button>
-          <button
-            onClick={() => { setShowSortManager(true) }}
-            className="flex items-center gap-1.5 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 dark:bg-zinc-700 dark:hover:bg-zinc-650 text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
-          >
-            <SlidersHorizontal className="h-4 w-4" />
-            ⚡ Sort & Position Manager
-          </button>
-          <button
-            onClick={() => { setShowCsvImport(!showCsvImport); setShowExportModal(false); }}
-            className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
-          >
-            <FileText className="h-4 w-4" />
-            📥 CSV Import
-          </button>
-          <button
-            onClick={() => { setShowExportModal(!showExportModal); setShowCsvImport(false); }}
-            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
-          >
-            <Download className="h-4 w-4" />
-            📤 Export CSV
-          </button>
-          <button
-            onClick={handleReplenishCsv}
-            className="flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl transition-all cursor-pointer shadow-sm"
-          >
-            <AlertCircle className="h-4 w-4" />
-            ⚠️ Replenish CSV
-          </button>
+        {/* Row 2: Compact Secondary Tools Strip (No Rainbow Clutter) */}
+        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-border/50">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+            <button
+              type="button"
+              onClick={() => { setShowSortManager(true) }}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/50 hover:bg-muted border border-border/70 text-text-primary text-[11px] font-extrabold rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-text-secondary" />
+              <span>Sort Order</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setShowCsvImport(!showCsvImport); setShowExportModal(false); }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 border text-[11px] font-extrabold rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                showCsvImport
+                  ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800 text-blue-700 dark:text-blue-300'
+                  : 'bg-muted/50 hover:bg-muted border-border/70 text-text-primary'
+              }`}
+            >
+              <FileText className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+              <span>Import CSV</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setShowExportModal(!showExportModal); setShowCsvImport(false); }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 border text-[11px] font-extrabold rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                showExportModal
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-muted/50 hover:bg-muted border-border/70 text-text-primary'
+              }`}
+            >
+              <Download className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>Export CSV</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleReplenishCsv}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/50 hover:bg-muted border border-border/70 text-text-primary text-[11px] font-extrabold rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <AlertCircle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              <span>Replenish CSV</span>
+            </button>
+          </div>
+
+          <span className="hidden lg:inline-flex items-center gap-1.5 text-[10.5px] font-bold text-text-muted shrink-0">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span>{currentHubName}</span>
+          </span>
         </div>
       </div>
 

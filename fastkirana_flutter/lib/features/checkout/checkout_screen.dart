@@ -605,6 +605,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               context,
                               activeAddress: selectedAddress,
                               onAddressSelected: (addr) {
+                                if (!mounted) return;
                                 ref.read(selectedAddressProvider.notifier).selectAddress(addr);
                                 _calculateProximity(addr);
                               },
@@ -627,6 +628,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                             context,
                             activeAddress: selectedAddress,
                             onAddressSelected: (addr) {
+                              if (!mounted) return;
                               ref.read(selectedAddressProvider.notifier).selectAddress(addr);
                               _calculateProximity(addr);
                             },

@@ -551,6 +551,7 @@ class _AdminProductsScreenState extends ConsumerState<AdminProductsScreen> {
     }
 
     try {
+      if (!mounted) return;
       await ref.read(dioProvider).patch(
         '/api/products/${p.id}',
         data: {
@@ -1011,6 +1012,7 @@ class _AdminProductsScreenState extends ConsumerState<AdminProductsScreen> {
                         }
 
                         try {
+                          if (!mounted) return;
                           await ref.read(dioProvider).patch(
                             '/api/products/${p.id}',
                             data: {
@@ -1352,6 +1354,7 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
 
       // 2. REST API Update
       try {
+        if (!mounted) return;
         await ref.read(dioProvider).patch(
           '/api/products/${widget.product.id}',
           data: payload,

@@ -3,7 +3,7 @@ import { apiUrl } from '@/lib/api-url';
 
 import React from 'react'
 import { useSession } from 'next-auth/react'
-import { Search, Plus, Loader2, MessageSquare, Share2 } from 'lucide-react'
+import { Search, Plus, Loader2, MessageSquare, Share2, SlidersHorizontal, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatPrice, formatAddress } from '@/lib/utils'
 import { printKOTReceipt, printCustomerInvoice } from '@/lib/kot-print'
@@ -69,6 +69,7 @@ export function OrdersTab({
   const [storeRiders, setStoreRiders] = React.useState<any[]>([])
   const [assigningRiderOrderId, setAssigningRiderOrderId] = React.useState<string | null>(null)
   const [orderRouteFilter, setOrderRouteFilter] = React.useState<DeliveryRouteKey>('ALL')
+  const [showOrderFilters, setShowOrderFilters] = React.useState(false)
 
   const fetchRiders = React.useCallback(async () => {
     try {
@@ -948,283 +949,313 @@ export function OrdersTab({
   })
 
   const activeOrdersCount = rawActiveList?.length || 0
+  const activeExtraFilterCount =
+    (orderShopFilter !== 'ALL' ? 1 : 0) +
+    (orderMethodFilter !== 'ALL' ? 1 : 0) +
+    (orderRouteFilter !== 'ALL' ? 1 : 0)
 
   return (
-    <div className="space-y-4 animate-fade-in">
-      {/* ORDERS SUB-TABS SWITCHER */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-card border border-border rounded-2xl p-2.5 shadow-2xs">
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => { setOrdersSubTab('active'); setOrderStatusFilter('ALL'); }}
-            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 border ${
-              ordersSubTab === 'active'
-                ? 'bg-amber-500 text-white border-amber-500 shadow-xs scale-102'
-                : 'bg-muted/20 border-border hover:bg-muted text-text-secondary'
-            }`}
-          >
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping inline-block" />
-            <span>🔥 Live Action Queue ({totalActiveQueueCount || rawActiveList?.length || 0})</span>
-          </button>
+    <div className="space-y-3 animate-fade-in">
+      {/* UNIFIED ORDERS COMMAND BAR (Queue Switch + Search + Filters + Create) */}
+      <div className="bg-card border border-border/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Segmented Queue Switcher */}
+          <div className="flex items-center p-1 bg-muted/50 rounded-xl border border-border/60 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => { setOrdersSubTab('active'); setOrderStatusFilter('ALL'); }}
+              className={`flex-1 sm:flex-initial px-3.5 py-1.5 text-xs font-black rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                ordersSubTab === 'active'
+                  ? 'bg-[#E20A22] text-white shadow-xs'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${ordersSubTab === 'active' ? 'bg-white animate-pulse' : 'bg-emerald-500'}`} />
+              <span>Live Queue</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black tabular-nums ${
+                ordersSubTab === 'active' ? 'bg-white/25 text-white' : 'bg-muted text-text-secondary'
+              }`}>
+                {totalActiveQueueCount || rawActiveList?.length || 0}
+              </span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => { setOrdersSubTab('history'); setOrderStatusFilter('ALL'); }}
-            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 border ${
-              ordersSubTab === 'history'
-                ? 'bg-primary text-white border-primary shadow-xs scale-102'
-                : 'bg-muted/20 border-border hover:bg-muted text-text-secondary'
-            }`}
-          >
-            <span>📜 Completed & Past Orders ({totalHistoryCount || rawHistoryList?.length || 0})</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => { setOrdersSubTab('history'); setOrderStatusFilter('ALL'); }}
+              className={`flex-1 sm:flex-initial px-3.5 py-1.5 text-xs font-black rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                ordersSubTab === 'history'
+                  ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-xs'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              <span>Past Orders</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black tabular-nums ${
+                ordersSubTab === 'history' ? 'bg-white/20 dark:bg-zinc-900/15' : 'bg-muted text-text-secondary'
+              }`}>
+                {totalHistoryCount || rawHistoryList?.length || 0}
+              </span>
+            </button>
+          </div>
+
+          {/* Right Controls: Search + Filters Toggle + Create Order */}
+          <div className="flex items-center gap-2 w-full sm:w-auto sm:flex-1 sm:justify-end">
+            <div className="relative flex-1 sm:max-w-[230px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-muted" />
+              <input
+                type="text"
+                placeholder="Search ID, name, phone..."
+                value={orderSearchQuery}
+                onChange={(e) => setOrderSearchQuery(e.target.value)}
+                className="pl-8.5 pr-7 h-9 w-full text-xs rounded-xl border border-border/80 bg-muted/30 focus:bg-card focus:outline-none focus:border-[#E20A22] font-semibold"
+              />
+              {orderSearchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setOrderSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            {ordersSubTab === 'active' && (
+              <button
+                type="button"
+                onClick={() => setShowOrderFilters((v) => !v)}
+                className={`h-9 px-3 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+                  showOrderFilters || activeExtraFilterCount > 0
+                    ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-[#DC2626] dark:text-rose-300'
+                    : 'bg-card border-border/80 text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span className="hidden min-[400px]:inline">Filters</span>
+                {activeExtraFilterCount > 0 && (
+                  <span className="h-4 min-w-[16px] px-1 rounded-full bg-[#E20A22] text-white text-[9.5px] font-black flex items-center justify-center">
+                    {activeExtraFilterCount}
+                  </span>
+                )}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onOpenCreateOrderModal}
+              className="h-9 px-3.5 rounded-xl bg-[#0C831F] hover:bg-[#0A6E1A] text-white font-black text-xs flex items-center gap-1 cursor-pointer transition-all active:scale-95 shadow-xs shrink-0 whitespace-nowrap"
+            >
+              <Plus className="h-3.5 w-3.5 stroke-[3]" />
+              <span>New</span>
+            </button>
+          </div>
         </div>
-
-        <button
-          onClick={onOpenCreateOrderModal}
-          className="bg-primary hover:bg-primary/95 text-white font-extrabold text-[10px] px-3.5 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-all active:scale-95 shadow-xs border border-white/10 ml-auto"
-        >
-          <Plus className="h-3.5 w-3.5 stroke-[3]" />
-          <span>Create Order</span>
-        </button>
       </div>
 
       {/* SUB-TAB 1: LIVE ACTION QUEUE */}
       {ordersSubTab === 'active' && (
-        <div className="bg-card border-2 border-amber-500/30 dark:border-amber-500/20 rounded-3xl p-4 sm:p-6 shadow-md overflow-hidden bg-gradient-to-b from-amber-500/[0.02] to-transparent">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="h-3 w-3 rounded-full bg-amber-500 animate-ping" />
-              <h3 className="font-black text-text-primary text-base sm:text-lg flex items-center gap-2">
-                🔥 Live Action Queue
-                <span className="text-xs bg-amber-500/15 text-amber-700 dark:text-amber-400 px-2.5 py-0.5 rounded-full font-black border border-amber-500/20">
-                  {totalActiveQueueCount || rawActiveList?.length || 0} Active
-                </span>
-              </h3>
-            </div>
-          </div>
-
+        <div className="bg-card border border-border/80 rounded-2xl p-3 sm:p-4 shadow-xs overflow-hidden space-y-3">
           {/* Admin Approval Needed Alert Banner */}
           {(orderCounts?.ADMIN_PENDING ?? 0) > 0 && (
-            <div className="mb-4 p-3.5 rounded-2xl border-2 border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 text-xs shadow-sm flex items-center justify-between gap-3 flex-wrap animate-fade-in">
-              <div className="flex items-center gap-2.5">
-                <span className="text-xl">🛡️</span>
-                <div>
+            <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-base shrink-0">🛡️</span>
+                <div className="min-w-0">
                   <h4 className="font-black text-amber-800 dark:text-amber-300">
-                    {orderCounts.ADMIN_PENDING} Order{(orderCounts.ADMIN_PENDING || 0) > 1 ? 's' : ''} Awaiting Admin Approval
+                    {orderCounts.ADMIN_PENDING} Order{(orderCounts.ADMIN_PENDING || 0) > 1 ? 's' : ''} Awaiting Approval
                   </h4>
-                  <p className="text-[10px] text-text-secondary mt-0.5 font-semibold">
-                    Review and approve incoming customer orders to dispatch to Kitchen / Dark Store.
-                  </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setOrderStatusFilter('ADMIN_PENDING')}
-                className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-black text-[10px] transition-all cursor-pointer shadow-xs active:scale-95 flex items-center gap-1"
+                className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-black text-[10.5px] transition-all cursor-pointer shrink-0"
               >
-                <span>🛡️ Review Approvals</span>
-                <span>({orderCounts.ADMIN_PENDING})</span>
+                Review ({orderCounts.ADMIN_PENDING})
               </button>
             </div>
           )}
 
           {/* Pending Online Payment Alert Banner */}
           {(orderCounts?.PAYMENT_PENDING || 0) > 0 && (
-            <div className="mb-4 p-3.5 rounded-2xl border border-rose-500/35 bg-gradient-to-r from-rose-500/15 via-amber-500/10 to-rose-500/15 text-xs flex items-center justify-between gap-3 shadow-xs">
-              <div className="flex items-start gap-2.5">
-                <span className="text-lg animate-pulse">⚠️</span>
-                <div>
-                  <h4 className="font-black text-rose-700 dark:text-rose-300">
-                    {orderCounts.PAYMENT_PENDING} Order(s) Awaiting Online Payment
-                  </h4>
-                  <p className="text-[10.5px] text-text-secondary mt-0.5 font-bold">
-                    Customer is completing UPI payment. Tap to verify on Cashfree, convert to COD, or share WhatsApp payment link.
-                  </p>
-                </div>
+            <div className="p-3 rounded-xl border border-rose-500/35 bg-rose-500/10 text-xs flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-base shrink-0">⚠️</span>
+                <h4 className="font-black text-rose-700 dark:text-rose-300">
+                  {orderCounts.PAYMENT_PENDING} Order(s) Awaiting Online Payment
+                </h4>
               </div>
               <button
                 type="button"
                 onClick={() => setOrderStatusFilter('PAYMENT_PENDING')}
-                className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-black text-[10px] transition-all cursor-pointer shadow-xs active:scale-95 flex items-center gap-1 shrink-0"
+                className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-black text-[10.5px] transition-all cursor-pointer shrink-0"
               >
-                <span>⚠️ View Pending ({orderCounts.PAYMENT_PENDING})</span>
+                View ({orderCounts.PAYMENT_PENDING})
               </button>
             </div>
           )}
 
-          {/* Direct Load Alert Banner inside Active Queue */}
-          {activeOrdersCount >= 8 && (
-            <div className="mb-4 p-3.5 rounded-2xl border border-rose-500/25 bg-gradient-to-r from-rose-500/10 via-amber-500/5 to-rose-500/10 text-xs animate-glow-pulse">
-              <div className="flex items-start gap-2.5">
-                <span className="text-base">🔥</span>
-                <div>
-                  <h4 className="font-black text-rose-600 dark:text-rose-400">High Action Load: {activeOrdersCount} Live Processing Orders</h4>
-                  <p className="text-[10px] text-text-secondary mt-0.5 font-bold">
-                    Ensure fast picking & cooking to meet the SLA! 
-                    {onNavigateToUsersTab && (
-                      <> Go to <button onClick={onNavigateToUsersTab} className="text-primary hover:underline font-black cursor-pointer">Customers tab</button> to assign staff to **Picker** or **Chef** roles.</>
-                    )}
-                  </p>
+          {/* Smart 1-Row Scrollable Status Rail (Hides empty edge queues automatically) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 -mx-1 px-1">
+            {[
+              { key: 'ALL', label: 'All Active', alwaysShow: true },
+              { key: 'ADMIN_PENDING', label: 'Needs Approval', alwaysShow: false },
+              { key: 'PAYMENT_PENDING', label: 'Payment Pending', alwaysShow: false },
+              { key: 'KOT_PENDING', label: 'KOT Pending', alwaysShow: false },
+              { key: 'PENDING', label: 'New Placed', alwaysShow: true },
+              { key: 'CONFIRMED', label: 'Confirmed', alwaysShow: true },
+              { key: 'PACKED', label: 'Packed', alwaysShow: true },
+              { key: 'SHIPPED', label: 'On the Way', alwaysShow: true },
+            ].map((pill) => {
+              const kotPendingCount = (Array.isArray(rawActiveList) ? rawActiveList : []).filter((o: any) => {
+                const isUnpaid = o.paymentStatus !== 'PAID' && o.paymentMethod !== 'COD'
+                const isRest = Boolean(o.restaurantId || o.orderType === 'RESTAURANT' || (o.isCombined && o.subOrders?.some((s: any) => s.type === 'RESTAURANT' || s.restaurantId)))
+                const isDone = Boolean(printedKotIds.has(o.id) || o.kotPrinted || o.subOrders?.some((s: any) => printedKotIds.has(s.id) || s.kotPrinted))
+                return isRest && !isDone && (!isUnpaid || o.status !== 'PENDING')
+              }).length
+              const count = pill.key === 'ALL'
+                ? (totalActiveQueueCount || rawActiveList?.length || 0)
+                : pill.key === 'KOT_PENDING'
+                ? kotPendingCount
+                : (orderCounts[pill.key] ?? 0)
+              const isActive = orderStatusFilter === pill.key || (orderStatusFilter === 'ALL' && pill.key === 'ALL')
+              if (!pill.alwaysShow && count === 0 && !isActive) return null
+
+              const isAlertPill = (pill.key === 'PAYMENT_PENDING' || pill.key === 'ADMIN_PENDING') && count > 0 && !isActive
+              return (
+                <button
+                  key={pill.key}
+                  type="button"
+                  onClick={() => setOrderStatusFilter(pill.key)}
+                  className={`px-3 py-1.5 text-[11px] font-extrabold rounded-xl transition-all cursor-pointer border whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                    isActive
+                      ? pill.key === 'PAYMENT_PENDING'
+                        ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                        : 'bg-[#E20A22] text-white border-[#E20A22] shadow-xs'
+                      : isAlertPill
+                      ? 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                      : 'bg-muted/40 border-border/70 hover:bg-muted text-text-secondary'
+                  }`}
+                >
+                  <span>{pill.label}</span>
+                  <span className={`px-1.5 py-0.2 rounded-full text-[9.5px] font-black tabular-nums ${
+                    isActive ? 'bg-white/25 text-white' : 'bg-card text-text-primary border border-border/60'
+                  }`}>
+                    {count}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Collapsible Extra Filters (Store / Fulfillment Type / Delivery Route) */}
+          {showOrderFilters && (
+            <div className="p-3 bg-muted/25 border border-border/70 rounded-xl space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* Store Category Pills */}
+                <div className="flex items-center gap-1 flex-wrap">
+                  <span className="text-[10px] font-black uppercase text-text-muted pr-1">Store:</span>
+                  {[
+                    { key: 'ALL', label: 'All Stores' },
+                    { key: 'GROCERY', label: 'Grocery' },
+                    { key: 'RESTAURANT', label: 'Restaurant' },
+                  ].map((s) => (
+                    <button
+                      key={s.key}
+                      type="button"
+                      onClick={() => setOrderShopFilter(s.key as any)}
+                      className={`px-2.5 py-1 text-[10.5px] font-bold rounded-lg transition-all cursor-pointer border ${
+                        orderShopFilter === s.key
+                          ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 border-zinc-900 dark:border-white'
+                          : 'bg-card border-border hover:bg-muted text-text-secondary'
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
                 </div>
+
+                {/* Fulfillment Method Pills */}
+                <div className="flex items-center gap-1 flex-wrap">
+                  <span className="text-[10px] font-black uppercase text-text-muted pr-1">Type:</span>
+                  {[
+                    { key: 'ALL', label: 'All' },
+                    { key: 'DELIVERY', label: 'Delivery' },
+                    { key: 'SELF_PICKUP', label: 'Self Pickup' },
+                    { key: 'RETAIL', label: 'Walk-in' },
+                  ].map((m) => (
+                    <button
+                      key={m.key}
+                      type="button"
+                      onClick={() => setOrderMethodFilter(m.key as any)}
+                      className={`px-2.5 py-1 text-[10.5px] font-bold rounded-lg transition-all cursor-pointer border ${
+                        orderMethodFilter === m.key
+                          ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 border-zinc-900 dark:border-white'
+                          : 'bg-card border-border hover:bg-muted text-text-secondary'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+
+                {activeExtraFilterCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOrderShopFilter('ALL')
+                      setOrderMethodFilter('ALL')
+                      setOrderRouteFilter('ALL')
+                    }}
+                    className="text-[10.5px] font-black text-[#E20A22] hover:underline cursor-pointer"
+                  >
+                    Reset Filters
+                  </button>
+                )}
+              </div>
+
+              {/* Delivery Routes */}
+              <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-border/50">
+                <span className="text-[10px] font-black uppercase text-text-muted pr-1">Route:</span>
+                <button
+                  type="button"
+                  onClick={() => setOrderRouteFilter('ALL')}
+                  className={`px-2.5 py-1 text-[10.5px] font-bold rounded-lg transition-all cursor-pointer border ${
+                    orderRouteFilter === 'ALL'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-card border-border hover:bg-muted text-text-secondary'
+                  }`}
+                >
+                  All Routes
+                </button>
+                {(['HAMIRPUR', 'MOOSANAGAR', 'KANPUR', 'JAHANABAD'] as const).map((rKey) => {
+                  const rInfo = DELIVERY_ROUTES[rKey]
+                  const isSelected = orderRouteFilter === rKey
+                  const count = activeRouteCounts[rKey] || 0
+                  return (
+                    <button
+                      key={rKey}
+                      type="button"
+                      onClick={() => setOrderRouteFilter(rKey)}
+                      className={`px-2.5 py-1 text-[10.5px] font-bold rounded-lg transition-all cursor-pointer border flex items-center gap-1.5 ${
+                        isSelected
+                          ? rInfo.activeButtonClass
+                          : 'bg-card border-border hover:bg-muted text-text-secondary'
+                      }`}
+                    >
+                      <span>{rInfo.emoji} {rInfo.label}</span>
+                      {count > 0 && (
+                        <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-black ${
+                          isSelected ? 'bg-white/25 text-white' : 'bg-primary/10 text-primary'
+                        }`}>
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
               </div>
             </div>
           )}
-
-          {/* Active Queue Process-Wise Tabs & Search */}
-          <div className="flex flex-col md:flex-row gap-3 items-center justify-between mb-3 border-b border-border/40 pb-3">
-            <div className="flex flex-wrap gap-1.5 w-full md:w-auto">
-              {[
-                { key: 'ALL', label: '🔥 All Active' },
-                { key: 'KOT_PENDING', label: '🖨️ KOT Pending' },
-                { key: 'ADMIN_PENDING', label: '🛡️ Needs Approval' },
-                { key: 'PENDING', label: '⏳ Placed (New)' },
-                { key: 'PAYMENT_PENDING', label: '⚠️ Payment Pending' },
-                { key: 'CONFIRMED', label: '✓ Confirmed' },
-                { key: 'PACKED', label: '📦 Packed' },
-                { key: 'SHIPPED', label: '🛵 On the Way' },
-              ].map((pill) => {
-                const kotPendingCount = (Array.isArray(rawActiveList) ? rawActiveList : []).filter((o: any) => {
-                  const isUnpaid = o.paymentStatus !== 'PAID' && o.paymentMethod !== 'COD'
-                  const isRest = Boolean(o.restaurantId || o.orderType === 'RESTAURANT' || (o.isCombined && o.subOrders?.some((s: any) => s.type === 'RESTAURANT' || s.restaurantId)))
-                  const isDone = Boolean(printedKotIds.has(o.id) || o.kotPrinted || o.subOrders?.some((s: any) => printedKotIds.has(s.id) || s.kotPrinted))
-                  return isRest && !isDone && (!isUnpaid || o.status !== 'PENDING')
-                }).length
-                const count = pill.key === 'ALL' 
-                  ? (totalActiveQueueCount || rawActiveList?.length || 0)
-                  : pill.key === 'KOT_PENDING'
-                  ? kotPendingCount
-                  : (orderCounts[pill.key] ?? 0)
-                const isActive = orderStatusFilter === pill.key || (orderStatusFilter === 'ALL' && pill.key === 'ALL')
-                const isPaymentPendingAlert = pill.key === 'PAYMENT_PENDING' && count > 0 && !isActive
-                const isAdminPendingAlert = pill.key === 'ADMIN_PENDING' && count > 0 && !isActive
-                return (
-                  <button
-                    key={pill.key}
-                    type="button"
-                    onClick={() => setOrderStatusFilter(pill.key)}
-                    className={`px-2.5 py-1 text-[10px] font-black rounded-xl transition-all cursor-pointer border ${
-                      isActive 
-                        ? pill.key === 'ADMIN_PENDING'
-                          ? 'bg-amber-600 text-white border-amber-600 shadow-xs scale-102'
-                          : pill.key === 'PAYMENT_PENDING'
-                          ? 'bg-rose-600 text-white border-rose-600 shadow-xs scale-102'
-                          : 'bg-amber-500 text-white border-amber-500 shadow-xs scale-102' 
-                        : isAdminPendingAlert
-                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-700 dark:text-amber-300 animate-pulse font-black ring-1 ring-amber-500/30'
-                        : isPaymentPendingAlert
-                        ? 'bg-rose-500/15 border-rose-500/30 text-rose-600 dark:text-rose-400 animate-pulse font-black'
-                        : 'bg-card border-border hover:bg-muted text-text-secondary'
-                    }`}
-                  >
-                    {pill.label} ({count})
-                  </button>
-                )
-              })}
-            </div>
-            <div className="relative w-full md:w-56">
-              <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-text-muted" />
-              <input
-                type="text"
-                placeholder="Search active orders..."
-                value={orderSearchQuery}
-                onChange={(e) => setOrderSearchQuery(e.target.value)}
-                className="pl-9 pr-4 py-1.5 w-full text-[10px] rounded-xl border border-border bg-muted/20 focus:outline-none focus:border-amber-500 font-semibold"
-              />
-            </div>
-          </div>
-
-          {/* Store Type & Fulfillment Method Filter Pills */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4 p-2 bg-muted/20 border border-border/40 rounded-2xl">
-            {/* Store Category Pills */}
-            <div className="flex items-center gap-1 flex-wrap">
-              <span className="text-[10px] font-black uppercase text-text-muted px-1">Category:</span>
-              {[
-                { key: 'ALL', label: '🏪 All Stores' },
-                { key: 'GROCERY', label: '🛒 Grocery' },
-                { key: 'RESTAURANT', label: '🍽️ Restaurant' },
-              ].map((s) => (
-                <button
-                  key={s.key}
-                  type="button"
-                  onClick={() => setOrderShopFilter(s.key as any)}
-                  className={`px-2.5 py-1 text-[9.5px] font-black rounded-lg transition-all cursor-pointer border ${
-                    orderShopFilter === s.key
-                      ? 'bg-amber-500 text-white border-amber-500 shadow-2xs'
-                      : 'bg-card border-border hover:bg-muted text-text-secondary'
-                  }`}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Fulfillment Method Pills */}
-            <div className="flex items-center gap-1 flex-wrap">
-              <span className="text-[10px] font-black uppercase text-text-muted px-1">Type:</span>
-              {[
-                { key: 'ALL', label: '📦 All Types' },
-                { key: 'DELIVERY', label: '🛵 Delivery' },
-                { key: 'SELF_PICKUP', label: '🛍️ Self Pickup' },
-                { key: 'RETAIL', label: '🏪 Walk-in/Retail' },
-              ].map((m) => (
-                <button
-                  key={m.key}
-                  type="button"
-                  onClick={() => setOrderMethodFilter(m.key as any)}
-                  className={`px-2.5 py-1 text-[9.5px] font-black rounded-lg transition-all cursor-pointer border ${
-                    orderMethodFilter === m.key
-                      ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
-                      : 'bg-card border-border hover:bg-muted text-text-secondary'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Ghatampur 4 Arterial Delivery Routes */}
-            <div className="flex items-center gap-1 flex-wrap w-full pt-1.5 border-t border-border/40">
-              <span className="text-[10px] font-black uppercase text-text-muted px-1">📍 Delivery Route:</span>
-              <button
-                type="button"
-                onClick={() => setOrderRouteFilter('ALL')}
-                className={`px-2.5 py-1 text-[9.5px] font-black rounded-lg transition-all cursor-pointer border ${
-                  orderRouteFilter === 'ALL'
-                    ? 'bg-primary text-white border-primary shadow-2xs'
-                    : 'bg-card border-border hover:bg-muted text-text-secondary'
-                }`}
-              >
-                🚀 All Routes
-              </button>
-              {(['HAMIRPUR', 'MOOSANAGAR', 'KANPUR', 'JAHANABAD'] as const).map((rKey) => {
-                const rInfo = DELIVERY_ROUTES[rKey]
-                const isSelected = orderRouteFilter === rKey
-                const count = activeRouteCounts[rKey] || 0
-                return (
-                  <button
-                    key={rKey}
-                    type="button"
-                    onClick={() => setOrderRouteFilter(rKey)}
-                    className={`px-2.5 py-1 text-[9.5px] font-black rounded-lg transition-all cursor-pointer border flex items-center gap-1.5 ${
-                      isSelected
-                        ? rInfo.activeButtonClass
-                        : 'bg-card border-border hover:bg-muted text-text-secondary'
-                    }`}
-                  >
-                    <span>{rInfo.emoji} {rInfo.label}</span>
-                    {count > 0 && (
-                      <span className={`px-1.5 py-0.2 rounded-full text-[8px] font-black ${
-                        isSelected ? 'bg-white/25 text-white' : 'bg-primary/10 text-primary'
-                      }`}>
-                        {count}
-                      </span>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
 
           {/* Active Orders - Mobile Card View */}
           <div className="md:hidden space-y-2.5 mb-4">

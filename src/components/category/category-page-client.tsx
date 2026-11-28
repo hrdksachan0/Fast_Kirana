@@ -5,10 +5,11 @@ import Link from 'next/link'
 import { ProductCard } from '@/components/product/product-card'
 import { Category, Product } from '@/types'
 import { cn, isProductInStock, getProductPrice } from '@/lib/utils'
-import { ShoppingBag, Search, X, ChevronRight } from 'lucide-react'
-import { useSearchParams } from 'next/navigation'
-import { motion } from 'framer-motion'
+import { ShoppingBag, Search, X, ChevronRight, ArrowLeft } from 'lucide-react'
+import { useSearchParams, useRouter } from 'next/navigation'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useUIStore } from '@/stores/ui-store'
+import { triggerHaptic } from '@/lib/haptic'
 
 import { DEFAULT_CAFE_MENU_SECTIONS, DEFAULT_RESTAURANT_MENU_SECTIONS } from '@/lib/constants'
 
@@ -164,12 +165,14 @@ export function CategoryPageClient({
   activeCategory,
   countsMap,
 }: CategoryPageClientProps) {
+  const router = useRouter()
   const settings = useUIStore((s) => s.settings) || {}
   const categoryStatus = useUIStore((s) => s.categoryStatus) || {}
   const searchParams = useSearchParams()
   const subcatParam = searchParams.get('subcat')
   const theme = useMemo(() => CATEGORY_THEMES[activeCategory.slug] || DEFAULT_THEME, [activeCategory.slug])
   const [searchQuery, setSearchQuery] = useState('')
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
   const [sort, setSort] = useState<string>('popularity')
   const [vegFilter, setVegFilter] = useState<'all' | 'veg' | 'nonveg'>('all')
   const [showPriceFilter, setShowPriceFilter] = useState(false)
@@ -612,151 +615,142 @@ export function CategoryPageClient({
         </div>
       </div>
 
-      {/* -------------------- MOBILE LAYOUT (SPLIT SIDEBAR VIEW) -------------------- */}
-      <div className="md:hidden flex flex-col -mx-2 min-[375px]:-mx-4 -mt-4 min-h-[calc(100vh-64px)] bg-white dark:bg-zinc-950">
-        {/* Mobile top category scrollbar (circular icons, like Zepto) */}
-        <div 
-          id="mobile-category-scrollbar"
-          className="flex gap-4 overflow-x-auto pb-3 pt-3 scrollbar-none px-4 select-none w-full justify-start scroll-smooth snap-x snap-mandatory border-b border-zinc-100 dark:border-zinc-900 bg-white dark:bg-zinc-950"
-        >
-          {categories.filter((c) => !c.parentId).map((cat) => {
-            const isActive = cat.slug === activeCategory.slug
-            return (
-              <Link
-                key={cat.id}
-                id={`category-tab-${cat.slug}`}
-                href={`/category/${cat.slug}`}
-                prefetch={false}
-                className="group flex flex-col items-center gap-1 cursor-pointer shrink-0 snap-start outline-none select-none active:scale-95 transition-transform duration-300"
-              >
-                {/* Circular image container */}
-                <div
-                  className={cn(
-                    "w-12 h-12 rounded-full overflow-hidden flex items-center justify-center transition-all duration-300 border relative z-10",
-                    isActive
-                      ? "border-rose-600 dark:border-rose-500 bg-rose-50/30 dark:bg-rose-950/10 scale-105 shadow-xs"
-                      : "border-zinc-200/60 dark:border-zinc-800/50 bg-zinc-50/30 dark:bg-zinc-900/20"
-                  )}
+      {/* -------------------- MOBILE LAYOUT (FLUTTER APP BLINKIT/ZEPTO SPLIT RAIL) -------------------- */}
+      <div className="md:hidden flex flex-col -mx-2 min-[375px]:-mx-4 -mt-4 min-h-screen bg-white dark:bg-zinc-950">
+        {/* 1. Clean App-Style Top Bar: Back + Category Name + Expandable In-Category Search */}
+        <div className="sticky top-0 z-30 bg-white dark:bg-zinc-950 border-b border-slate-100 dark:border-zinc-800/80 px-2.5 h-[52px] flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('light')
+              if (isMobileSearchOpen) {
+                setIsMobileSearchOpen(false)
+                setSearchQuery('')
+              } else {
+                router.back()
+              }
+            }}
+            aria-label="Go back"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#0F172A] dark:text-white active:scale-90 transition-transform shrink-0 cursor-pointer"
+          >
+            <ArrowLeft className="w-[19px] h-[19px] stroke-[2.4]" />
+          </button>
+
+          {isMobileSearchOpen ? (
+            <div className="flex-1 h-[36px] rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 px-3 flex items-center gap-2">
+              <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <input
+                type="text"
+                autoFocus
+                placeholder={`Search in ${activeCategory.name}...`}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="flex-1 bg-transparent border-0 text-[13px] font-semibold text-[#0F172A] dark:text-white placeholder:text-slate-400 focus:outline-none min-w-0"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="p-0.5 text-slate-400 hover:text-slate-600 cursor-pointer"
                 >
-                  {cat.imageUrl && (cat.imageUrl.startsWith('/') || cat.imageUrl.startsWith('http') || cat.imageUrl.startsWith('data:image/')) ? (
-                    <img src={cat.imageUrl} alt={cat.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
-                  ) : (
-                    <span className="text-xl leading-none">{cat.imageUrl || '🛒'}</span>
-                  )}
-                </div>
-                <span className={cn(
-                  "text-[10px] tracking-tight text-center leading-tight line-clamp-2 w-[76px] transition-colors",
-                  isActive ? "text-rose-600 dark:text-rose-400 font-bold" : "text-zinc-500 dark:text-zinc-400 font-medium"
-                )}>
-                  {cat.name}
-                </span>
-              </Link>
-            )
-          })}
-        </div>
-
-        {/* Mobile Breadcrumbs */}
-        <div className="px-4 mt-2 mb-1.5">
-          <nav className="flex items-center gap-1.5 text-[9px] font-black text-zinc-450 dark:text-zinc-500 uppercase tracking-widest select-none bg-zinc-50 dark:bg-zinc-900/30 px-3 py-1.5 rounded-full w-fit border border-zinc-150/40 dark:border-zinc-800/20">
-            <Link href="/" className="hover:text-primary transition-colors">Home</Link>
-            <ChevronRight size={10} className="text-zinc-350 dark:text-zinc-700" />
-            {activeSubcategoryId && activeSubcategoryId !== 'all' ? (
-              <>
-                <Link href={`/category/${activeCategory.slug}`} className="hover:text-primary transition-colors truncate max-w-[100px]">
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="flex-1 min-w-0">
+                <h1 className="text-[16px] font-black text-[#0F172A] dark:text-white tracking-[-0.02em] truncate leading-tight">
                   {activeCategory.name}
-                </Link>
-                <ChevronRight size={10} className="text-zinc-350 dark:text-zinc-700" />
-                <span className="text-[#FF2E55] font-extrabold truncate max-w-[100px]">{activeSubcategory.name}</span>
-              </>
-            ) : (
-              <span className="text-[#FF2E55] font-extrabold truncate max-w-[100px]">{activeCategory.name}</span>
-            )}
-          </nav>
+                </h1>
+                <p className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400 leading-none mt-0.5">
+                  {processedProducts.length} items {activeSubcategoryId !== 'all' ? `• ${activeSubcategory.name}` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light')
+                  setIsMobileSearchOpen(true)
+                }}
+                aria-label="Search in category"
+                className="w-8 h-8 rounded-full bg-slate-100/90 dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 flex items-center justify-center text-[#0F172A] dark:text-white active:scale-90 transition-transform shrink-0 cursor-pointer"
+              >
+                <Search className="w-[16px] h-[16px] stroke-[2.3]" />
+              </button>
+            </>
+          )}
         </div>
 
-        {/* Main Split Area */}
-        <div className="flex flex-1 border-t border-zinc-100 dark:border-zinc-900">
-          {/* Mobile Left Sidebar: Redesigned into Sleek Rectangular Vertical Tabs */}
+        {/* 2. Main Split Area: Left 76px Subcategory Rail (Soft Lavender Active Pill) + Right 2-Col Product Grid */}
+        <div className="flex flex-1 min-h-0">
           {subcategories.length > 1 && (
-            <aside className="w-[94px] shrink-0 border-r border-zinc-150 dark:border-zinc-900 bg-zinc-50/70 dark:bg-zinc-950/40 py-2 pl-1.5 pr-1 space-y-1.5 overflow-y-auto max-h-[calc(100vh-140px)] scrollbar-none sticky top-[52px] self-start backdrop-blur-md">
+            <aside className="w-[84px] min-[390px]:w-[90px] shrink-0 border-r border-[#E2E8F0] dark:border-zinc-800/80 bg-white dark:bg-zinc-950 py-2 px-1 space-y-1 overflow-y-auto max-h-[calc(100vh-108px)] scrollbar-none sticky top-[52px] self-start">
               {subcategories.map((subcat) => {
                 const isActive = subcat.id === activeSubcategoryId
-                // Format subcategory name to Title Case (e.g. JUICES & DRINKS -> Juices & Drinks)
-                const formattedName = subcat.name
-                  .toLowerCase()
-                  .split(' ')
-                  .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                  .join(' ')
+                const formattedName =
+                  subcat.id === 'all'
+                    ? 'All'
+                    : subcat.name
+                        .toLowerCase()
+                        .split(' ')
+                        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                        .join(' ')
 
                 return (
                   <button
                     key={subcat.id}
+                    type="button"
                     onClick={() => {
-                        if (activeCategory.parentId) {
-                          if (subcat.id === 'all') {
-                            const parentCat = categories.find(c => c.id === activeCategory.parentId)
-                            if (parentCat) {
-                              window.location.href = `/category/${parentCat.slug}`
-                              return
-                            }
-                          } else if (subcat.id !== activeCategory.id) {
-                            const targetCat = categories.find(c => c.id === subcat.id)
-                            if (targetCat) {
-                              window.location.href = `/category/${targetCat.slug}`
-                              return
-                            }
+                      triggerHaptic('selection')
+                      if (activeCategory.parentId) {
+                        if (subcat.id === 'all') {
+                          const parentCat = categories.find((c) => c.id === activeCategory.parentId)
+                          if (parentCat) {
+                            router.push(`/category/${parentCat.slug}`)
+                            return
+                          }
+                        } else if (subcat.id !== activeCategory.id) {
+                          const targetCat = categories.find((c) => c.id === subcat.id)
+                          if (targetCat) {
+                            router.push(`/category/${targetCat.slug}`)
+                            return
                           }
                         }
-                        setActiveSubcategoryId(subcat.id)
-                      }}
+                      }
+                      setActiveSubcategoryId(subcat.id)
+                    }}
                     className={cn(
-                      'w-full flex flex-col items-center text-center gap-1 py-3 px-1.5 relative transition-all cursor-pointer select-none z-10 outline-none border-0 bg-transparent',
-                      isActive ? theme.primaryText : 'text-zinc-500 dark:text-zinc-400'
+                      'w-full flex flex-col items-center text-center py-2 px-1 rounded-[16px] transition-all cursor-pointer select-none outline-none active:scale-95',
+                      isActive
+                        ? 'bg-[#F3E8FF] dark:bg-purple-950/50'
+                        : 'bg-transparent hover:bg-slate-50 dark:hover:bg-zinc-900'
                     )}
                   >
-                    {/* Sliding Left indicator bar */}
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeSubcategoryMobileBar"
-                        className={cn("absolute left-0.5 top-2.5 bottom-2.5 w-[3px] rounded-full", theme.indicatorBg)}
-                        transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                      />
-                    )}
-
-                    {/* Rectangular Card Container */}
-                    <div
-                      className={cn(
-                        'w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-300 border relative z-10 shadow-[0_2px_8px_rgba(0,0,0,0.01)]',
-                        isActive
-                          ? cn('bg-white dark:bg-zinc-900 scale-[1.05]', theme.border, theme.glow)
-                          : 'bg-white/80 dark:bg-zinc-900/60 border-zinc-100 dark:border-zinc-900/60'
-                      )}
-                    >
-                      {/* Sliding active inner background */}
-                      {isActive && (
-                        <motion.div
-                          layoutId="activeSubcategoryMobileCircle"
-                          className={cn("absolute inset-0 rounded-2xl -z-10", theme.activeBg)}
-                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                        />
-                      )}
+                    <div className="w-[52px] h-[52px] rounded-[14px] flex items-center justify-center overflow-hidden shrink-0 bg-slate-50/70 dark:bg-zinc-900/60">
                       {subcat.imageUrl ? (
                         <img
                           src={subcat.imageUrl}
                           alt={subcat.name}
-                          className="w-full h-full object-cover rounded-2xl relative z-20 p-1"
-                          onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none' }}
+                          className="w-[50px] h-[50px] object-contain scale-[1.04]"
+                          onError={(e) => {
+                            ;(e.currentTarget as HTMLElement).style.display = 'none'
+                          }}
                         />
                       ) : (
-                        <span className="text-2xl filter drop-shadow-sm select-none leading-none relative z-20">{subcat.emoji}</span>
+                        <span className="text-[24px] leading-none select-none">
+                          {subcat.id === 'all' ? '🧺' : subcat.emoji}
+                        </span>
                       )}
                     </div>
-
-                    {/* Subcategory Name */}
-                    <span className={cn(
-                      "text-[9.5px] leading-tight px-0.5 tracking-tight select-none mt-1.5 relative z-20 text-center line-clamp-2 max-w-[80px]",
-                      isActive ? cn("font-extrabold", theme.primaryText) : "font-semibold text-zinc-500 dark:text-zinc-400"
-                    )}>
+                    <span
+                      className={cn(
+                        'text-[10px] leading-[1.15] tracking-[-0.02em] mt-1 line-clamp-2 w-full',
+                        isActive
+                          ? 'font-extrabold text-[#9333EA] dark:text-purple-300'
+                          : 'font-semibold text-[#334155] dark:text-zinc-400'
+                      )}
+                    >
                       {formattedName}
                     </span>
                   </button>
@@ -765,165 +759,71 @@ export function CategoryPageClient({
             </aside>
           )}
 
-          {/* Mobile Right Content Panel */}
-          <div className="flex-grow min-w-0 bg-background overflow-y-auto max-h-[calc(100vh-140px)] px-2 py-2 space-y-2.5">
-            {/* Promo Subcategory Banner (Visual Highlight) */}
-            <div className={cn(
-              'relative overflow-hidden rounded-xl p-3 flex items-center justify-between border shadow-[0_2px_10px_rgba(0,0,0,0.01)] min-h-[72px] select-none',
-              activeBanner.gradient
-            )}>
-              {/* Decorative Circle Grid */}
-              <div className="absolute -top-6 -right-6 w-20 h-20 bg-white/10 dark:bg-white/5 rounded-full blur-xs pointer-events-none" />
-              <div className="absolute -bottom-6 -left-6 w-16 h-16 bg-white/10 dark:bg-white/5 rounded-full blur-xs pointer-events-none" />
-              
-              <div className="relative z-10 max-w-[65%] text-left">
-                <span className="inline-block bg-amber-500/10 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400 text-[8px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider mb-0.5">
-                  {activeBanner.title}
-                </span>
-                <h2 className="text-sm font-black text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight mb-0.5 select-none uppercase">
-                  {activeSubcategory.name}
-                </h2>
-                <p className="text-[9.5px] font-extrabold text-zinc-500 dark:text-zinc-400 leading-none">
-                  {activeBanner.subtitle}
-                </p>
-              </div>
-
-              <div className="relative z-10 shrink-0 text-3xl font-bold animate-float pr-1.5 filter drop-shadow-[0_2px_5px_rgba(0,0,0,0.1)] leading-none">
-                {activeSubcategory.imageUrl ? (
-                  <img
-                    src={activeSubcategory.imageUrl}
-                    alt={activeSubcategory.name}
-                    className="w-12 h-12 object-contain rounded-xl drop-shadow-md"
-                    onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none' }}
-                  />
-                ) : (
-                  activeBanner.emoji
-                )}
-              </div>
-            </div>
-
-            {/* Sorting & Filter Header in Right Panel */}
-            <div className="flex flex-col gap-1.5 border-b border-zinc-100 dark:border-zinc-900/50 pb-2.5">
-              {/* Small Info Label */}
-              <div className="flex justify-between items-center text-[9px] font-black text-text-muted uppercase tracking-widest px-0.5">
-                <span>{activeSubcategory.name}</span>
-                <div className="flex items-center gap-2">
-                  <span>{processedProducts.length} Products</span>
-                  <button 
-                    type="button"
-                    onClick={toggleColumns}
-                    className="flex items-center gap-0.5 px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-text-primary border border-zinc-200 dark:border-zinc-700/60 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-all font-black text-[8px] cursor-pointer"
-                  >
-                    <span>{columns === 2 ? '3-COL 📱' : '2-COL 📱'}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Search Bar inside Right Panel */}
-              <div className="relative bg-zinc-50 dark:bg-zinc-900/40 rounded-xl border border-zinc-200/50 dark:border-zinc-800/40 shadow-xs overflow-hidden group">
-                <Search className="absolute left-3 top-2 h-3 w-3 text-text-muted" />
-                <input
-                  type="text"
-                  placeholder={`Search in ${activeSubcategory.name}...`}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent border-0 pl-8.5 pr-8 py-1.5 text-[10.5px] focus:outline-none focus:ring-0 font-bold text-text-primary placeholder:text-text-muted"
-                />
-                {searchQuery && (
+          {/* Right Product Feed (2-Col Blinkit Cards Immediately Visible Above the Fold) */}
+          <div className="flex-1 min-w-0 bg-white dark:bg-zinc-950 px-2.5 py-2.5 space-y-2.5">
+            {/* Compact Sort Pills Strip */}
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+              {sortOptions.slice(0, 4).map((opt) => {
+                const isActive = sort === opt.value
+                return (
                   <button
+                    key={opt.value}
                     type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-2 p-0.5 hover:bg-muted text-text-secondary rounded-full"
+                    onClick={() => {
+                      triggerHaptic('light')
+                      setSort(opt.value)
+                    }}
+                    className={cn(
+                      'px-2.5 py-1 rounded-full text-[10px] font-bold transition-all cursor-pointer shrink-0 border',
+                      isActive
+                        ? 'bg-[#0F172A] dark:bg-white text-white dark:text-[#0F172A] border-[#0F172A] dark:border-white'
+                        : 'bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-zinc-800'
+                    )}
                   >
-                    <X className="h-3 w-3" />
+                    {opt.label.replace('Price: ', '')}
                   </button>
-                )}
-              </div>
-
-              {/* Quick Sort / Filter row */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none select-none pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => setShowPriceFilter(!showPriceFilter)}
-                  className={cn(
-                    'px-3 py-1.5 rounded-full border text-[10px] font-bold flex items-center gap-1 transition-all select-none cursor-pointer shrink-0 uppercase tracking-tight shadow-xs',
-                    maxPrice < maxPriceOfCategory
-                      ? 'bg-[#FF2E55] border-[#FF2E55] text-white font-extrabold shadow-sm'
-                      : 'bg-white dark:bg-zinc-900 border-zinc-200/60 dark:border-zinc-800/40 hover:bg-muted text-zinc-500 dark:text-zinc-400'
-                  )}
-                >
-                  <span>Under ₹{maxPrice}</span>
-                  <span className={cn('text-[7.5px] transition-transform duration-200', showPriceFilter ? 'rotate-180' : '')}>▼</span>
-                </button>
-
-                {sortOptions.slice(0, 3).map((opt) => {
-                  const isActive = sort === opt.value
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setSort(opt.value)}
-                      className={cn(
-                        'px-3 py-1.5 rounded-full border text-[10px] font-bold transition-all select-none cursor-pointer shrink-0 uppercase tracking-tight shadow-xs border-0 outline-none',
-                        isActive
-                          ? 'bg-[#FF2E55] border-[#FF2E55] text-white font-extrabold shadow-sm'
-                          : 'bg-white dark:bg-zinc-900 border-zinc-200/60 dark:border-zinc-800/40 hover:bg-muted text-zinc-500 dark:text-zinc-400'
-                      )}
-                    >
-                      {opt.label.replace('Price: ', '')}
-                    </button>
-                  )
-                })}
-              </div>
-
-              {/* Price range inside mobile right panel */}
-              {showPriceFilter && (
-                <div className="bg-white dark:bg-zinc-900 border border-zinc-150 dark:border-zinc-800/60 p-3.5 rounded-2xl shadow-xs space-y-2 text-left animate-slide-down">
-                  <div className="flex justify-between text-[8px] font-black text-text-muted uppercase tracking-wider">
-                    <span>Min: ₹0</span>
-                    <span>Max: ₹{maxPriceOfCategory}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={maxPriceOfCategory}
-                    value={maxPrice}
-                    onChange={(e) => setMaxPrice(Number(e.target.value))}
-                    className="w-full accent-rose-600 h-1 bg-muted rounded-lg appearance-none cursor-pointer"
-                  />
-                  <div className="flex justify-between items-center text-[10px] font-black pt-1 border-t border-zinc-100 dark:border-zinc-800/40">
-                    <span className="text-text-muted uppercase tracking-wider text-[8px]">Showing up to:</span>
-                    <span className="text-rose-600 dark:text-rose-400">₹{maxPrice}</span>
-                  </div>
-                </div>
-              )}
+                )
+              })}
             </div>
 
-            {/* Mobile Product Grid */}
-            {processedProducts.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 border border-dashed border-zinc-200 dark:border-zinc-800 bg-zinc-50/20 dark:bg-zinc-900/5 rounded-2xl text-center p-4 shadow-sm select-none">
-                <ShoppingBag className="h-6 w-6 text-muted-foreground/60 mb-2 animate-pulse-gentle" />
-                <h2 className="text-xs font-bold text-text-primary uppercase tracking-tight">No products found</h2>
-                <p className="text-[10px] text-text-secondary mt-0.5">Check back later or change filters</p>
-              </div>
-            ) : (
-              <>
-                <div className={cn(
-                  "grid gap-2 pb-20",
-                  columns === 3 
-                    ? "grid-cols-3 gap-1 min-[375px]:gap-1.5" 
-                    : "grid-cols-2 gap-2"
-                )}>
-                  {processedProducts.slice(0, visibleCount).map((product) => (
-                    <ProductCard key={product.id} product={product} isCompact={columns === 3} />
-                  ))}
-                </div>
-                {/* Mobile Sentinel */}
-                <div ref={mobileSentinelRef} className="h-8 w-full flex items-center justify-center text-[10px] text-text-muted font-bold py-1 pointer-events-none select-none">
-                  {visibleCount < processedProducts.length ? 'Loading...' : 'End of list'}
-                </div>
-              </>
-            )}
+            {/* Smooth Fluid Crossfade Product Grid */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`feed-${activeSubcategoryId}-${sort}-${searchQuery}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18, ease: 'easeOut' }}
+              >
+                {processedProducts.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-16 text-center px-4">
+                    <ShoppingBag className="h-9 w-9 text-slate-300 dark:text-zinc-700 mb-3" />
+                    <h2 className="text-[14px] font-extrabold text-slate-800 dark:text-zinc-200">
+                      {searchQuery ? `No items matching "${searchQuery}"` : 'Fresh stock arriving soon!'}
+                    </h2>
+                    <p className="text-[11.5px] text-slate-500 dark:text-zinc-400 mt-1">
+                      {searchQuery
+                        ? `Try another keyword in ${activeCategory.name}`
+                        : 'Check back in a few minutes.'}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 gap-2.5 pb-24">
+                      {processedProducts.slice(0, visibleCount).map((product) => (
+                        <ProductCard key={product.id} product={product} isCompact={subcategories.length > 1} />
+                      ))}
+                    </div>
+                    <div
+                      ref={mobileSentinelRef}
+                      className="h-6 w-full flex items-center justify-center text-[10px] text-slate-400 font-semibold pointer-events-none select-none"
+                    >
+                      {visibleCount < processedProducts.length ? 'Loading more...' : ''}
+                    </div>
+                  </>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>

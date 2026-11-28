@@ -311,171 +311,287 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
     }
   }
 
+  // Build unified Blinkit-style Bento matching Flutter HomeTopCategoriesGrid:
+  // 2 Wide High-Demand Hero Anchors (Fruits & Veg + Dairy) + Symmetric 3-col or 4-col Compact Grid (zero orphans!)
+  const { heroCategories, compactCategories, compactColsClass } = useMemo(() => {
+    const groceryOnly = allDisplayCategories.filter((cat: any) => {
+      const slug = (cat.slug || '').toLowerCase()
+      const name = (cat.name || '').toLowerCase()
+      return (
+        !slug.includes('restaurant') &&
+        !slug.includes('fastfood') &&
+        slug !== 'cafe' &&
+        slug !== 'fast-food-kitchen' &&
+        !name.includes('restaurant') &&
+        !name.includes('cafe')
+      )
+    })
+    const source = groceryOnly.length >= 2 ? groceryOnly : allDisplayCategories
+
+    const usedIds = new Set<string>()
+    const heroes: any[] = []
+
+    // Priority Heroes: CAT-101 (Fruits & Veg) & CAT-116 (Dairy) or slug match
+    for (const cat of source) {
+      const slug = (cat.slug || '').toLowerCase()
+      if (
+        cat.id === 'CAT-101' ||
+        cat.id === 'CAT-116' ||
+        slug === 'fruits-vegetables' ||
+        slug === 'dairy-products' ||
+        slug === 'dairy-breakfast'
+      ) {
+        if (!usedIds.has(cat.id) && heroes.length < 2) {
+          usedIds.add(cat.id)
+          heroes.push(cat)
+        }
+      }
+    }
+    if (heroes.length < 2) {
+      for (const cat of source) {
+        if (!usedIds.has(cat.id)) {
+          usedIds.add(cat.id)
+          heroes.push(cat)
+          if (heroes.length === 2) break
+        }
+      }
+    }
+
+    const compacts = source.filter((cat) => !usedIds.has(cat.id))
+    // Exact Flutter rule: 3 columns when divisible by 3 (e.g. 9 items -> 3x3), else 4 columns
+    const compactColsClass = compacts.length > 0 && compacts.length % 3 === 0 ? 'grid-cols-3' : 'grid-cols-4'
+
+    return {
+      heroCategories: heroes,
+      compactCategories: compacts,
+      compactColsClass,
+    }
+  }, [allDisplayCategories])
+
+  const formatCategoryLabel = (category: any, fallbackLabel?: string) => {
+    const rawLabel = (fallbackLabel || category.name || '').replace(/^(FastKirana|FastMinute)\s+/i, '').trim()
+    if (category.slug === 'household' || category.slug?.includes('household') || category.name?.toLowerCase().includes('household')) {
+      return 'Home Care'
+    }
+    if (category.slug === 'restaurant' || category.slug?.includes('restaurant') || category.name?.toLowerCase().includes('restaurant')) {
+      return 'Restaurant'
+    }
+    if (category.slug === 'cafe' || category.slug?.includes('cafe') || category.name?.toLowerCase().includes('cafe')) {
+      return 'Cafe'
+    }
+    return rawLabel
+  }
+
+  const getCategoryHref = (category: any) =>
+    category.slug === 'cafe' || category.isCafeSection
+      ? '/food/as-cafe'
+      : category.slug === 'restaurant'
+      ? '/food'
+      : `/category/${category.slug}`
+
   return (
-    <section className="py-0.5 md:py-2">
-      {/* Mobile Header: Shop by Categories + Controls + See all */}
-      <div className="flex items-center justify-between mb-2 md:hidden px-1">
-        <h2 className="text-base font-black text-zinc-900 dark:text-zinc-100 tracking-tight">
-          Trending Categories
+    <section className="py-1 md:py-2.5">
+      {/* Unified Section Header (Matches Flutter HomeTopCategoriesGrid) */}
+      <div className="flex items-center justify-between mb-2.5 md:mb-3.5 px-0.5">
+        <h2 className="text-[16.5px] md:text-[21px] font-black text-[#0F172A] dark:text-white tracking-[-0.025em]">
+          Explore by Category
         </h2>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => handleScroll('left')}
-            aria-label="Scroll left"
-            className="w-6 h-6 rounded-full border border-border/60 bg-card hover:bg-muted text-text-secondary flex items-center justify-center transition-all cursor-pointer active:scale-90 shadow-2xs"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleScroll('right')}
-            aria-label="Scroll right"
-            className="w-6 h-6 rounded-full border border-border/60 bg-card hover:bg-muted text-text-secondary flex items-center justify-center transition-all cursor-pointer active:scale-90 shadow-2xs"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-          <Link 
-            href="/category" 
-            prefetch={false}
-            className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary hover:bg-primary/15 transition-all duration-300 shadow-[0_1.5px_4px_rgba(0,0,0,0.015)] active:scale-95 whitespace-nowrap ml-0.5"
-          >
-            See all
-          </Link>
-        </div>
+        <Link
+          href="/category"
+          prefetch={false}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[18px] bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-[0_1px_4px_rgba(15,23,42,0.04)] text-[10.5px] md:text-[11.5px] font-extrabold text-[#E20A22] dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 active:scale-95 transition-all whitespace-nowrap"
+        >
+          <span>See All</span>
+          <ChevronRight className="w-3 h-3 stroke-[2.8]" />
+        </Link>
       </div>
 
-      {/* Mobile: 2-Row Horizontal scrollable/sliding list with useRef controller */}
-      <div 
-        ref={scrollContainerRef}
-        className="grid grid-rows-2 grid-flow-col auto-cols-[74px] sm:auto-cols-[80px] gap-x-2.5 gap-y-3 overflow-x-auto pb-2 pt-1 scrollbar-none md:hidden px-1 scroll-smooth"
-      >
-        {allDisplayCategories.map((category: any) => {
+      {/* MOBILE: Blinkit Bento — 2 Wide Hero Cards + 4-Column Symmetric Compact Grid */}
+      <div className="flex flex-col gap-2.5 md:hidden">
+        {/* Top Hero Row (2 Wide 50/50 Luxury Squircle Cards) */}
+        {heroCategories.length > 0 && (
+          <div className="grid grid-cols-2 gap-2.5">
+            {heroCategories.map((category: any) => {
+              const config = getCategoryMobileConfig(category)
+              const photoSrc = getCategoryPhoto(category)
+              const label = formatCategoryLabel(category, config.label)
+
+              return (
+                <motion.div key={category.id} whileTap={{ scale: 0.96 }}>
+                  <Link
+                    href={getCategoryHref(category)}
+                    prefetch={false}
+                    className="group flex flex-col items-center text-center"
+                  >
+                    <div
+                      className={cn(
+                        "w-full h-[100px] rounded-[15px] relative overflow-hidden border border-slate-200/80 dark:border-zinc-800 shadow-[0_4px_10px_rgba(15,23,42,0.05)] flex items-center justify-center p-1.5",
+                        config.bg
+                      )}
+                    >
+                      {/* Subtle Ambient Corner Glow Pod */}
+                      <div className="absolute -top-3 -right-3 w-12 h-12 rounded-full bg-white/40 dark:bg-white/5 pointer-events-none" />
+                      <span className="text-3xl select-none">
+                        {category.imageUrl && category.imageUrl.length < 5 ? category.imageUrl : config.emoji}
+                      </span>
+                      {photoSrc && (
+                        <Image
+                          src={photoSrc}
+                          alt={label}
+                          fill
+                          sizes="(max-width: 768px) 48vw, 240px"
+                          className="object-contain p-1.5 scale-110 transition-transform duration-300 group-hover:scale-115 drop-shadow-[0_3px_6px_rgba(0,0,0,0.08)]"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLElement).style.display = 'none'
+                          }}
+                        />
+                      )}
+                    </div>
+                    <span className="mt-1.5 text-[11.5px] font-extrabold text-[#0F172A] dark:text-zinc-100 leading-[1.15] tracking-[-0.015em] line-clamp-2 min-h-[26px] flex items-center justify-center px-0.5">
+                      {label}
+                    </span>
+                  </Link>
+                </motion.div>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Compact Symmetric Grid (3-col for 9 items, 4-col otherwise — matches Flutter) */}
+        {compactCategories.length > 0 && (
+          <div className={cn("grid gap-x-2 gap-y-2.5", compactColsClass)}>
+            {compactCategories.map((category: any) => {
+              const config = getCategoryMobileConfig(category)
+              const photoSrc = getCategoryPhoto(category)
+              const label = formatCategoryLabel(category, config.label)
+
+              return (
+                <motion.div key={category.id} whileTap={{ scale: 0.95 }}>
+                  <Link
+                    href={getCategoryHref(category)}
+                    prefetch={false}
+                    className="group flex flex-col items-center text-center"
+                  >
+                    <div
+                      className={cn(
+                        "w-full h-[74px] rounded-[15px] relative overflow-hidden border border-slate-200/75 dark:border-zinc-800 shadow-[0_3px_8px_rgba(15,23,42,0.04)] flex items-center justify-center p-1",
+                        config.bg
+                      )}
+                    >
+                      <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-white/40 dark:bg-white/5 pointer-events-none" />
+                      <span className="text-2xl select-none">
+                        {category.imageUrl && category.imageUrl.length < 5 ? category.imageUrl : config.emoji}
+                      </span>
+                      {photoSrc && (
+                        <Image
+                          src={photoSrc}
+                          alt={label}
+                          fill
+                          sizes="84px"
+                          className="object-contain p-1 scale-110 transition-transform duration-300 group-hover:scale-115 drop-shadow-[0_2px_4px_rgba(0,0,0,0.06)]"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLElement).style.display = 'none'
+                          }}
+                        />
+                      )}
+                    </div>
+                    <span className="mt-1.5 text-[10.5px] font-extrabold text-[#0F172A] dark:text-zinc-200 leading-[1.15] tracking-[-0.015em] line-clamp-2 min-h-[26px] flex items-center justify-center px-0.5">
+                      {label}
+                    </span>
+                  </Link>
+                </motion.div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* DESKTOP: 2 Wide Hero Cards + Clean Bento Grid */}
+      <div className="hidden md:flex flex-col gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {allDisplayCategories.slice(0, 4).map((category: any) => {
             const config = getCategoryMobileConfig(category)
             const photoSrc = getCategoryPhoto(category)
-
-            const rawLabel = (config.label || category.name || '').replace(/^(FastKirana|FastMinute)\s+/i, '').trim()
-            let formattedLabel = rawLabel
-            if (category.slug === 'household' || category.slug?.includes('household') || category.name?.toLowerCase().includes('household')) {
-              formattedLabel = 'Home Care'
-            } else if (category.slug === 'restaurant' || category.slug?.includes('restaurant') || category.name?.toLowerCase().includes('restaurant')) {
-              formattedLabel = 'Restaurant'
-            } else if (category.slug === 'cafe' || category.slug?.includes('cafe') || category.name?.toLowerCase().includes('cafe')) {
-              formattedLabel = 'Cafe'
-            }
-
-            const isCafe = category.slug === 'cafe' || category.isCafeSection
-            const isCatOpen = categoryStatus[category.slug] !== false
-            const isClosed = isCafe ? (!cafeOpen || !isCatOpen) : (!groceryMartOpen || !isCatOpen)
+            const label = formatCategoryLabel(category, config.label)
+            const itemCount = category._count?.products ?? 0
 
             return (
-              <motion.div
+              <Link
                 key={category.id}
-                whileTap={{ scale: 0.93, rotate: -1.5 }}
-                className="w-[76px] shrink-0"
+                href={getCategoryHref(category)}
+                prefetch={false}
+                className={cn(
+                  "group relative h-[112px] rounded-[18px] border border-slate-200/80 dark:border-zinc-800 px-4 py-3 flex items-center justify-between overflow-hidden shadow-[0_3px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)] hover:-translate-y-0.5 transition-all",
+                  config.bg
+                )}
               >
-                <Link
-                  href={category.slug === 'cafe' || category.isCafeSection ? '/food/as-cafe' : category.slug === 'restaurant' ? '/food' : `/category/${category.slug}`}
-                  prefetch={false}
-                  className="group flex flex-col items-center text-center cursor-pointer"
-                >
-                  {/* Pastel Squircle Card with Real Transparent Photo or 3D Glassmorphic Emoji */}
-                  <div
-                    className={`w-[70px] h-[70px] mx-auto rounded-[20px] ${config.bg} p-0.5 overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-300 border border-black/5 dark:border-white/[0.04] relative flex items-center justify-center`}
-                  >
-                    {/* Fallback Emoji layer (always present beneath the image) */}
-                    <span className="text-2xl select-none filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.12)]">
-                      {category.imageUrl && category.imageUrl.length < 5 ? category.imageUrl : config.emoji}
-                    </span>
-
-                    {/* Image overlay if real photo URL exists */}
-                    {photoSrc ? (
-                      <Image
-                        src={photoSrc}
-                        alt={formattedLabel}
-                        fill
-                        sizes="70px"
-                        className="object-contain p-0.5 transition-transform duration-500 group-hover:scale-110 filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.06)]"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLElement).style.display = 'none'
-                        }}
-                      />
-                    ) : null}
-                  </div>
-                  {/* Category Label */}
-                  <div className="min-h-[26px] flex items-center justify-center mt-1 w-full px-0.5">
-                    <span className="text-[10px] sm:text-[10.5px] font-black text-zinc-800 dark:text-zinc-200 leading-[1.15] tracking-tight line-clamp-2 text-center break-words max-w-full">
-                      {formattedLabel}
-                    </span>
-                  </div>
-                </Link>
-              </motion.div>
+                <div className="flex flex-col items-start justify-center z-10 max-w-[58%]">
+                  <span className="text-[14px] font-black text-[#0F172A] dark:text-white leading-tight group-hover:text-[#E20A22] transition-colors">
+                    {label}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 mt-1">
+                    {itemCount > 0 ? `${itemCount} items` : 'Explore fresh'}
+                  </span>
+                </div>
+                <div className="relative w-20 h-20 shrink-0">
+                  {photoSrc ? (
+                    <Image
+                      src={photoSrc}
+                      alt={label}
+                      fill
+                      sizes="96px"
+                      className="object-contain scale-110 transition-transform duration-300 group-hover:scale-120 drop-shadow-[0_4px_8px_rgba(0,0,0,0.08)]"
+                    />
+                  ) : (
+                    <span className="text-4xl flex items-center justify-center h-full">{config.emoji}</span>
+                  )}
+                </div>
+              </Link>
             )
           })}
-      </div>
+        </div>
 
-      {/* Desktop Header */}
-      <h2 className="hidden md:flex text-lg md:text-2xl font-black text-text-primary tracking-tight mb-4 px-1 items-center gap-2">
-        <span className="h-5 w-1.5 rounded-full bg-primary" />
-        Trending Categories
-      </h2>
+        {allDisplayCategories.length > 4 && (
+          <div className="grid grid-cols-6 lg:grid-cols-8 gap-3">
+            {allDisplayCategories.slice(4).map((category: any) => {
+              const config = getCategoryMobileConfig(category)
+              const photoSrc = getCategoryPhoto(category)
+              const label = formatCategoryLabel(category, config.label)
+              const IconComponent = iconMap[category.slug] || ShoppingBag
 
-      {/* Desktop: Grid layout */}
-      <div className="hidden md:grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-9 gap-4 stagger-children">
-        {allDisplayCategories.map((category: any) => {
-            const colors = getCategoryColor(category)
-            const photoSrc = getCategoryPhoto(category)
-            const itemCount = category._count?.products ?? 0
-            const IconComponent = iconMap[category.slug] || ShoppingBag
-
-            const isCafe = category.slug === 'cafe' || category.isCafeSection
-            const isCatOpen = categoryStatus[category.slug] !== false
-            const isClosed = isCafe ? (!cafeOpen || !isCatOpen) : (!groceryMartOpen || !isCatOpen)
-
-            return (
-              <div
-                key={category.id}
-                className="p-3 rounded-2xl border border-transparent hover:border-zinc-200/50 dark:hover:border-zinc-800/40 hover:bg-white/70 dark:hover:bg-zinc-900/30 shadow-2xs hover:shadow-sm transition-all duration-300 group"
-              >
+              return (
                 <Link
-                  href={category.slug === 'cafe' || category.isCafeSection ? '/food/as-cafe' : category.slug === 'restaurant' ? '/food' : `/category/${category.slug}`}
+                  key={category.id}
+                  href={getCategoryHref(category)}
                   prefetch={false}
-                  className="flex flex-col items-center text-center"
+                  className="group flex flex-col items-center text-center"
                 >
                   <div
-                    className={`flex items-center justify-center w-20 h-20 rounded-[22px] ${colors.bg} p-1 border border-white/20 dark:border-white/[0.05] backdrop-blur-md mb-2 shadow-xs transition-all duration-300 group-hover:shadow-md ${colors.ring} overflow-hidden relative`}
+                    className={cn(
+                      "w-full h-[86px] rounded-[16px] relative overflow-hidden border border-slate-200/75 dark:border-zinc-800 shadow-[0_2px_6px_rgba(15,23,42,0.04)] group-hover:shadow-[0_8px_18px_rgba(15,23,42,0.08)] group-hover:-translate-y-0.5 transition-all flex items-center justify-center p-2",
+                      config.bg
+                    )}
                   >
                     {photoSrc ? (
                       <Image
                         src={photoSrc}
-                        alt={category.name}
+                        alt={label}
                         fill
-                        sizes="(max-width: 768px) 80px, 120px"
-                        className="object-contain p-1 transition-transform duration-300 group-hover:scale-110 filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.06)]"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLElement).style.display = 'none'
-                        }}
+                        sizes="110px"
+                        className="object-contain p-1.5 scale-105 transition-transform duration-300 group-hover:scale-115 drop-shadow-[0_2px_4px_rgba(0,0,0,0.06)]"
                       />
-                    ) : category.imageUrl && category.imageUrl.length < 5 ? (
-                      <div className="w-full h-full flex items-center justify-center bg-white/40 dark:bg-black/35 backdrop-blur-md shadow-[inset_0_1.5px_3px_rgba(255,255,255,0.45)] border border-white/20 dark:border-white/[0.06] rounded-2xl">
-                        <span className="text-3xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12 select-none filter drop-shadow-[0_4px_6px_rgba(0,0,0,0.15)]">{category.imageUrl}</span>
-                      </div>
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-white/40 dark:bg-black/35 backdrop-blur-md shadow-[inset_0_1.5px_3px_rgba(255,255,255,0.45)] border border-white/20 dark:border-white/[0.06] rounded-2xl">
-                        <IconComponent className={`h-7 w-7 ${colors.text} transition-all duration-300 group-hover:scale-110 group-hover:rotate-12`} />
-                      </div>
+                      <IconComponent className="h-7 w-7 text-slate-600 dark:text-zinc-300" />
                     )}
                   </div>
-                  <span className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors leading-tight line-clamp-2">
-                    {category.name}
-                  </span>
-                  <span className="text-[10px] text-text-muted mt-0.5">
-                    {category.isCafeSection ? 'Freshly Made' : (itemCount > 0 ? `${itemCount} items` : 'Explore')}
+                  <span className="mt-1.5 text-[11.5px] font-bold text-[#0F172A] dark:text-zinc-200 group-hover:text-[#E20A22] transition-colors leading-tight line-clamp-2">
+                    {label}
                   </span>
                 </Link>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
+        )}
       </div>
     </section>
   )

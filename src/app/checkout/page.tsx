@@ -26,7 +26,6 @@ import { OrderForSomeoneCard } from '@/components/checkout/order-for-someone-car
 import { CheckoutCartReview } from '@/components/checkout/checkout-cart-review'
 import { CheckoutBillSummary } from '@/components/checkout/checkout-bill-summary'
 import { CheckoutMobileBar } from '@/components/checkout/checkout-mobile-bar'
-import { SlideToOrder } from '@/components/checkout/slide-to-order'
 import { PaymentSelectionModal } from '@/components/checkout/payment-selection-modal'
 import { PaymentFailedCodModal } from '@/components/checkout/payment-failed-cod-modal'
 import { CheckoutProcessingOverlay } from '@/components/checkout/checkout-processing-overlay'
@@ -311,13 +310,37 @@ export default function CheckoutPage() {
               <span>100% Secure &amp; Verified Order • Fast &amp; Reliable Delivery</span>
             </div>
 
-            {/* Desktop Slide-to-Order */}
-            <div className="hidden md:block border-t border-border/40 pt-5 md:pt-6">
-              <SlideToOrder
-                onConfirm={payment.handlePlaceOrderClick}
-                isPlacingOrder={payment.isPlacingOrder || isSavingAddress}
-                amount={pricing.grandTotal}
-              />
+            {/* Desktop Proceed-to-Pay Bar (Matches Mobile & Flutter CheckoutBottomBar) */}
+            <div className="hidden md:flex items-center justify-between gap-4 border-t border-border/50 pt-5">
+              <div className="flex flex-col">
+                <span className="text-[10.5px] font-extrabold text-slate-500 dark:text-zinc-400 uppercase tracking-[0.05em]">
+                  Total Bill
+                </span>
+                <span className="text-2xl font-black text-[#0F172A] dark:text-white tracking-tight tabular-nums">
+                  ₹{Number.isInteger(pricing.grandTotal) ? pricing.grandTotal : pricing.grandTotal.toFixed(2)}
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={payment.isPlacingOrder || isSavingAddress}
+                onClick={payment.handlePlaceOrderClick}
+                className="flex-1 max-w-sm h-[52px] px-6 rounded-[14px] bg-gradient-to-r from-[#15803D] to-[#008736] hover:from-[#166534] hover:to-[#047857] text-white font-black text-[15px] tracking-tight flex items-center justify-center gap-2.5 shadow-[0_6px_18px_rgba(21,128,61,0.28)] transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <span>
+                  {isSavingAddress
+                    ? 'Saving Address...'
+                    : payment.isPlacingOrder
+                    ? 'Processing...'
+                    : pricing.grandTotal <= 0
+                    ? 'Confirm Free Order'
+                    : 'Proceed to Pay'}
+                </span>
+                {!payment.isPlacingOrder && !isSavingAddress && (
+                  <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-sm font-black">
+                    →
+                  </span>
+                )}
+              </button>
             </div>
           </div>
         </div>
@@ -402,7 +425,7 @@ export default function CheckoutPage() {
         onSuccessCod={(orderId) => {
           payment.setFailedPaymentOrder(null)
           payment.clearCart()
-          window.location.href = `/order/${orderId}/success`
+          window.location.href = `/order/${orderId}/track`
         }}
         onRetryPayment={() => {
           payment.setFailedPaymentOrder(null)
@@ -428,6 +451,8 @@ export default function CheckoutPage() {
       <CheckoutProcessingOverlay
         state={payment.overlayState}
         orderReadableId={payment.orderReadableId}
+        totalAmount={pricing.grandTotal}
+        isCod={payment.paymentMethod === 'COD'}
       />
     </div>
   )

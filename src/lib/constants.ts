@@ -308,51 +308,51 @@ export const PRODUCT_TEMPLATES = [
 export const HUB_CONFIG = [
   {
     key: 'orders_hub',
-    label: 'Orders & Fulfillment',
-    description: 'Live order queue, dispatch tracking, rider fleet & real-time ops',
-    color: 'from-amber-500/10 to-orange-500/10',
-    activeBorder: 'border-amber-500/60 ring-2 ring-amber-500/20',
-    tabs: ['orders', 'rider-cash', 'finance', 'liveops'] as const
+    label: 'Live Orders & Ops',
+    description: 'Live order queue, KOT dispatch, SLA & active cart recovery',
+    color: 'from-rose-500/10 to-orange-500/10',
+    activeBorder: 'border-rose-500/60 ring-2 ring-rose-500/20',
+    tabs: ['orders', 'liveops'] as const
   },
   {
     key: 'grocery',
-    label: 'Products & Inventory',
-    description: 'Catalog, categories, stock alerts, inward, bulk updates & CSV import',
+    label: 'Catalog & Stock',
+    description: 'Products, low-stock alerts, inward GRN, categories & bulk edit',
     color: 'from-emerald-500/10 to-teal-500/10',
     activeBorder: 'border-emerald-500/60 ring-2 ring-emerald-500/20',
-    tabs: ['products', 'categories', 'alerts', 'inward', 'vendors', 'bulk-update', 'csv-import'] as const
+    tabs: ['products', 'alerts', 'inward', 'categories', 'bulk-update'] as const
   },
   {
     key: 'food',
-    label: 'Food & Restaurants',
-    description: 'Restaurant payouts, settlements & vendor rate change history',
-    color: 'from-orange-500/10 to-red-500/10',
-    activeBorder: 'border-orange-500/60 ring-2 ring-orange-500/20',
-    tabs: ['restaurant-report', 'reports', 'price-history'] as const
-  },
-  {
-    key: 'insights',
-    label: 'Business Intelligence',
-    description: 'Store analytics, hourly heatmaps & AI demand forecasting',
-    color: 'from-blue-500/10 to-cyan-500/10',
-    activeBorder: 'border-blue-500/60 ring-2 ring-blue-500/20',
-    tabs: ['analytics', 'forecast'] as const
-  },
-  {
-    key: 'people',
-    label: 'Operations & People',
-    description: 'Staff, customers, rider settlements & review moderation',
-    color: 'from-indigo-500/10 to-purple-500/10',
-    activeBorder: 'border-indigo-500/60 ring-2 ring-indigo-500/20',
-    tabs: ['users', 'rider-cash', 'reviews'] as const
+    label: 'Finance & Payouts',
+    description: 'Daily cash closing, rider cash, restaurant payouts & ledger',
+    color: 'from-amber-500/10 to-yellow-500/10',
+    activeBorder: 'border-amber-500/60 ring-2 ring-amber-500/20',
+    tabs: ['finance', 'rider-cash', 'restaurant-report', 'reports'] as const
   },
   {
     key: 'marketing',
-    label: 'Marketing & Settings',
-    description: 'Promo banners, coupons, push notifications & store config',
-    color: 'from-rose-500/10 to-pink-500/10',
-    activeBorder: 'border-rose-500/60 ring-2 ring-rose-500/20',
-    tabs: ['banners', 'campaigns', 'home-layout', 'flash-deals', 'gifting-store', 'coupons', 'push-notifications', 'settings'] as const
+    label: 'Growth & Storefront',
+    description: 'Offers, banners, campaigns, home layout & push alerts',
+    color: 'from-pink-500/10 to-rose-500/10',
+    activeBorder: 'border-pink-500/60 ring-2 ring-pink-500/20',
+    tabs: ['coupons', 'banners', 'campaigns', 'home-layout', 'push-notifications'] as const
+  },
+  {
+    key: 'people',
+    label: 'People & Partners',
+    description: 'Staff roles, customers, grocery vendors, reviews & rate history',
+    color: 'from-indigo-500/10 to-purple-500/10',
+    activeBorder: 'border-indigo-500/60 ring-2 ring-indigo-500/20',
+    tabs: ['users', 'vendors', 'reviews', 'price-history'] as const
+  },
+  {
+    key: 'insights',
+    label: 'Insights & Settings',
+    description: 'Store analytics, AI restock forecast & hub configuration',
+    color: 'from-blue-500/10 to-cyan-500/10',
+    activeBorder: 'border-blue-500/60 ring-2 ring-blue-500/20',
+    tabs: ['analytics', 'forecast', 'settings'] as const
   }
 ] as const
 

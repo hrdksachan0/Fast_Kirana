@@ -273,22 +273,20 @@ export function AdminFinanceTab({ storeId }: AdminFinanceTabProps) {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-4 animate-in fade-in duration-200">
       {/* ── HEADER & DATE FILTERS ── */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-card/60 backdrop-blur-md p-4 md:p-6 rounded-3xl border border-border/80 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-              <IndianRupee className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-xl md:text-2xl font-black text-text-primary tracking-tight">
-                Finance & Cash Reconciliation
-              </h2>
-              <p className="text-xs text-text-secondary font-medium">
-                Realtime Bank / Cashfree, Counter Galla & Rider Cash Ledger
-              </p>
-            </div>
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 bg-card p-3.5 sm:p-4 rounded-2xl border border-border/80 shadow-2xs">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+            <IndianRupee className="w-4.5 h-4.5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-black text-text-primary tracking-tight truncate">
+              Daily Finance &amp; Reconciliation
+            </h2>
+            <p className="text-[11px] text-text-secondary font-medium truncate">
+              Bank / UPI, Counter Galla &amp; Rider Cash Ledger
+            </p>
           </div>
         </div>
 

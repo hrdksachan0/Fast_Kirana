@@ -576,7 +576,7 @@ export function RestaurantStorefront({ restaurant, products, recommendedAddons =
       </div>
 
       {/* Restaurant Hero Banner */}
-      <div className="relative w-full h-[180px] sm:h-[220px] overflow-hidden">
+      <div className="relative w-full aspect-[16/8.5] sm:aspect-auto sm:h-[220px] overflow-hidden">
         {(() => {
           const effectiveBanner = restaurant.bannerUrl || 
             (restaurant.slug?.includes('as-') || restaurant.name?.toLowerCase().includes('a.s') 

@@ -8,6 +8,7 @@ import { MainWrapper } from '@/components/layout/main-wrapper'
 import { Footer } from '@/components/layout/footer'
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav'
 import { CartStickyBar } from '@/components/cart/cart-sticky-bar'
+import { FloatingOrderTrackingBar } from '@/components/order/floating-order-tracking-bar'
 import { CartDrawer } from '@/components/cart/cart-drawer'
 import { VariantSelectorDrawer } from '@/components/product/variant-selector-drawer'
 import { Toaster } from 'sonner'
@@ -174,6 +175,7 @@ export default function RootLayout({
                   <Footer />
                 </div>
                 <MobileBottomNav />
+                <FloatingOrderTrackingBar />
                 <CartStickyBar />
                 <PWARegistration />
                 <CartDrawer />

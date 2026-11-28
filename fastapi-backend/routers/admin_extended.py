@@ -4013,16 +4013,36 @@ async def snooze_alert(
 # ADMIN PROMO BANNERS
 # ============================================================
 
+def _extract_admin_audit(current_admin: Any) -> Dict[str, Optional[str]]:
+    if isinstance(current_admin, dict):
+        return {
+            "id": str(current_admin.get("id") or current_admin.get("sub") or "") or None,
+            "name": current_admin.get("name"),
+            "phone": current_admin.get("phone"),
+            "email": current_admin.get("email"),
+            "assignedStoreId": str(current_admin.get("assignedStoreId")).strip() if current_admin.get("assignedStoreId") else None,
+        }
+    assigned = getattr(current_admin, "assignedStoreId", None)
+    return {
+        "id": str(getattr(current_admin, "id", "") or "") or None,
+        "name": getattr(current_admin, "name", None),
+        "phone": getattr(current_admin, "phone", None),
+        "email": getattr(current_admin, "email", None),
+        "assignedStoreId": str(assigned).strip() if assigned else None,
+    }
+
+
 @router.get("/banners")
 async def get_admin_banners(
     storeId: Optional[str] = Query(None),
     current_admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
-    """Fetch promo banners for admin."""
+    """Fetch promo banners for admin (strictly hub-scoped for hub admins)."""
+    effective_store = _get_admin_store(current_admin, storeId)
     stmt = select(PromoBanner).order_by(PromoBanner.sortOrder.asc())
-    if storeId and storeId != "all":
-        stmt = stmt.where(PromoBanner.storeId == storeId)
+    if effective_store:
+        stmt = stmt.where(PromoBanner.storeId == effective_store)
     banners = (await db.execute(stmt)).scalars().all()
 
     result = []
@@ -4047,6 +4067,11 @@ async def get_admin_banners(
             "rawCode": b.code,
             "code": extra.get("couponCode", b.code),
             "cardType": extra.get("cardType", b.type or "standard"),
+            "createdById": extra.get("createdById"),
+            "createdByName": extra.get("createdByName"),
+            "createdByPhone": extra.get("createdByPhone"),
+            "updatedByName": extra.get("updatedByName"),
+            "updatedByPhone": extra.get("updatedByPhone"),
             **extra
         })
     return result
@@ -4054,21 +4079,34 @@ async def get_admin_banners(
 
 @router.post("/banners")
 async def create_admin_banner(
+    request: Request,
     payload: Dict[str, Any] = Body(...),
     current_admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
-    """Create a new promotional banner."""
+    """Create a new promotional banner (hub-isolated + automatic audit trail)."""
+    actor = _extract_admin_audit(current_admin)
+    requested_store = payload.get("storeId")
+    if requested_store and str(requested_store).lower() == "all":
+        requested_store = None
+
+    # Security: Hub admins can ONLY create banners for their own assigned hub (never global or other hubs)
+    if actor["assignedStoreId"]:
+        effective_store_id = actor["assignedStoreId"]
+    else:
+        effective_store_id = str(requested_store).strip() if requested_store else None
+
     title = str(payload.get("title") or "Promo Banner").strip()
     description = str(payload.get("description") or "Media Banner").strip()
     code = payload.get("code") or ""
     card_type = payload.get("cardType") or payload.get("type") or "standard"
+    now_iso = datetime.utcnow().isoformat() + "Z"
 
     card_meta = {
         "cardType": card_type,
         "placement": payload.get("placement") or "hero",
         "platform": payload.get("platform") or "all",
-        "storeId": payload.get("storeId"),
+        "storeId": effective_store_id,
         "eyebrowTag": payload.get("eyebrowTag"),
         "primaryBrand": payload.get("primaryBrand"),
         "secondaryBrand": payload.get("secondaryBrand"),
@@ -4083,6 +4121,11 @@ async def create_admin_banner(
         "hasWireframeGrid": payload.get("hasWireframeGrid", False),
         "videoUrl": payload.get("videoUrl"),
         "couponCode": code or None,
+        "createdById": actor["id"],
+        "createdByName": actor["name"],
+        "createdByPhone": actor["phone"],
+        "createdByEmail": actor["email"],
+        "createdAtIso": now_iso,
     }
     serialized_code = json.dumps(card_meta)
 
@@ -4095,13 +4138,18 @@ async def create_admin_banner(
         type=payload.get("type") or "custom",
         imageUrl=payload.get("imageUrl"),
         linkUrl=payload.get("linkUrl"),
-        storeId=payload.get("storeId"),
+        storeId=effective_store_id,
         isActive=bool(payload.get("isActive", True)),
         sortOrder=int(payload.get("sortOrder") or 0)
     )
     db.add(banner)
     await db.commit()
     await db.refresh(banner)
+    client_ip = request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")
+    logger.warning(
+        f"[BANNER_AUDIT] CREATED id={banner.id} title={title!r} storeId={effective_store_id} "
+        f"by_id={actor['id']} by_name={actor['name']!r} by_phone={actor['phone']!r} ip={client_ip}"
+    )
     from utils.cache import invalidate_cache_pattern
     await invalidate_cache_pattern("banners:*")
     return {"success": True, "banner": banner}
@@ -4109,11 +4157,13 @@ async def create_admin_banner(
 
 @router.put("/banners")
 async def update_admin_banner(
+    request: Request,
     payload: Dict[str, Any] = Body(...),
     current_admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
-    """Update an existing promo banner."""
+    """Update an existing promo banner (hub-isolated + automatic audit trail)."""
+    actor = _extract_admin_audit(current_admin)
     banner_id = payload.get("id")
     if not banner_id:
         raise HTTPException(status_code=400, detail="Missing banner ID")
@@ -4123,6 +4173,13 @@ async def update_admin_banner(
     if not banner:
         raise HTTPException(status_code=404, detail="Banner not found")
 
+    # Security: Hub admins cannot modify global banners or banners belonging to other hubs
+    if actor["assignedStoreId"] and banner.storeId != actor["assignedStoreId"]:
+        raise HTTPException(
+            status_code=403,
+            detail="Forbidden: You can only edit banners belonging to your assigned hub"
+        )
+
     existing_meta = {}
     if banner.code and banner.code.startswith("{") and banner.code.endswith("}"):
         try:
@@ -4130,27 +4187,47 @@ async def update_admin_banner(
         except Exception:
             pass
 
+    if actor["assignedStoreId"]:
+        effective_store_id = actor["assignedStoreId"]
+    else:
+        req_store = payload.get("storeId") if "storeId" in payload else banner.storeId
+        effective_store_id = None if (not req_store or str(req_store).lower() == "all") else str(req_store).strip()
+
+    now_iso = datetime.utcnow().isoformat() + "Z"
     card_meta = {
         "cardType": payload.get("cardType") or payload.get("type") or existing_meta.get("cardType", "standard"),
         "placement": payload.get("placement") if payload.get("placement") is not None else existing_meta.get("placement", "hero"),
         "platform": payload.get("platform") if payload.get("platform") is not None else existing_meta.get("platform", "all"),
-        "storeId": payload.get("storeId") if payload.get("storeId") is not None else existing_meta.get("storeId"),
-        "eyebrowTag": payload.get("eyebrowTag"),
-        "primaryBrand": payload.get("primaryBrand"),
-        "secondaryBrand": payload.get("secondaryBrand"),
-        "cashbackTitle": payload.get("cashbackTitle"),
-        "cashbackSubtitle": payload.get("cashbackSubtitle"),
-        "disclaimerText": payload.get("disclaimerText"),
-        "ctaText": payload.get("ctaText"),
-        "ctaUrl": payload.get("ctaUrl"),
-        "ctaBgColorHex": payload.get("ctaBgColorHex"),
-        "ctaTextColorHex": payload.get("ctaTextColorHex"),
-        "gridImages": payload.get("gridImages"),
-        "hasWireframeGrid": payload.get("hasWireframeGrid", False),
-        "videoUrl": payload.get("videoUrl"),
-        "couponCode": payload.get("code") or existing_meta.get("couponCode"),
+        "storeId": effective_store_id,
+        "eyebrowTag": payload.get("eyebrowTag") if "eyebrowTag" in payload else existing_meta.get("eyebrowTag"),
+        "primaryBrand": payload.get("primaryBrand") if "primaryBrand" in payload else existing_meta.get("primaryBrand"),
+        "secondaryBrand": payload.get("secondaryBrand") if "secondaryBrand" in payload else existing_meta.get("secondaryBrand"),
+        "cashbackTitle": payload.get("cashbackTitle") if "cashbackTitle" in payload else existing_meta.get("cashbackTitle"),
+        "cashbackSubtitle": payload.get("cashbackSubtitle") if "cashbackSubtitle" in payload else existing_meta.get("cashbackSubtitle"),
+        "disclaimerText": payload.get("disclaimerText") if "disclaimerText" in payload else existing_meta.get("disclaimerText"),
+        "ctaText": payload.get("ctaText") if "ctaText" in payload else existing_meta.get("ctaText"),
+        "ctaUrl": payload.get("ctaUrl") if "ctaUrl" in payload else existing_meta.get("ctaUrl"),
+        "ctaBgColorHex": payload.get("ctaBgColorHex") if "ctaBgColorHex" in payload else existing_meta.get("ctaBgColorHex"),
+        "ctaTextColorHex": payload.get("ctaTextColorHex") if "ctaTextColorHex" in payload else existing_meta.get("ctaTextColorHex"),
+        "gridImages": payload.get("gridImages") if "gridImages" in payload else existing_meta.get("gridImages"),
+        "hasWireframeGrid": payload.get("hasWireframeGrid", existing_meta.get("hasWireframeGrid", False)),
+        "videoUrl": payload.get("videoUrl") if "videoUrl" in payload else existing_meta.get("videoUrl"),
+        "couponCode": payload.get("code") if "code" in payload else existing_meta.get("couponCode"),
+        # Preserve original creator audit trail
+        "createdById": existing_meta.get("createdById"),
+        "createdByName": existing_meta.get("createdByName"),
+        "createdByPhone": existing_meta.get("createdByPhone"),
+        "createdByEmail": existing_meta.get("createdByEmail"),
+        "createdAtIso": existing_meta.get("createdAtIso"),
+        # Stamp latest editor audit trail
+        "updatedById": actor["id"],
+        "updatedByName": actor["name"],
+        "updatedByPhone": actor["phone"],
+        "updatedByEmail": actor["email"],
+        "updatedAtIso": now_iso,
     }
     banner.code = json.dumps(card_meta)
+    banner.storeId = effective_store_id
 
     if "title" in payload:
         banner.title = str(payload["title"]).strip()
@@ -4171,6 +4248,11 @@ async def update_admin_banner(
 
     await db.commit()
     await db.refresh(banner)
+    client_ip = request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")
+    logger.warning(
+        f"[BANNER_AUDIT] UPDATED id={banner.id} title={banner.title!r} storeId={effective_store_id} "
+        f"by_id={actor['id']} by_name={actor['name']!r} by_phone={actor['phone']!r} ip={client_ip}"
+    )
     from utils.cache import invalidate_cache_pattern
     await invalidate_cache_pattern("banners:*")
     return {"success": True, "banner": banner}
@@ -4178,12 +4260,14 @@ async def update_admin_banner(
 
 @router.delete("/banners")
 async def delete_admin_banner(
+    request: Request,
     id: Optional[str] = Query(None),
     payload: Optional[Dict[str, Any]] = Body(None),
     current_admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
-    """Delete a promo banner."""
+    """Delete a promo banner (hub-isolated + automatic audit trail)."""
+    actor = _extract_admin_audit(current_admin)
     target_id = id or (payload.get("id") if payload else None)
     if not target_id:
         raise HTTPException(status_code=400, detail="Missing banner ID")
@@ -4193,8 +4277,22 @@ async def delete_admin_banner(
     if not banner:
         raise HTTPException(status_code=404, detail="Banner not found")
 
+    # Security: Hub admins cannot delete global banners or banners belonging to other hubs
+    if actor["assignedStoreId"] and banner.storeId != actor["assignedStoreId"]:
+        raise HTTPException(
+            status_code=403,
+            detail="Forbidden: You can only delete banners belonging to your assigned hub"
+        )
+
+    banner_title = banner.title
+    banner_store = banner.storeId
     await db.delete(banner)
     await db.commit()
+    client_ip = request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")
+    logger.warning(
+        f"[BANNER_AUDIT] DELETED id={target_id} title={banner_title!r} storeId={banner_store} "
+        f"by_id={actor['id']} by_name={actor['name']!r} by_phone={actor['phone']!r} ip={client_ip}"
+    )
     from utils.cache import invalidate_cache_pattern
     await invalidate_cache_pattern("banners:*")
     return {"success": True, "message": "Banner deleted successfully"}

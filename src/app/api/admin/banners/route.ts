@@ -136,6 +136,11 @@ export async function POST(request: NextRequest) {
       hasWireframeGrid: body.hasWireframeGrid || false,
       videoUrl: body.videoUrl || null,
       couponCode: code || null,
+      createdById: session.user?.id || null,
+      createdByName: (session.user as any)?.name || null,
+      createdByPhone: session.user?.phone || null,
+      createdByEmail: session.user?.email || null,
+      createdAtIso: new Date().toISOString(),
     }
     serializedCode = JSON.stringify(cardMeta)
 
@@ -211,8 +216,8 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'Banner not found' }, { status: 404 })
     }
 
-    if (session.user?.assignedStoreId && existing.storeId && existing.storeId !== session.user.assignedStoreId) {
-      return NextResponse.json({ error: 'Forbidden: You cannot modify banners belonging to other hubs' }, { status: 403 })
+    if (session.user?.assignedStoreId && existing.storeId !== session.user.assignedStoreId) {
+      return NextResponse.json({ error: 'Forbidden: You can only modify banners belonging to your assigned hub' }, { status: 403 })
     }
 
     let existingMeta: any = {}
@@ -257,6 +262,16 @@ export async function PUT(request: NextRequest) {
       hasWireframeGrid: body.hasWireframeGrid !== undefined ? body.hasWireframeGrid : (existingMeta.hasWireframeGrid || false),
       videoUrl: body.videoUrl !== undefined ? body.videoUrl : (existingMeta.videoUrl || null),
       couponCode: code !== undefined ? code : (existingMeta.couponCode || null),
+      createdById: existingMeta.createdById || null,
+      createdByName: existingMeta.createdByName || null,
+      createdByPhone: existingMeta.createdByPhone || null,
+      createdByEmail: existingMeta.createdByEmail || null,
+      createdAtIso: existingMeta.createdAtIso || null,
+      updatedById: session.user?.id || null,
+      updatedByName: (session.user as any)?.name || null,
+      updatedByPhone: session.user?.phone || null,
+      updatedByEmail: session.user?.email || null,
+      updatedAtIso: new Date().toISOString(),
     }
     const serializedCode = JSON.stringify(cardMeta)
 

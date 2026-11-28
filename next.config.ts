@@ -220,6 +220,59 @@ const nextConfig: NextConfig = {
         source: '/api/orders',
         destination: `${apiDest}/api/orders`,
       },
+      // Customer Cart, Addresses, Wishlist, Wallet, Referral & Uploads -> FastAPI
+      {
+        source: '/api/addresses/:path*',
+        destination: `${apiDest}/api/addresses/:path*`,
+      },
+      {
+        source: '/api/addresses',
+        destination: `${apiDest}/api/addresses`,
+      },
+      {
+        source: '/api/cart/:path*',
+        destination: `${apiDest}/api/cart/:path*`,
+      },
+      {
+        source: '/api/cart',
+        destination: `${apiDest}/api/cart`,
+      },
+      {
+        source: '/api/wallet/:path*',
+        destination: `${apiDest}/api/wallet/:path*`,
+      },
+      {
+        source: '/api/wallet',
+        destination: `${apiDest}/api/wallet`,
+      },
+      {
+        source: '/api/referral/:path*',
+        destination: `${apiDest}/api/referral/:path*`,
+      },
+      {
+        source: '/api/referral',
+        destination: `${apiDest}/api/referral`,
+      },
+      {
+        source: '/api/upload/:path*',
+        destination: `${apiDest}/api/upload/:path*`,
+      },
+      {
+        source: '/api/upload',
+        destination: `${apiDest}/api/upload`,
+      },
+      {
+        source: '/api/homepage-campaign',
+        destination: `${apiDest}/api/homepage-campaign`,
+      },
+      {
+        source: '/api/home-layout',
+        destination: `${apiDest}/api/home-layout`,
+      },
+      {
+        source: '/api/gifting-store',
+        destination: `${apiDest}/api/gifting-store`,
+      },
       {
         source: '/api/store-settings/:path*',
         destination: `${apiDest}/api/store-settings/:path*`,
@@ -339,6 +392,14 @@ const nextConfig: NextConfig = {
         destination: `${apiDest}/api/admin`,
       },
       // Online Payment Gateways -> FastAPI
+      {
+        source: '/api/payment/initiate',
+        destination: `${apiDest}/api/payment/initiate`,
+      },
+      {
+        source: '/api/payment/active-gateway',
+        destination: `${apiDest}/api/payment/active-gateway`,
+      },
       {
         source: '/api/payment/cashfree/:path*',
         destination: `${apiDest}/api/payment/cashfree/:path*`,

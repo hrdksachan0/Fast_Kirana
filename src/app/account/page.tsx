@@ -136,7 +136,7 @@ export default async function AccountPage() {
   }))
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl animate-fade-in">
+    <div className="w-full max-w-4xl mx-auto px-3.5 sm:px-4 pt-3 pb-6 sm:py-8 overflow-x-hidden animate-fade-in">
       <AccountDashboard
         user={serializedUser}
         addresses={serializedAddresses}

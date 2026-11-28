@@ -114,11 +114,12 @@ export function ProductDetailActions({ product }: ProductDetailActionsProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3.5 w-full">
-      <div className="flex-grow sm:flex-grow-0">
+    <div className="flex items-center gap-2.5 w-full">
+      <div className="flex-1 sm:flex-grow-0">
         {quantity === 0 ? (
           <Button
             onClick={() => {
+              triggerHaptic('medium')
               if (isSoldOut) {
                 handleNotifyMe()
               } else {
@@ -127,54 +128,70 @@ export function ProductDetailActions({ product }: ProductDetailActionsProps) {
             }}
             disabled={!isSoldOut && isStoreClosed}
             className={cn(
-              "w-full sm:w-auto h-12 px-8 font-extrabold rounded-xl transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-2 text-base cursor-pointer",
+              "w-full sm:w-auto h-[50px] px-7 font-black rounded-[14px] transition-all duration-200 flex items-center justify-center gap-2 text-[14px] cursor-pointer active:scale-[0.98]",
               isSoldOut
-                ? "bg-amber-500 hover:bg-amber-600 text-white"
-                : "bg-accent text-white hover:bg-accent-dark disabled:opacity-50 disabled:cursor-not-allowed"
+                ? "bg-amber-500 hover:bg-amber-600 text-white shadow-md"
+                : "bg-gradient-to-r from-[#15803D] to-[#008736] hover:from-[#166534] hover:to-[#047857] text-white shadow-[0_6px_16px_rgba(21,128,61,0.28)] disabled:opacity-50 disabled:cursor-not-allowed"
             )}
           >
             {isSoldOut ? (
               isNotifySubscribed ? (
                 <>
-                  <Check className="h-5 w-5 stroke-[3]" />
+                  <Check className="h-4.5 w-4.5 stroke-[3]" />
                   Alert Activated
                 </>
               ) : (
                 <>
-                  <Bell className="h-5 w-5" />
-                  Notify Me When Back in Stock
+                  <Bell className="h-4.5 w-4.5" />
+                  Notify Me
                 </>
               )
             ) : isStoreClosed ? (
               isCafe ? 'Cafe Closed' : 'Mart Closed'
             ) : (
               <>
+                <ShoppingBag className="h-4.5 w-4.5 stroke-[2.4]" />
                 Add to Cart
-                <ShoppingBag className="h-5 w-5" />
               </>
             )}
           </Button>
         ) : (
-          <div className="flex h-12 w-full sm:w-36 items-center justify-between rounded-xl bg-accent text-white font-extrabold shadow-md">
+          <div className="flex h-[50px] w-full sm:w-40 items-center justify-between rounded-[14px] bg-gradient-to-r from-[#15803D] to-[#008736] text-white font-black shadow-[0_6px_16px_rgba(21,128,61,0.28)] overflow-hidden">
             <button
-              onClick={() => updateQuantity(product.id, product.name, quantity - 1)}
-              className="flex-grow h-full flex items-center justify-center rounded-l-xl hover:bg-accent-dark active:scale-90 transition-colors cursor-pointer"
+              onClick={() => {
+                triggerHaptic('medium')
+                updateQuantity(product.id, product.name, quantity - 1)
+              }}
+              className="flex-1 h-full flex items-center justify-center hover:bg-black/15 active:scale-90 transition-colors cursor-pointer"
               aria-label="Decrease quantity"
             >
-              <Minus className="h-5 w-5" />
+              <Minus className="h-4.5 w-4.5 stroke-[3]" />
             </button>
-            <span className="text-base select-none">{quantity}</span>
+            <span className="text-[16px] font-black select-none tabular-nums px-2">{quantity}</span>
             <button
-              onClick={() => updateQuantity(product.id, product.name, quantity + 1)}
+              onClick={() => {
+                triggerHaptic('light')
+                updateQuantity(product.id, product.name, quantity + 1)
+              }}
               disabled={(resolvedStock > 0 && quantity >= resolvedStock) || isStoreClosed}
-              className="flex-grow h-full flex items-center justify-center rounded-r-xl hover:bg-accent-dark active:scale-90 transition-colors disabled:opacity-50 cursor-pointer"
+              className="flex-1 h-full flex items-center justify-center hover:bg-black/15 active:scale-90 transition-colors disabled:opacity-50 cursor-pointer"
               aria-label="Increase quantity"
             >
-              <Plus className="h-5 w-5" />
+              <Plus className="h-4.5 w-4.5 stroke-[3]" />
             </button>
           </div>
         )}
       </div>
+
+      {!isSoldOut && !isStoreClosed && (
+        <button
+          type="button"
+          onClick={handleExpressBuy}
+          className="h-[50px] px-5 rounded-[14px] border-[1.5px] border-[#E20A22] bg-rose-50/70 dark:bg-rose-950/30 text-[#E20A22] dark:text-rose-400 hover:bg-[#E20A22] hover:text-white font-black text-[13.5px] transition-all active:scale-[0.98] cursor-pointer shrink-0"
+        >
+          Buy Now
+        </button>
+      )}
     </div>
   )
 }

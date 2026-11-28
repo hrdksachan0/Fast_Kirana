@@ -124,6 +124,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
 
     if (shouldLogout == true && mounted) {
       await ref.read(authProvider.notifier).clear();
+      if (!mounted) return;
       await ref.read(staffCustomerModeProvider.notifier).setCustomerMode(false);
       if (!mounted) return;
       Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);

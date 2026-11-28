@@ -72,19 +72,37 @@ async function getTypeaheadIndex(storeId?: string): Promise<TypeaheadIndex> {
   if (_typeaheadFetchPromise) return _typeaheadFetchPromise
 
   const storeParam = storeId ? `?storeId=${encodeURIComponent(storeId)}` : ''
-  _typeaheadFetchPromise = fetch(`${catalogApiUrl()}/api/typeahead${storeParam}`)
-    .then(res => res.json())
-    .then(data => {
-      _typeaheadCache = data as TypeaheadIndex
-      _typeaheadFetchedAt = Date.now()
+  const primaryUrl = `${catalogApiUrl()}/api/typeahead${storeParam}`
+  const localUrl = `/api/typeahead${storeParam}`
+
+  _typeaheadFetchPromise = (async () => {
+    try {
+      let res = await fetch(primaryUrl).catch(() => null)
+      if ((!res || !res.ok) && primaryUrl !== localUrl) {
+        res = await fetch(localUrl).catch(() => null)
+      }
+      if (!res || !res.ok) {
+        _typeaheadFetchPromise = null
+        return { terms: [], brands: [], categories: [], products: [] } as TypeaheadIndex
+      }
+      const data = await res.json()
+      const normalized: TypeaheadIndex = {
+        terms: Array.isArray(data?.terms) ? data.terms : [],
+        brands: Array.isArray(data?.brands) ? data.brands : [],
+        categories: Array.isArray(data?.categories) ? data.categories : [],
+        products: Array.isArray(data?.products) ? data.products : [],
+      }
+      if (normalized.products.length > 0 || normalized.categories.length > 0) {
+        _typeaheadCache = normalized
+        _typeaheadFetchedAt = Date.now()
+      }
       _typeaheadFetchPromise = null
-      return _typeaheadCache
-    })
-    .catch(err => {
-      console.error('[Typeahead] Failed to load index:', err)
+      return normalized
+    } catch {
       _typeaheadFetchPromise = null
       return { terms: [], brands: [], categories: [], products: [] } as TypeaheadIndex
-    })
+    }
+  })()
 
   return _typeaheadFetchPromise
 }
@@ -271,7 +289,10 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
     const cleanQuery = query.trim().toLowerCase()
     if (cleanQuery.length < 1 || !typeaheadIndex) return null
 
-    const { terms, brands, products } = typeaheadIndex
+    const terms = Array.isArray(typeaheadIndex.terms) ? typeaheadIndex.terms : []
+    const brands = Array.isArray(typeaheadIndex.brands) ? typeaheadIndex.brands : []
+    const categories = Array.isArray(typeaheadIndex.categories) ? typeaheadIndex.categories : []
+    const products = Array.isArray(typeaheadIndex.products) ? typeaheadIndex.products : []
 
     // 1. Text suggestions — prefix match on product names
     const textSuggestions: { term: string; category: string; type: 'product' | 'brand' | 'category' }[] = []
@@ -279,7 +300,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
 
     // Brand matches first
     for (const brand of brands) {
-      if (brand.name.toLowerCase().startsWith(cleanQuery) && !seenTerms.has(brand.name.toLowerCase())) {
+      if (brand?.name && brand.name.toLowerCase().startsWith(cleanQuery) && !seenTerms.has(brand.name.toLowerCase())) {
         textSuggestions.push({ term: brand.name, category: `${brand.count} products`, type: 'brand' })
         seenTerms.add(brand.name.toLowerCase())
         if (textSuggestions.length >= 2) break
@@ -289,6 +310,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
     // Product name matches
     for (const t of terms) {
       if (textSuggestions.length >= 6) break
+      if (!t?.term) continue
       const tLower = t.term.toLowerCase()
       if (tLower.includes(cleanQuery) && !seenTerms.has(tLower)) {
         textSuggestions.push({ term: t.term, category: t.category, type: 'product' })
@@ -297,9 +319,9 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
     }
 
     // Category matches
-    for (const cat of typeaheadIndex.categories) {
+    for (const cat of categories) {
       if (textSuggestions.length >= 7) break
-      if (cat.name.toLowerCase().includes(cleanQuery) && !seenTerms.has(cat.name.toLowerCase())) {
+      if (cat?.name && cat.name.toLowerCase().includes(cleanQuery) && !seenTerms.has(cat.name.toLowerCase())) {
         textSuggestions.push({ term: cat.name, category: 'Category', type: 'category' })
         seenTerms.add(cat.name.toLowerCase())
       }
@@ -663,7 +685,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
                   </div>
 
                   {/* Popular categories */}
-                  {typeaheadIndex && typeaheadIndex.categories.length > 0 && (
+                  {Array.isArray(typeaheadIndex?.categories) && typeaheadIndex.categories.length > 0 && (
                     <div>
                       <h3 className="text-sm font-bold text-text-primary mb-3">
                         Popular Categories

@@ -570,29 +570,78 @@ export function CartDrawer() {
               </button>
             </div>
 
-        {/* Free Delivery Tracker Bar */}
-        {items.length > 0 && (
-          <div className="px-4 py-2 bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-teal-500/10 border-b border-zinc-100 dark:border-zinc-900/60 shrink-0">
-            <div className="flex items-center justify-between text-[10.5px] font-extrabold mb-1">
-              <span className="text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
-                {activeSubtotal >= activeThreshold ? (
-                  <>🎉 <strong className="text-emerald-600 dark:text-emerald-400">FREE Delivery</strong> Unlocked!</>
-                ) : (
-                  <>🚚 Add <strong className="text-primary">{formatPrice(activeThreshold - activeSubtotal)}</strong> for <strong className="text-emerald-600 dark:text-emerald-400">FREE Delivery</strong></>
-                )}
-              </span>
-              <span className="text-[10px] font-black text-zinc-500 tabular-nums">
-                {Math.min(100, Math.round((activeSubtotal / activeThreshold) * 100))}%
-              </span>
-            </div>
-            <div className="w-full h-1.5 bg-zinc-200/80 dark:bg-zinc-800 rounded-full overflow-hidden">
+        {/* Free Delivery Milestone Card (Matches Flutter CartFreeDeliveryBar) */}
+        {items.length > 0 && (() => {
+          const isUnlocked = activeSubtotal >= activeThreshold
+          const remaining = Math.max(0, Math.ceil(activeThreshold - activeSubtotal))
+          const pct = Math.min(100, Math.round((activeSubtotal / Math.max(1, activeThreshold)) * 100))
+
+          return (
+            <div className="px-3.5 pt-2.5 pb-1 shrink-0 bg-slate-50/70 dark:bg-zinc-900/40">
               <div
-                className="h-full bg-gradient-to-r from-amber-400 to-emerald-500 rounded-full transition-all duration-500"
-                style={{ width: `${Math.min(100, (activeSubtotal / activeThreshold) * 100)}%` }}
-              />
+                className={cn(
+                  "rounded-[16px] bg-white dark:bg-zinc-900 border px-3 py-2.5 shadow-[0_3px_10px_rgba(15,23,42,0.04)]",
+                  isUnlocked
+                    ? "border-[#BBF7D0] dark:border-emerald-800/70"
+                    : "border-[#FED7AA] dark:border-orange-800/60"
+                )}
+              >
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className={cn(
+                      "w-9 h-9 rounded-[11px] flex items-center justify-center text-[16px] shrink-0 shadow-xs",
+                      isUnlocked
+                        ? "bg-gradient-to-br from-[#22C55E] to-[#15803D]"
+                        : "bg-gradient-to-br from-[#FB923C] to-[#EA580C]"
+                    )}
+                  >
+                    {isUnlocked ? '🎉' : '🛵'}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[12px] font-black text-[#0F172A] dark:text-white leading-tight truncate">
+                      {isUnlocked
+                        ? 'FREE Delivery Unlocked!'
+                        : `Add ₹${remaining} for FREE Delivery`}
+                    </p>
+                    <p
+                      className={cn(
+                        "text-[10px] font-medium mt-0.5 truncate",
+                        isUnlocked
+                          ? "text-[#15803D] dark:text-emerald-400"
+                          : "text-slate-500 dark:text-zinc-400"
+                      )}
+                    >
+                      {isUnlocked
+                        ? `You saved ₹${deliveryFeeVal} on delivery`
+                        : `Shop for ₹${Math.round(activeThreshold)}+ to unlock free delivery`}
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      "px-2 py-1 rounded-[9px] border text-[10.5px] font-extrabold shrink-0 tabular-nums",
+                      isUnlocked
+                        ? "bg-[#DCFCE7] dark:bg-emerald-950/60 border-[#86EFAC] dark:border-emerald-700 text-[#15803D] dark:text-emerald-300"
+                        : "bg-[#FFF7ED] dark:bg-orange-950/50 border-[#FFEDD5] dark:border-orange-800 text-[#C2410C] dark:text-orange-300"
+                    )}
+                  >
+                    {isUnlocked ? '✓ FREE' : `₹${Math.round(activeSubtotal)} / ₹${Math.round(activeThreshold)}`}
+                  </span>
+                </div>
+                <div className="w-full h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden mt-2.5">
+                  <div
+                    className={cn(
+                      "h-full rounded-full transition-all duration-500",
+                      isUnlocked
+                        ? "bg-gradient-to-r from-[#22C55E] to-[#15803D]"
+                        : "bg-gradient-to-r from-[#FBBF24] via-[#FB923C] to-[#16A34A]"
+                    )}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </div>
             </div>
-          </div>
-        )}
+          )
+        })()}
 
         {/* Content Area */}
         {items.length === 0 ? (
@@ -957,12 +1006,16 @@ export function CartDrawer() {
                     <Link
                       href="/checkout"
                       prefetch={false}
-                      onClick={() => setCartOpen(false)}
-                      className="group relative overflow-hidden w-full h-12 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 text-white hover:text-white transition-all duration-300 active:scale-[0.98] shadow-lg shadow-emerald-600/25 hover:shadow-xl hover:shadow-emerald-600/40 flex items-center justify-center gap-2 px-5 cursor-pointer hover:scale-[1.01] font-black text-xs sm:text-sm tracking-wide uppercase"
+                      onClick={() => {
+                        triggerHaptic('medium')
+                        setCartOpen(false)
+                      }}
+                      className="group w-full h-[50px] rounded-[14px] bg-gradient-to-r from-[#15803D] to-[#008736] hover:from-[#166534] hover:to-[#047857] text-white transition-all duration-200 active:scale-[0.98] shadow-[0_6px_16px_rgba(21,128,61,0.28)] flex items-center justify-center gap-2 px-4 cursor-pointer font-black text-[13.5px] tracking-tight"
                     >
                       <span>Proceed to Checkout</span>
-                      <ArrowRight size={16} className="transition-transform duration-300 ease-out group-hover:translate-x-1" />
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
+                      <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center">
+                        <ArrowRight size={13} className="stroke-[2.8] transition-transform group-hover:translate-x-0.5" />
+                      </span>
                     </Link>
                   )}
                 </div>

@@ -148,50 +148,51 @@ export function CategoriesTab({
   }
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Controls header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-card p-5 rounded-2xl border border-border shadow-sm">
-        <div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h3 className="font-extrabold text-text-primary text-base flex items-center gap-2">
-              <span>📁 Category & Subcategory Management</span>
+    <div className="space-y-4 animate-fade-in">
+      {/* Compact Controls Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-card p-3.5 sm:p-4 rounded-2xl border border-border/80 shadow-2xs">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="font-black text-text-primary text-sm sm:text-base tracking-tight">
+              Categories &amp; Subcategories
             </h3>
             {isStoreScoped ? (
-              <span className="text-xs bg-primary/10 text-primary px-2.5 py-0.5 rounded-full font-bold">
-                🏪 Store Categories: {filteredCategories.length} {storeCatIds.size === 0 && '(Catalog Default)'}
+              <span className="text-[11px] bg-primary/10 text-primary px-2.5 py-0.5 rounded-full font-extrabold">
+                {filteredCategories.length} Active {storeCatIds.size === 0 && '(Default)'}
               </span>
             ) : (
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs bg-primary/10 text-primary px-2.5 py-0.5 rounded-full font-bold">
+                <span className="text-[10.5px] bg-muted text-text-primary px-2 py-0.5 rounded-full font-extrabold">
                   {categories.length} Total
                 </span>
-                <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full font-bold border border-emerald-500/20">
-                  {rootCount} Top-Level
+                <span className="text-[10.5px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full font-extrabold">
+                  {rootCount} Main
                 </span>
-                <span className="text-xs bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-full font-bold border border-amber-500/20">
-                  {subCount} Subcategories
+                <span className="text-[10.5px] bg-amber-500/10 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-full font-extrabold">
+                  {subCount} Sub
                 </span>
               </div>
             )}
           </div>
-          <p className="text-xs text-text-secondary mt-1">
+          <p className="text-[11px] text-text-secondary mt-0.5">
             {isStoreScoped
-              ? 'Showing categories available in this store outlet with fallback to master catalog.'
-              : 'Organize systematic categories and subcategories (e.g. Fruits & Vegetables ➔ Fresh Fruits / Fresh Vegetables).'}
+              ? 'Showing categories stocked in this store hub.'
+              : 'Organize top-level categories and nested subcategories.'}
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => {
             setShowAddCategory(!showAddCategory)
             if (!showAddCategory) {
               setNewCategory({ id: '', name: '', imageUrl: '', sortOrder: '0', parentId: '' })
             }
           }}
-          className="flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground text-xs font-bold rounded-xl hover:bg-primary/95 transition-all shadow-xs cursor-pointer active:scale-98"
+          className="h-9 px-3.5 bg-[#0C831F] hover:bg-[#0A6E1A] text-white text-xs font-black rounded-xl transition-all shadow-xs cursor-pointer active:scale-95 flex items-center gap-1.5 shrink-0 whitespace-nowrap"
         >
-          <PlusCircle className="h-4 w-4" />
-          <span>{showAddCategory ? 'Close Form' : 'Add Category / Subcategory'}</span>
+          <PlusCircle className="h-3.5 w-3.5 stroke-[2.5]" />
+          <span>{showAddCategory ? 'Close Form' : 'Add Category'}</span>
         </button>
       </div>
 

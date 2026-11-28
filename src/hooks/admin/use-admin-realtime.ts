@@ -112,53 +112,16 @@ export function useAdminRealtime({
 
   const [isAudioBlocked, setIsAudioBlocked] = useState(false)
 
-  // Auto-detect browser autoplay policy and attach global user gesture unlockers
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    if (isAudioContextSuspended()) {
-      setIsAudioBlocked(true)
-    }
-
-    const unlock = () => {
-      tryUnlockAudioContext().then((unlocked) => {
-        if (unlocked) setIsAudioBlocked(false)
-      })
-    }
-
-    window.addEventListener('click', unlock, { once: true })
-    window.addEventListener('touchstart', unlock, { once: true })
-    window.addEventListener('keydown', unlock, { once: true })
-
-    return () => {
-      window.removeEventListener('click', unlock)
-      window.removeEventListener('touchstart', unlock)
-      window.removeEventListener('keydown', unlock)
-    }
-  }, [])
-
   const handleUnblockAudio = useCallback(async () => {
-    const unlocked = await tryUnlockAudioContext()
-    if (unlocked) {
-      setIsAudioBlocked(false)
-      playSwiggyOrderBuzzer()
-      toast.success('🔔 Live Order Buzzer activated!')
-    }
+    setIsAudioBlocked(false)
   }, [])
 
-  // Web Audio new order buzzer & alert announcer
+  // Live order buzzer disabled per admin preference
   const playNewOrderChime = useCallback(
-    (readableId?: string, itemCount = 1) => {
-      if (isChimeMuted) return
-      try {
-        playSwiggyOrderBuzzer()
-        if (readableId) {
-          speakOrderAlert(readableId, itemCount)
-        }
-      } catch (err) {
-        console.warn('Failed to play new order chime/buzzer:', err)
-      }
+    (_readableId?: string, _itemCount = 1) => {
+      // No-op: live order buzzer removed
     },
-    [isChimeMuted]
+    []
   )
 
   const knownLiveOrderIds = useRef<Set<string>>(new Set())
@@ -633,18 +596,7 @@ export function useAdminRealtime({
       })
   }, [liveOrders])
 
-  // Continuous Swiggy / Zomato order alarm buzzer: rings every 3.5s while unhandled orders exist
-  useEffect(() => {
-    if (isChimeMuted) return
-    if (!livePendingOrders || livePendingOrders.length === 0) return
-
-    playSwiggyOrderBuzzer()
-    const buzzerInterval = setInterval(() => {
-      playSwiggyOrderBuzzer()
-    }, 3500)
-
-    return () => clearInterval(buzzerInterval)
-  }, [livePendingOrders?.length || 0, isChimeMuted])
+  // Continuous buzzer alarm removed per admin preference
 
   // Filter delayed orders
   const delayedOrders = useMemo(() => {

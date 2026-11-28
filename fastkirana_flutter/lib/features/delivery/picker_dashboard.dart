@@ -245,7 +245,7 @@ class _PickerDashboardState extends ConsumerState<PickerDashboard> {
   Future<void> _flushOfflineQueue() async {
     try {
       final pending = await OfflineSyncService.getPendingCount(OfflineSyncService.queuePicker);
-      if (pending == 0) return;
+      if (pending == 0 || !mounted) return;
       final dio = ref.read(dioProvider);
       await OfflineSyncService.flushQueue(OfflineSyncService.queuePicker, (item) async {
         final payload = item['payload'] is Map ? Map<String, dynamic>.from(item['payload'] as Map) : <String, dynamic>{};

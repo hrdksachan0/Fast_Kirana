@@ -131,69 +131,77 @@ export function UsersTab({
   }
 
   return (
-    <div className="bg-card border border-border rounded-2xl p-6 shadow-sm overflow-hidden animate-fade-in">
-      {/* Header with export and filters */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between mb-5 border-b border-border/40 pb-4">
-        <div className="flex items-center justify-between w-full md:w-auto">
+    <div className="bg-card border border-border/80 rounded-2xl p-3.5 sm:p-5 shadow-2xs overflow-hidden animate-fade-in">
+      {/* Unified Header with Search, Filters & Actions */}
+      <div className="space-y-3 mb-4 border-b border-border/50 pb-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
-            <h3 className="font-extrabold text-text-primary text-base">Customer Accounts</h3>
-            <p className="text-[10px] text-text-secondary mt-0.5">Access user profiles and check transaction frequencies.</p>
+            <h3 className="font-black text-text-primary text-sm sm:text-base tracking-tight">
+              Staff &amp; Customer Accounts
+            </h3>
+            <p className="text-[11px] text-text-secondary mt-0.5">
+              Manage staff roles, riders, and customer profiles.
+            </p>
           </div>
-          <div className="ml-4 flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => {
                 setStaffError(null)
                 setIsAddStaffOpen(true)
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary/90 text-white text-[10px] font-black rounded-xl transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
+              className="h-9 px-3.5 flex items-center gap-1.5 bg-[#0C831F] hover:bg-[#0A6E1A] text-white text-xs font-black rounded-xl transition-all cursor-pointer shadow-xs active:scale-95 shrink-0 whitespace-nowrap"
             >
               <UserPlus className="h-3.5 w-3.5" />
-              ➕ Add Staff / Rider
+              <span>Add Staff</span>
             </button>
             <button
+              type="button"
               onClick={handleExportCustomersCsv}
               disabled={isExportingUsers}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black rounded-xl transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50 shrink-0"
+              className="h-9 px-3 flex items-center gap-1.5 bg-muted/60 hover:bg-muted border border-border/70 text-text-primary text-xs font-extrabold rounded-xl transition-all cursor-pointer active:scale-95 disabled:opacity-50 shrink-0 whitespace-nowrap"
             >
               <Download className="h-3.5 w-3.5" />
-              {isExportingUsers ? 'Exporting...' : '📥 Export Customers'}
+              <span>{isExportingUsers ? 'Exporting...' : 'Export'}</span>
             </button>
           </div>
         </div>
 
         {/* Search and Filters */}
-        <div className="flex gap-2 w-full md:w-auto flex-1 justify-end max-w-lg">
+        <div className="flex flex-col sm:flex-row gap-2 w-full">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-text-muted" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-muted" />
             <input
               type="text"
-              placeholder="Search customers by name, email, phone..."
+              placeholder="Search by name, email, or phone..."
               value={userSearch}
               onChange={(e) => setUserSearch(e.target.value)}
-              className="pl-9 pr-4 py-2 w-full text-[10px] rounded-xl border border-border bg-muted/20 focus:outline-none focus:border-primary font-semibold"
+              className="pl-8.5 pr-4 h-9 w-full text-xs rounded-xl border border-border/80 bg-muted/30 focus:bg-card focus:outline-none focus:border-[#E20A22] font-semibold"
             />
           </div>
-          <select
-            value={userRoleFilter}
-            onChange={(e) => setUserRoleFilter(e.target.value)}
-            className="px-3 py-1.5 text-[10px] rounded-xl border border-border bg-card font-bold text-text-secondary focus:outline-none cursor-pointer"
-          >
-            <option value="ALL">All Roles</option>
-            <option value="USER">Customers</option>
-            <option value="PICKER">Pickers</option>
-            <option value="CHEF">Chefs</option>
-            <option value="DELIVERY">Riders</option>
-            <option value="ADMIN">Admins</option>
-          </select>
-          <select
-            value={userStatusFilter}
-            onChange={(e) => setUserStatusFilter(e.target.value)}
-            className="px-3 py-1.5 text-[10px] rounded-xl border border-border bg-card font-bold text-text-secondary focus:outline-none cursor-pointer"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="ACTIVE">🟢 Active Only</option>
-            <option value="BLOCKED">🔴 Blocked Only</option>
-          </select>
+          <div className="flex items-center gap-2">
+            <select
+              value={userRoleFilter}
+              onChange={(e) => setUserRoleFilter(e.target.value)}
+              className="flex-1 sm:flex-none h-9 px-3 text-xs rounded-xl border border-border/80 bg-card font-bold text-text-secondary focus:outline-none cursor-pointer"
+            >
+              <option value="ALL">All Roles</option>
+              <option value="USER">Customers</option>
+              <option value="PICKER">Pickers</option>
+              <option value="CHEF">Chefs</option>
+              <option value="DELIVERY">Riders</option>
+              <option value="ADMIN">Admins</option>
+            </select>
+            <select
+              value={userStatusFilter}
+              onChange={(e) => setUserStatusFilter(e.target.value)}
+              className="flex-1 sm:flex-none h-9 px-3 text-xs rounded-xl border border-border/80 bg-card font-bold text-text-secondary focus:outline-none cursor-pointer"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="ACTIVE">Active Only</option>
+              <option value="BLOCKED">Blocked Only</option>
+            </select>
+          </div>
         </div>
       </div>
 

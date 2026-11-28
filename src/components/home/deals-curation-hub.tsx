@@ -4,9 +4,223 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { ProductCard } from '@/components/product/product-card'
 import { cn } from '@/lib/utils'
-import { ShoppingBag, ArrowRight } from 'lucide-react'
+import { ShoppingBag, ArrowRight, ChevronRight, LayoutGrid } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { LazyProductSection } from '@/components/shared/lazy-product-section'
+import { triggerHaptic } from '@/lib/haptic'
+
+/**
+ * Exact Flutter App Homepage Category Folder-Tab Shelf:
+ * - Soft slate top header with bold Title, Subtitle, and white "SEE ALL (N) ›" crimson pill
+ * - Interactive Curved White Folder-Tab Subcategory Strip (All + Subcategory image tabs)
+ * - Unified White Product Shelf below with instant live tab filtering
+ */
+function HomeCategoryFolderShelf({
+  group,
+  seeAllHref,
+}: {
+  group: {
+    categoryName: string
+    categorySlug: string
+    products: any[]
+    subgroups: {
+      subcategoryId: string
+      subcategoryName: string
+      subcategorySlug: string
+      imageUrl?: string | null
+      sortOrder: number
+      products: any[]
+    }[]
+  }
+  seeAllHref: string
+}) {
+  const [selectedTab, setSelectedTab] = useState<string>('all')
+
+  const realSubgroups = useMemo(
+    () => (group.subgroups || []).filter((s) => s.subcategoryId !== 'general' && s.products.length > 0),
+    [group.subgroups]
+  )
+
+  const hasSubTabs = realSubgroups.length > 0
+
+  const displayedProducts = useMemo(() => {
+    if (selectedTab === 'all' || !hasSubTabs) return group.products
+    const found = realSubgroups.find((s) => s.subcategoryId === selectedTab)
+    return found ? found.products : group.products
+  }, [selectedTab, hasSubTabs, group.products, realSubgroups])
+
+  const subtitle = useMemo(() => {
+    if (realSubgroups.length > 0) {
+      return realSubgroups
+        .slice(0, 3)
+        .map((s) => s.subcategoryName)
+        .join(', ')
+    }
+    return 'Fresh picks delivered in minutes'
+  }, [realSubgroups])
+
+  const activeSeeAllHref =
+    selectedTab !== 'all' && group.categorySlug
+      ? `/category/${group.categorySlug}?subcat=${selectedTab}`
+      : seeAllHref
+
+  return (
+    <div className="rounded-[24px] overflow-hidden bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 shadow-[0_4px_20px_rgba(15,23,42,0.05)]">
+      {/* Top Soft-Tinted Header + Curved Folder Tabs Band */}
+      <div className="bg-[#F1F5F9]/90 dark:bg-zinc-800/75 pt-4">
+        {/* Title Row + SEE ALL (N) › Pill */}
+        <div className="px-3.5 sm:px-4 pb-3 flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[16.5px] sm:text-[20px] font-black text-[#0F172A] dark:text-white tracking-[-0.025em] leading-snug line-clamp-2">
+              {group.categoryName}
+            </h3>
+            <p className="text-[11px] sm:text-[12px] font-medium text-slate-500 dark:text-zinc-400 truncate mt-0.5 leading-snug">
+              {subtitle}
+            </p>
+          </div>
+
+          <Link
+            href={activeSeeAllHref}
+            prefetch={false}
+            className="inline-flex items-center gap-0.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-700 shadow-[0_1px_4px_rgba(15,23,42,0.05)] text-[10px] sm:text-[11px] font-black text-[#E20A22] dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 active:scale-95 transition-all whitespace-nowrap shrink-0 uppercase tracking-wide mt-0.5"
+          >
+            <span>SEE ALL ({displayedProducts.length})</span>
+            <ChevronRight className="w-3 h-3 stroke-[2.8]" />
+          </Link>
+        </div>
+
+        {/* Curved Folder-Tab Subcategory Strip (Matches Flutter Screenshot 1:1) */}
+        {hasSubTabs && (
+          <div className="px-2.5 flex items-stretch gap-1 overflow-x-auto scrollbar-none">
+            {/* Tab 0: All */}
+            {(() => {
+              const isActive = selectedTab === 'all'
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('selection')
+                    setSelectedTab('all')
+                  }}
+                  className={cn(
+                    'flex flex-col items-center justify-start shrink-0 min-w-[82px] px-3 pt-2 pb-2.5 transition-all cursor-pointer select-none outline-none relative',
+                    isActive
+                      ? 'bg-white dark:bg-zinc-900 rounded-t-[18px] z-10'
+                      : 'bg-transparent hover:bg-white/40 dark:hover:bg-zinc-800/40 rounded-t-[14px]'
+                  )}
+                >
+                  <div
+                    className={cn(
+                      'w-[60px] h-[60px] sm:w-[66px] sm:h-[66px] rounded-[16px] flex items-center justify-center transition-all shrink-0',
+                      isActive
+                        ? 'bg-[#FFF1F2] dark:bg-rose-950/50 border-[1.5px] border-[#FDA4AF] dark:border-rose-700 text-[#E11D48] dark:text-rose-400'
+                        : 'bg-white/90 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-700 text-slate-500 dark:text-zinc-400'
+                    )}
+                  >
+                    <LayoutGrid className="w-6 h-6 stroke-[2.2]" />
+                  </div>
+                  <span
+                    className={cn(
+                      'text-[11px] mt-1.5 leading-[1.2] tracking-tight text-center',
+                      isActive
+                        ? 'font-black text-[#E11D48] dark:text-rose-400'
+                        : 'font-semibold text-slate-600 dark:text-zinc-300'
+                    )}
+                  >
+                    All
+                  </span>
+                </button>
+              )
+            })()}
+
+            {/* Subcategory Tabs */}
+            {realSubgroups.map((sub) => {
+              const isActive = selectedTab === sub.subcategoryId
+              const thumbUrl =
+                (sub.imageUrl && (sub.imageUrl.startsWith('http') || sub.imageUrl.startsWith('/'))
+                  ? sub.imageUrl
+                  : null) ||
+                sub.products.find((p) => p?.imageUrl)?.imageUrl ||
+                null
+
+              return (
+                <button
+                  key={sub.subcategoryId}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('selection')
+                    setSelectedTab(sub.subcategoryId)
+                  }}
+                  className={cn(
+                    'flex flex-col items-center justify-start shrink-0 w-[96px] sm:w-[106px] px-2 pt-2 pb-2.5 transition-all cursor-pointer select-none outline-none relative',
+                    isActive
+                      ? 'bg-white dark:bg-zinc-900 rounded-t-[18px] z-10'
+                      : 'bg-transparent hover:bg-white/40 dark:hover:bg-zinc-800/40 rounded-t-[14px]'
+                  )}
+                >
+                  <div
+                    className={cn(
+                      'w-[60px] h-[60px] sm:w-[66px] sm:h-[66px] rounded-[16px] overflow-hidden flex items-center justify-center p-0.5 transition-all shrink-0',
+                      isActive
+                        ? 'bg-[#FFF1F2]/60 dark:bg-rose-950/40 border-[1.5px] border-[#FDA4AF] dark:border-rose-700'
+                        : 'bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-700 shadow-2xs'
+                    )}
+                  >
+                    {thumbUrl ? (
+                      <img
+                        src={thumbUrl}
+                        alt={sub.subcategoryName}
+                        className="w-full h-full object-contain scale-[1.05]"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <ShoppingBag className="w-5 h-5 text-slate-400" />
+                    )}
+                  </div>
+                  <span
+                    className={cn(
+                      'text-[11px] mt-1.5 leading-[1.2] tracking-tight line-clamp-2 w-full text-center',
+                      isActive
+                        ? 'font-black text-[#E11D48] dark:text-rose-400'
+                        : 'font-semibold text-slate-700 dark:text-zinc-300'
+                    )}
+                  >
+                    {sub.subcategoryName}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Unified Pure White Product Shelf Below */}
+      <div className="bg-white dark:bg-zinc-900 px-3 pt-3 pb-3.5">
+        <LazyProductSection
+          products={displayedProducts.slice(0, 20)}
+          renderItem={(product) => <ProductCard product={product} isCompact />}
+          endCard={
+            displayedProducts.length > 6 ? (
+              <Link
+                href={activeSeeAllHref}
+                prefetch={false}
+                className="h-full min-h-[210px] rounded-[16px] border border-dashed border-emerald-500/35 hover:border-emerald-500/70 bg-gradient-to-b from-emerald-50/50 via-white to-slate-50/60 dark:from-emerald-950/20 dark:via-zinc-900 dark:to-zinc-900 flex flex-col items-center justify-center p-4 text-center transition-all duration-300 group select-none active:scale-[0.98] cursor-pointer"
+              >
+                <div className="w-10 h-10 rounded-full bg-[#16A34A] text-white flex items-center justify-center mb-2 shadow-[0_4px_12px_rgba(22,163,74,0.3)] group-hover:scale-110 transition-transform">
+                  <ArrowRight className="w-4.5 h-4.5 stroke-[2.5]" />
+                </div>
+                <span className="text-xs font-black text-slate-900 dark:text-white tracking-tight">See All</span>
+                <span className="text-[10px] font-extrabold text-[#15803D] dark:text-emerald-400 mt-1 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                  {displayedProducts.length} items
+                </span>
+              </Link>
+            ) : undefined
+          }
+        />
+      </div>
+    </div>
+  )
+}
 
 // ==========================================
 // --- PREMIUM INLINE VECTOR SVG COMPONENT DESIGN ---
@@ -733,6 +947,7 @@ export function DealsCurationHub({
         subcategoryId: string
         subcategoryName: string
         subcategorySlug: string
+        imageUrl?: string | null
         sortOrder: number
         products: any[]
       }> = {}
@@ -746,13 +961,16 @@ export function DealsCurationHub({
         let subId = 'general'
         let subName = `${group.categoryName} Essentials`
         let subSlug = ''
+        let subImage: string | null = null
         let subSort = 999
 
         if (isSub) {
           subId = product.category?.id || product.categoryId
-          subName = (product.category?.name || '').replace(/^FastKirana\s+/i, '').trim()
-          subSlug = product.category?.slug || ''
-          subSort = product.category?.sortOrder ?? 999
+          const subCatRecord = categoryMap.get(subId)
+          subName = (product.category?.name || subCatRecord?.name || '').replace(/^FastKirana\s+/i, '').trim()
+          subSlug = product.category?.slug || subCatRecord?.slug || ''
+          subImage = product.category?.imageUrl || subCatRecord?.imageUrl || null
+          subSort = product.category?.sortOrder ?? subCatRecord?.sortOrder ?? 999
         }
 
         if (!subMap[subId]) {
@@ -760,6 +978,7 @@ export function DealsCurationHub({
             subcategoryId: subId,
             subcategoryName: subName,
             subcategorySlug: subSlug,
+            imageUrl: subImage,
             sortOrder: subSort,
             products: [],
           }
@@ -801,107 +1020,7 @@ export function DealsCurationHub({
         )}
       />
 
-      {/* Hub Title & Subtitle */}
-      <div className="px-1">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
-          Curated For You
-        </h2>
-        <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1 font-medium">
-          Handpicked collections for every mood
-        </p>
-      </div>
-
-      {/* Premium Curation Tab Bar */}
-      {/* Mobile view: Category Circles Strip */}
-      <div className="bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl border-y border-zinc-200/60 dark:border-zinc-800/60 -mx-3 sm:-mx-4 px-3 sm:px-4 py-1.5 flex md:hidden items-center gap-3 overflow-x-auto select-none w-[calc(100%+1.5rem)] sm:w-[calc(100%+2rem)] justify-start scroll-smooth snap-x snap-mandatory scrollbar-none shadow-2xs">
-        {curations.map((c) => {
-          const isActive = activeCuration === c.id
-          return (
-            <button
-              key={c.id}
-              onClick={() => setActiveCuration(c.id)}
-              className="group flex flex-col items-center gap-1.5 cursor-pointer shrink-0 snap-start outline-none select-none active:scale-95 transition-transform duration-300"
-              suppressHydrationWarning
-            >
-              {/* Clean minimal organic circle */}
-              <div
-                className={cn(
-                  'relative w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 border bg-white dark:bg-zinc-950',
-                  isActive
-                    ? 'shadow-md border-solid scale-105'
-                    : 'border-zinc-200/50 dark:border-zinc-800/40 hover:border-zinc-350 dark:hover:border-zinc-750 shadow-2xs'
-                )}
-                style={isActive ? { borderColor: c.activeBorderColor, boxShadow: `0 0 12px ${c.activeBorderColor}30` } : {}}
-              >
-                {/* Premium Vector inline SVG icon */}
-                {c.icon && (
-                  <c.icon className="w-[75%] h-[75%] transition-transform duration-500 group-hover:scale-108 relative z-10" />
-                )}
-              </div>
-
-              {/* Title Text Centered Below */}
-              <span
-                className={cn(
-                  'text-[10px] tracking-tight transition-colors duration-300 max-w-[70px] text-center truncate leading-none',
-                  isActive
-                    ? 'text-zinc-900 dark:text-white font-black'
-                    : 'text-zinc-500 dark:text-zinc-400 font-bold'
-                )}
-                suppressHydrationWarning
-              >
-                {c.title}
-              </span>
-
-              {/* Bottom active underline indicator bar */}
-              <div className="relative h-[2px] w-6 rounded-full overflow-hidden">
-                {isActive && (
-                  <motion.div
-                    layoutId="activeCurationUnderlineMobile"
-                    className="absolute inset-0"
-                    style={{ backgroundColor: c.activeBorderColor }}
-                    transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-                  />
-                )}
-              </div>
-            </button>
-          )
-        })}
-      </div>
-
-      {/* Desktop view: Elegant, minimal rounded pills */}
-      <div className="hidden md:flex items-center justify-center gap-4 flex-wrap pb-6 pt-2 select-none w-full">
-        {curations.map((c) => {
-          const isActive = activeCuration === c.id
-          return (
-            <button
-              key={c.id}
-              onClick={() => setActiveCuration(c.id)}
-              className={cn(
-                "group flex items-center gap-2.5 px-5 py-2.5 rounded-full border text-sm font-bold transition-all duration-300 cursor-pointer outline-none select-none active:scale-97 shadow-sm",
-                isActive
-                  ? "bg-white dark:bg-zinc-900 border-solid"
-                  : "bg-zinc-50/50 dark:bg-zinc-900/30 border-zinc-200/60 dark:border-zinc-800/40 text-zinc-500 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-800 dark:hover:text-zinc-250 hover:bg-white dark:hover:bg-zinc-900/70"
-              )}
-              style={isActive ? { 
-                borderColor: c.activeBorderColor, 
-                color: c.activeBorderColor,
-                boxShadow: `0 4px 20px ${c.activeBorderColor}18`
-              } : {}}
-              suppressHydrationWarning
-            >
-              {/* Small sized vector icon inside the pill */}
-              {c.icon && (
-                <div className="w-5 h-5 shrink-0 flex items-center justify-center rounded-full bg-white dark:bg-zinc-950 p-0.5 border border-zinc-100 dark:border-zinc-800 shadow-2xs group-hover:scale-108 transition-transform">
-                  <c.icon className="w-full h-full" />
-                </div>
-              )}
-              <span>{c.title}</span>
-            </button>
-          )
-        })}
-      </div>
-
-      {/* Category-grouped Product Display Grid */}
+      {/* Category-grouped Product Display Grid (Direct Flutter-Style Category Folder Shelves) */}
       <div className="relative min-h-[250px] w-full">
         <AnimatePresence mode="wait">
           <motion.div
@@ -934,131 +1053,10 @@ export function DealsCurationHub({
 
                   return (
                     <LazyCategorySection key={group.categoryName} priority={groupIndex < 2}>
-                      <div className="space-y-4 pt-1">
-                        {/* Main Parent Category Header */}
-                        <div className="flex items-center justify-between pb-2 border-b border-zinc-200/70 dark:border-zinc-800/80">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span
-                              className="w-1.5 h-5 rounded-full shrink-0 shadow-2xs"
-                              style={{ backgroundColor: currentCuration.activeBorderColor || '#10B981' }}
-                            />
-                            <h3 className="text-lg sm:text-xl font-black text-zinc-900 dark:text-white tracking-tight truncate">
-                              {group.categoryName}
-                            </h3>
-                            <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] sm:text-xs font-bold text-zinc-600 dark:text-zinc-300 shrink-0 border border-zinc-200/40 dark:border-zinc-700/40">
-                              {group.products.length} {group.products.length === 1 ? 'item' : 'items'}
-                            </span>
-                          </div>
-                          
-                          {/* Interactive See All Pill */}
-                          <Link
-                            href={seeAllCategoryHref}
-                            prefetch={false}
-                            className="group/btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-zinc-700 dark:text-zinc-200 bg-zinc-100/90 hover:bg-zinc-200/90 dark:bg-zinc-800/90 dark:hover:bg-zinc-700/90 transition-all shadow-2xs border border-zinc-200/60 dark:border-zinc-700/60 select-none active:scale-95 shrink-0"
-                          >
-                            <span>See All</span>
-                            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 text-zinc-400 group-hover/btn:text-zinc-800 dark:group-hover/btn:text-zinc-100" />
-                          </Link>
-                        </div>
-
-                        {/* Subcategory Shelves (Separated by Subcategory) */}
-                        {hasMultipleSubgroups ? (
-                          <div className="space-y-4 sm:space-y-5 pl-0.5 sm:pl-1">
-                            {group.subgroups.map((sub) => {
-                              const subHref = group.categorySlug
-                                ? `/category/${group.categorySlug}?sub=${sub.subcategoryId}`
-                                : '/category'
-
-                              return (
-                                <div key={sub.subcategoryId} className="space-y-2.5">
-                                  {/* Subcategory Subheader - Clean Typography Only (No Emoji) */}
-                                  <div className="flex items-center justify-between px-0.5 pt-0.5">
-                                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                                      {/* Visual hierarchy branch connector */}
-                                      <span className="text-zinc-350 dark:text-zinc-600 text-xs font-semibold select-none shrink-0">
-                                        ↳
-                                      </span>
-
-                                      {/* Subcategory Name: Premium Clean Typography */}
-                                      <h4 className="text-xs sm:text-sm font-black text-zinc-900 dark:text-zinc-100 tracking-tight truncate">
-                                        {sub.subcategoryName}
-                                      </h4>
-
-                                      {/* Product count badge */}
-                                      <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-2 py-0.5 rounded-full border border-zinc-200/50 dark:border-zinc-700/50 shrink-0">
-                                        {sub.products.length} {sub.products.length === 1 ? 'item' : 'items'}
-                                      </span>
-
-                                      {/* Elegant hairline gradient divider extending right */}
-                                      <div className="hidden sm:block flex-1 h-px bg-gradient-to-r from-zinc-200/70 via-zinc-200/20 to-transparent dark:from-zinc-800/70 dark:via-zinc-800/20 ml-2" />
-                                    </div>
-
-                                    {/* Direct subcategory explore link */}
-                                    <Link
-                                      href={subHref}
-                                      prefetch={false}
-                                      className="group/sublink inline-flex items-center gap-1 text-[11px] font-bold text-zinc-500 hover:text-emerald-600 dark:text-zinc-400 dark:hover:text-emerald-400 transition-colors ml-2 select-none shrink-0"
-                                    >
-                                      <span>See All</span>
-                                      <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover/sublink:translate-x-0.5" />
-                                    </Link>
-                                  </div>
-
-                                  {/* Products Horizontal Slider for this Subcategory: Top 24 items followed by See All */}
-                                  <LazyProductSection
-                                    products={sub.products.slice(0, 24)}
-                                    renderItem={(product) => (
-                                      <ProductCard product={product} />
-                                    )}
-                                    endCard={
-                                      sub.products.length > 8 ? (
-                                        <Link
-                                          href={subHref}
-                                          prefetch={false}
-                                          className="h-full min-h-[220px] rounded-[20px] border border-dashed border-emerald-500/30 hover:border-emerald-500/60 bg-gradient-to-b from-emerald-50/40 via-white to-zinc-50/50 dark:from-emerald-950/20 dark:via-[#121215] dark:to-[#121215] flex flex-col items-center justify-center p-4 text-center transition-all duration-300 group select-none shadow-xs hover:shadow-md active:scale-[0.98] cursor-pointer"
-                                        >
-                                          <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center mb-2.5 shadow-[0_4px_12px_rgba(16,185,129,0.35)] group-hover:scale-110 group-hover:bg-emerald-600 transition-all duration-300">
-                                            <ArrowRight className="w-5 h-5 stroke-[2.5]" />
-                                          </div>
-                                          <span className="text-xs sm:text-sm font-black text-zinc-900 dark:text-white tracking-tight">See All</span>
-                                          <span className="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400 mt-1 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-                                            {sub.products.length > 24 ? `+${sub.products.length - 24} more` : `${sub.products.length} items`}
-                                          </span>
-                                        </Link>
-                                      ) : undefined
-                                    }
-                                  />
-                                </div>
-                              )
-                            })}
-                          </div>
-                        ) : (
-                          /* Direct single shelf if no subcategories exist: Top 24 items followed by See All */
-                          <LazyProductSection
-                            products={group.products.slice(0, 24)}
-                            renderItem={(product) => (
-                              <ProductCard product={product} />
-                            )}
-                            endCard={
-                              group.products.length > 8 ? (
-                                <Link
-                                  href={seeAllCategoryHref}
-                                  prefetch={false}
-                                  className="h-full min-h-[220px] rounded-[20px] border border-dashed border-emerald-500/30 hover:border-emerald-500/60 bg-gradient-to-b from-emerald-50/40 via-white to-zinc-50/50 dark:from-emerald-950/20 dark:via-[#121215] dark:to-[#121215] flex flex-col items-center justify-center p-4 text-center transition-all duration-300 group select-none shadow-xs hover:shadow-md active:scale-[0.98] cursor-pointer"
-                                >
-                                  <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center mb-2.5 shadow-[0_4px_12px_rgba(16,185,129,0.35)] group-hover:scale-110 group-hover:bg-emerald-600 transition-all duration-300">
-                                    <ArrowRight className="w-5 h-5 stroke-[2.5]" />
-                                  </div>
-                                  <span className="text-xs sm:text-sm font-black text-zinc-900 dark:text-white tracking-tight">See All</span>
-                                  <span className="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400 mt-1 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-                                    {group.products.length > 24 ? `+${group.products.length - 24} more` : `${group.products.length} items`}
-                                  </span>
-                                </Link>
-                              ) : undefined
-                            }
-                          />
-                        )}
-                      </div>
+                      <HomeCategoryFolderShelf
+                        group={group}
+                        seeAllHref={seeAllCategoryHref}
+                      />
                     </LazyCategorySection>
                   )
                 })}

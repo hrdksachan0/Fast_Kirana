@@ -254,10 +254,10 @@ export function useCheckoutPayment({
           }
         } catch (_) {}
 
-        // Clear cart and redirect smoothly
+        // Clear cart and redirect smoothly to Live Order Tracker
         setTimeout(() => {
           clearCart()
-          window.location.replace(`/order/${targetOrderId}/success`)
+          window.location.replace(`/order/${targetOrderId}/track`)
         }, 1200)
       } else {
         setOverlayState(null)
@@ -365,7 +365,7 @@ export function useCheckoutPayment({
           toast.success('🎉 Order placed successfully! (100% Free Promo)')
           setTimeout(() => {
             clearCart()
-            window.location.replace(`/order/${targetOrderId}/success`)
+            window.location.replace(`/order/${targetOrderId}/track`)
           }, 1200)
         } else {
           setOverlayState(null)
@@ -459,7 +459,7 @@ export function useCheckoutPayment({
                       toast.success('🎉 Payment Verified & Order Placed!')
                       setTimeout(() => {
                         clearCart()
-                        window.location.replace(`/order/${autoOrderId}/success`)
+                        window.location.replace(`/order/${autoOrderId}/track`)
                       }, 600)
                       return
                     }
@@ -490,7 +490,7 @@ export function useCheckoutPayment({
                       toast.success('🎉 Payment Verified & Order Placed!')
                       setTimeout(() => {
                         clearCart()
-                        window.location.replace(`/order/${finalOrderId}/success`)
+                        window.location.replace(`/order/${finalOrderId}/track`)
                       }, 600)
                     } else {
                       toast.error('Order creation failed after payment. Please contact support.')
@@ -507,12 +507,28 @@ export function useCheckoutPayment({
                   ondismiss: function () {
                     setIsPlacingOrder(false)
                     setOverlayState(null)
-                    toast.info('Payment was cancelled. Your items are saved in your cart.')
+                    setFailedPaymentOrder({
+                      id: '',
+                      totalAmount: paymentAmount,
+                      pendingPayload: pendingRzpPayload,
+                      isPending: false,
+                    })
                   },
                 },
               }
 
               const rzp = new (window as any).Razorpay(rzpOptions)
+              rzp.on('payment.failed', function () {
+                setIsPlacingOrder(false)
+                setOverlayState(null)
+                setFailedPaymentOrder({
+                  id: '',
+                  totalAmount: paymentAmount,
+                  pendingPayload: pendingRzpPayload,
+                  isPending: false,
+                })
+              })
+              setOverlayState('awaiting-payment')
               rzp.open()
               return
             }
@@ -656,7 +672,7 @@ export function useCheckoutPayment({
             // Seamless immediate transition to Order Success Screen
             setTimeout(() => {
               clearCart()
-              window.location.replace(`/order/${finalOrderId}/success`)
+              window.location.replace(`/order/${finalOrderId}/track`)
             }, 600)
             return true
           }
@@ -923,7 +939,7 @@ export function useCheckoutPayment({
           clearCart()
           triggerHaptic('success')
           setFailedPaymentOrder(null)
-          window.location.replace(`/order/${targetId}/success`)
+          window.location.replace(`/order/${targetId}/track`)
           return
         }
       } else {

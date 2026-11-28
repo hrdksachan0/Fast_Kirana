@@ -104,69 +104,71 @@ export function LiveOpsTab({
   const deliveredCount = consolidatedLiveOrders.filter((o) => o.status === 'DELIVERED').length
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Status Counts */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+    <div className="space-y-4 animate-fade-in">
+      {/* Status Counts — Symmetric Compact Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3">
         {[
           { label: 'Placed (New)', count: pendingCount, color: 'border-blue-500/30 text-blue-600 bg-blue-500/5' },
           { label: 'In Picking/Prep', count: confirmedCount, color: 'border-amber-500/30 text-amber-600 bg-amber-500/5' },
           { label: 'Packed & Ready', count: packedCount, color: 'border-emerald-500/30 text-emerald-600 bg-emerald-500/5' },
           { label: 'Out for Delivery', count: shippedCount, color: 'border-purple-500/30 text-purple-600 bg-purple-500/5' },
-          { label: 'Delivered', count: deliveredCount, color: 'border-zinc-500/30 text-zinc-600 bg-zinc-500/5' },
+          { label: 'Delivered', count: deliveredCount, color: 'border-zinc-500/30 text-zinc-600 bg-zinc-500/5', spanFullOnMobile: true },
         ].map((stat) => (
           <div
             key={stat.label}
-            className={`border rounded-2xl p-4 shadow-sm text-center ${stat.color} bg-card`}
+            className={`border rounded-2xl p-3 sm:p-4 shadow-2xs text-center ${stat.color} bg-card ${
+              stat.spanFullOnMobile ? 'col-span-2 sm:col-span-1' : ''
+            }`}
           >
-            <span className="text-[10px] font-extrabold uppercase tracking-wider opacity-85 block">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider opacity-85 block truncate">
               {stat.label}
             </span>
-            <span className="text-xl md:text-2xl font-black mt-1 block">{stat.count}</span>
+            <span className="text-xl md:text-2xl font-black mt-0.5 block tabular-nums">{stat.count}</span>
           </div>
         ))}
       </div>
 
-      {/* Avg Times */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-3">
-          <div className="flex justify-between items-center">
-            <h4 className="font-extrabold text-sm text-text-primary">Avg Picking Speed</h4>
-            <ShoppingBag className="h-4 w-4 text-blue-500" />
+      {/* Avg Speed KPI Strip — Clean 3-Col Row on Mobile & Desktop */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="bg-card border border-border/80 rounded-2xl p-3 sm:p-4 shadow-2xs space-y-1.5">
+          <div className="flex justify-between items-center gap-1">
+            <h4 className="font-extrabold text-[11px] sm:text-xs text-text-primary truncate">Picking</h4>
+            <ShoppingBag className="h-3.5 w-3.5 text-blue-500 shrink-0" />
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-text-primary">{avgPickTime || '—'}</span>
-            <span className="text-xs font-bold text-text-secondary">minutes</span>
+          <div className="flex items-baseline gap-1">
+            <span className="text-lg sm:text-2xl font-black text-text-primary tabular-nums">{avgPickTime || '—'}</span>
+            <span className="text-[10px] sm:text-xs font-bold text-text-secondary">min</span>
           </div>
-          <p className="text-[10px] text-text-secondary font-medium">
-            Avg duration between picker confirming order & packing it
+          <p className="text-[10px] text-text-secondary font-medium hidden sm:block">
+            Confirm → Packed
           </p>
         </div>
 
-        <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-3">
-          <div className="flex justify-between items-center">
-            <h4 className="font-extrabold text-sm text-text-primary">Avg Cafe Prep Speed</h4>
-            <Utensils className="h-4 w-4 text-orange-500" />
+        <div className="bg-card border border-border/80 rounded-2xl p-3 sm:p-4 shadow-2xs space-y-1.5">
+          <div className="flex justify-between items-center gap-1">
+            <h4 className="font-extrabold text-[11px] sm:text-xs text-text-primary truncate">Kitchen Prep</h4>
+            <Utensils className="h-3.5 w-3.5 text-orange-500 shrink-0" />
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-text-primary">{avgPrepTime || '—'}</span>
-            <span className="text-xs font-bold text-text-secondary">minutes</span>
+          <div className="flex items-baseline gap-1">
+            <span className="text-lg sm:text-2xl font-black text-text-primary tabular-nums">{avgPrepTime || '—'}</span>
+            <span className="text-[10px] sm:text-xs font-bold text-text-secondary">min</span>
           </div>
-          <p className="text-[10px] text-text-secondary font-medium">
-            Avg preparation time for cafe food items
+          <p className="text-[10px] text-text-secondary font-medium hidden sm:block">
+            Food prep speed
           </p>
         </div>
 
-        <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-3">
-          <div className="flex justify-between items-center">
-            <h4 className="font-extrabold text-sm text-text-primary">Avg Rider Dispatch Time</h4>
-            <Clock className="h-4 w-4 text-rose-500" />
+        <div className="bg-card border border-border/80 rounded-2xl p-3 sm:p-4 shadow-2xs space-y-1.5">
+          <div className="flex justify-between items-center gap-1">
+            <h4 className="font-extrabold text-[11px] sm:text-xs text-text-primary truncate">Delivery</h4>
+            <Clock className="h-3.5 w-3.5 text-rose-500 shrink-0" />
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-text-primary">{avgDeliveryTime || '—'}</span>
-            <span className="text-xs font-bold text-text-secondary">minutes</span>
+          <div className="flex items-baseline gap-1">
+            <span className="text-lg sm:text-2xl font-black text-text-primary tabular-nums">{avgDeliveryTime || '—'}</span>
+            <span className="text-[10px] sm:text-xs font-bold text-text-secondary">min</span>
           </div>
-          <p className="text-[10px] text-text-secondary font-medium">
-            Avg transit duration from store pickup to customer doorstep
+          <p className="text-[10px] text-text-secondary font-medium hidden sm:block">
+            Pickup → Doorstep
           </p>
         </div>
       </div>

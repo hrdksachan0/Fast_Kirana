@@ -1,9 +1,10 @@
 'use client'
 
-import { Loader2, ChevronsRight } from 'lucide-react'
+import { Loader2, ArrowRight, MapPin } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatPrice } from '@/lib/formatters'
 import { Address } from '@/types'
+import { triggerHaptic } from '@/lib/haptic'
 
 interface CheckoutMobileBarProps {
   grandTotal: number
@@ -22,52 +23,62 @@ export function CheckoutMobileBar({
   paymentMethod,
   handlePlaceOrderClick,
 }: CheckoutMobileBarProps) {
+  const isDisabled = isPlacingOrder || isSavingAddress
+
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white dark:bg-zinc-950 border-t border-border/80 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] px-4 py-3 flex items-center justify-between"
-      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
+      className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl border-t border-slate-200/90 dark:border-zinc-800 shadow-[0_-4px_18px_rgba(15,23,42,0.08)]"
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)' }}
     >
-      <div className="flex flex-col min-w-0 pr-2">
-        <span className="text-[10px] text-text-secondary font-medium leading-none">To Pay</span>
-        <span className="text-lg font-black text-primary leading-tight mt-0.5">
-          {formatPrice(grandTotal)}
+      {/* Subtle Selected Address Strip */}
+      <div className="px-4 py-1.5 bg-slate-50/90 dark:bg-zinc-900/80 border-b border-slate-100 dark:border-zinc-800/80 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+        <MapPin className="w-3.5 h-3.5 text-[#E20A22] shrink-0" />
+        <span className="truncate">
+          {selectedAddress
+            ? `Delivering to ${selectedAddress.label || 'Home'} • ${selectedAddress.street}`
+            : 'Select a delivery address to continue'}
         </span>
-        <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1 mt-0.5 truncate">
-          {selectedAddress ? (
-            <span className="truncate">📍 {selectedAddress.label || selectedAddress.street}</span>
-          ) : (
-            <span className="text-rose-500">📍 Select Address</span>
-          )}
-        </div>
       </div>
 
-      <button
-        type="button"
-        disabled={isPlacingOrder || isSavingAddress}
-        onClick={handlePlaceOrderClick}
-        className={cn(
-          'group relative overflow-hidden text-white rounded-2xl font-black text-xs sm:text-sm tracking-wide px-5 h-12 transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-2 shadow-lg shrink-0',
-          paymentMethod !== 'COD'
-            ? 'bg-gradient-to-r from-emerald-600 to-teal-600 shadow-emerald-500/25 hover:shadow-emerald-500/40'
-            : 'bg-gradient-to-r from-primary to-primary-dark shadow-primary/25 hover:shadow-primary/40',
-          (isPlacingOrder || isSavingAddress) && 'opacity-60 cursor-not-allowed shadow-none'
-        )}
-      >
-        {isPlacingOrder || isSavingAddress ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin text-white relative z-10" />
-            <span className="relative z-10">
-              {isSavingAddress ? 'Saving Address...' : 'Processing...'}
-            </span>
-          </>
-        ) : (
-          <>
-            <span className="relative z-10">Proceed to Pay ({formatPrice(grandTotal)})</span>
-            <ChevronsRight className="h-4 w-4 text-white relative z-10 transition-transform duration-300 ease-out group-hover:translate-x-1.5" />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
-          </>
-        )}
-      </button>
+      {/* Main Action Row (Matches Flutter CheckoutBottomBar) */}
+      <div className="px-4 pt-2.5 flex items-center gap-3.5">
+        <div className="flex flex-col shrink-0">
+          <span className="text-[10px] font-extrabold text-slate-500 dark:text-zinc-400 uppercase tracking-[0.04em] leading-none">
+            TOTAL BILL
+          </span>
+          <span className="text-[20px] font-black text-[#0F172A] dark:text-white tracking-[-0.02em] leading-tight mt-0.5 tabular-nums">
+            {formatPrice(grandTotal)}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          disabled={isDisabled}
+          onClick={() => {
+            triggerHaptic('medium')
+            handlePlaceOrderClick()
+          }}
+          className={cn(
+            'flex-1 h-[50px] px-4 rounded-[14px] text-white font-black text-[14px] tracking-tight flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer shadow-[0_6px_16px_rgba(21,128,61,0.28)]',
+            'bg-gradient-to-r from-[#15803D] to-[#008736] hover:from-[#166534] hover:to-[#047857]',
+            isDisabled && 'opacity-60 cursor-not-allowed shadow-none'
+          )}
+        >
+          {isDisabled ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin text-white" />
+              <span>{isSavingAddress ? 'Saving Address...' : 'Processing...'}</span>
+            </>
+          ) : (
+            <>
+              <span>{grandTotal <= 0 ? 'Confirm Free Order' : 'Proceed to Pay'}</span>
+              <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center">
+                <ArrowRight className="h-3.5 w-3.5 text-white stroke-[2.8]" />
+              </span>
+            </>
+          )}
+        </button>
+      </div>
     </div>
   )
 }

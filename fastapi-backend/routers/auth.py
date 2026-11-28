@@ -142,6 +142,18 @@ async def get_current_user(
                 return None
 
             role_str = db_user.role.value if hasattr(db_user.role, "value") else str(db_user.role or "USER")
+
+            # Admin Session Revocation Guard:
+            # For ADMIN / SUPER_ADMIN web/JWT sessions (excluding Supabase OTP tokens),
+            # require pwdVer to match the current passwordHash suffix so rotating an admin
+            # password immediately force-logs-out all stale admin sessions without affecting customers.
+            is_supabase_otp = user.get("aud") == "authenticated"
+            if role_str.upper() in ("ADMIN", "SUPER_ADMIN") and db_user.passwordHash and not is_supabase_otp:
+                expected_pwd_ver = str(db_user.passwordHash)[-10:]
+                if user.get("pwdVer") != expected_pwd_ver:
+                    logger.warning(f"[AUTH_REVOKED] Stale admin session rejected for user_id={db_user.id}")
+                    return None
+
             user["id"] = db_user.id
             user["sub"] = db_user.id
             if db_user.name:
@@ -680,7 +692,16 @@ async def login(
         ]
         stmt = select(User).where(or_(User.phone.in_(phone_patterns), User.email.in_(phone_patterns)))
         res = await db.execute(stmt)
-        user = res.scalars().first()
+        matching_users = res.scalars().all()
+        role_priority = {"ADMIN": 1, "RESTAURANT_OWNER": 2, "CHEF": 3, "DELIVERY": 4, "PICKER": 5, "USER": 6}
+        sorted_users = sorted(
+            matching_users,
+            key=lambda u: (
+                role_priority.get((u.role.value if hasattr(u.role, "value") else str(u.role)).upper(), 99),
+                0 if u.passwordHash else 1,
+            ),
+        )
+        user = sorted_users[0] if sorted_users else None
 
     if not user:
         stmt = select(User).where(User.email == raw_identifier)

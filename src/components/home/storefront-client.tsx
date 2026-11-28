@@ -14,7 +14,7 @@ import { CafeSection } from '@/components/home/cafe-section'
 import { RestaurantListing } from '@/components/home/restaurant-listing'
 import { DealsCurationHub } from '@/components/home/deals-curation-hub'
 import { DeliveryBanner } from '@/components/home/delivery-banner'
-import { LastOrderBanner } from '@/components/home/last-order-banner'
+import { BuyAgainSection } from '@/components/home/buy-again-section'
 import { ShoppingBag, Utensils, Zap, Percent, Loader2 } from 'lucide-react'
 import { triggerHaptic } from '@/lib/haptic'
 import { FloatingEmojis } from '@/components/shared/floating-emojis'
@@ -285,6 +285,15 @@ export function StorefrontClient({
     return categories.filter((c) => catIdSet.has(c.id))
   }, [categories, currentGroceryProducts, activeStoreId])
 
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 36)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   useEffect(() => {
     if (modeParam === 'food' || modeParam === 'grocery') {
       setActiveTab(modeParam as any)
@@ -326,10 +335,15 @@ export function StorefrontClient({
       {/* Dynamic Celebration Floating Emojis */}
       <FloatingEmojis type={activeTab === 'food' ? 'food' : 'grocery'} />
 
-      {/* Sticky Top Store Mode Switcher (Seamlessly flush with navbar, zero gap, solid background) */}
-      <div className="sticky top-[108px] sm:top-[112px] md:top-[64px] z-30 w-full flex items-center justify-center pt-1.5 pb-2 px-3 sm:px-4 bg-white dark:bg-zinc-950 border-b border-zinc-200/50 dark:border-zinc-800/50 shadow-2xs pointer-events-auto transition-colors">
+      {/* Sticky Top Store Mode Switcher (App-Matched Vector SVG Toggle; shifts up when Location row collapses on scroll) */}
+      <div
+        className={cn(
+          "sticky md:top-[72px] z-30 w-full flex items-center justify-center pt-1.5 pb-2 px-3.5 sm:px-4 bg-white dark:bg-zinc-950 border-b border-slate-100 dark:border-zinc-800/80 shadow-[0_2px_10px_rgba(15,23,42,0.03)] pointer-events-auto transition-[top,background-color] duration-200",
+          isScrolled ? "top-[60px]" : "top-[104px] sm:top-[106px]"
+        )}
+      >
         <div 
-          className="relative flex items-center w-full max-w-[380px] sm:max-w-[420px] h-[46px] sm:h-[52px] p-1 sm:p-1.5 rounded-full bg-white/95 dark:bg-zinc-950/95 backdrop-blur-2xl shadow-[0_6px_20px_-4px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.05)] dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.85)] border border-zinc-200/90 dark:border-zinc-800/90" 
+          className="relative flex items-center w-full max-w-[400px] sm:max-w-[430px] h-[46px] sm:h-[50px] p-1 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-[0_2px_10px_rgba(15,23,42,0.05)]" 
           role="tablist" 
           aria-label="Store mode"
         >
@@ -339,7 +353,7 @@ export function StorefrontClient({
             whileTap={{ scale: 0.96 }}
             className={cn(
               "relative z-10 flex items-center justify-center rounded-full cursor-pointer outline-none transition-all duration-300 h-full flex-1 select-none border-none bg-transparent px-3 group",
-              activeTab === 'grocery' ? "" : "hover:text-zinc-900 dark:hover:text-white"
+              activeTab === 'grocery' ? "" : "hover:text-slate-900 dark:hover:text-white"
             )}
             role="tab"
             aria-selected={activeTab === 'grocery'}
@@ -347,18 +361,18 @@ export function StorefrontClient({
             {activeTab === 'grocery' && (
               <motion.div
                 layoutId="activePillClean"
-                className="absolute inset-0 rounded-full bg-gradient-to-r from-[#e8153a] via-[#ff2d55] to-[#ff4533] shadow-[0_6px_22px_rgba(232,21,58,0.45),inset_0_1px_1px_rgba(255,255,255,0.3)]"
-                transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                className="absolute inset-0 rounded-full bg-gradient-to-r from-[#E20A22] via-[#F42038] to-[#FF4D62] shadow-[0_4px_14px_rgba(226,10,34,0.35),inset_0_1px_1px_rgba(255,255,255,0.28)]"
+                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
               />
             )}
-            <div className={cn("relative z-10 flex items-center gap-2 transition-colors duration-300", activeTab === 'grocery' ? "text-white" : "text-zinc-600 dark:text-zinc-400")}>
-              <div className={cn(
-                "w-7.5 h-7.5 sm:w-8.5 sm:h-8.5 rounded-full flex items-center justify-center shrink-0 shadow-xs transition-all duration-300 text-base sm:text-xl select-none",
-                activeTab === 'grocery' ? "bg-white text-rose-600 shadow-md scale-105" : "bg-zinc-100 dark:bg-zinc-900"
-              )}>
-                🛍️
+            <div className={cn("relative z-10 flex items-center gap-2 transition-colors duration-300", activeTab === 'grocery' ? "text-white" : "text-slate-700 dark:text-zinc-300")}>
+              <CuteGroceryIcon className="w-6 h-6 sm:w-6.5 sm:h-6.5 shrink-0" />
+              <div className="flex flex-col items-start leading-none">
+                <span className="text-[13.5px] sm:text-[14.5px] font-black tracking-tight">Grocery</span>
+                <span className={cn("text-[8px] sm:text-[8.5px] font-extrabold tracking-[0.06em] uppercase mt-0.5", activeTab === 'grocery' ? "text-white/90" : "text-slate-400 dark:text-zinc-500")}>
+                  FAST DELIVERY
+                </span>
               </div>
-              <span className="text-[14.5px] sm:text-[16.5px] font-black tracking-tight leading-none">Grocery</span>
             </div>
           </motion.button>
 
@@ -368,7 +382,7 @@ export function StorefrontClient({
             whileTap={{ scale: 0.96 }}
             className={cn(
               "relative z-10 flex items-center justify-center rounded-full cursor-pointer outline-none transition-all duration-300 h-full flex-1 select-none border-none bg-transparent px-3 group",
-              activeTab === 'food' ? "" : "hover:text-zinc-900 dark:hover:text-white"
+              activeTab === 'food' ? "" : "hover:text-slate-900 dark:hover:text-white"
             )}
             role="tab"
             aria-selected={activeTab === 'food'}
@@ -376,18 +390,18 @@ export function StorefrontClient({
             {activeTab === 'food' && (
               <motion.div
                 layoutId="activePillClean"
-                className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff4500] via-[#ff6600] to-[#ffa500] shadow-[0_6px_22px_rgba(255,69,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.3)]"
-                transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                className="absolute inset-0 rounded-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#FB923C] shadow-[0_4px_14px_rgba(234,88,12,0.35),inset_0_1px_1px_rgba(255,255,255,0.28)]"
+                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
               />
             )}
-            <div className={cn("relative z-10 flex items-center gap-2 transition-colors duration-300", activeTab === 'food' ? "text-white" : "text-zinc-600 dark:text-zinc-400")}>
-              <div className={cn(
-                "w-7.5 h-7.5 sm:w-8.5 sm:h-8.5 rounded-full flex items-center justify-center shrink-0 shadow-xs transition-all duration-300 text-base sm:text-xl select-none",
-                activeTab === 'food' ? "bg-white text-orange-600 shadow-md scale-105" : "bg-zinc-100 dark:bg-zinc-900"
-              )}>
-                🍔
+            <div className={cn("relative z-10 flex items-center gap-2 transition-colors duration-300", activeTab === 'food' ? "text-white" : "text-slate-700 dark:text-zinc-300")}>
+              <CuteBurgerIcon className="w-6 h-6 sm:w-6.5 sm:h-6.5 shrink-0" />
+              <div className="flex flex-col items-start leading-none">
+                <span className="text-[13.5px] sm:text-[14.5px] font-black tracking-tight">Food</span>
+                <span className={cn("text-[8px] sm:text-[8.5px] font-extrabold tracking-[0.06em] uppercase mt-0.5", activeTab === 'food' ? "text-white/90" : "text-slate-400 dark:text-zinc-500")}>
+                  RESTAURANTS
+                </span>
               </div>
-              <span className="text-[14.5px] sm:text-[16.5px] font-black tracking-tight leading-none">Food</span>
             </div>
           </motion.button>
         </div>
@@ -430,9 +444,14 @@ export function StorefrontClient({
                   <HeroBanner initialBanners={currentPromoBanners} mode="grocery" />
                 </div>
 
-                {/* 2. Trending Categories */}
+                {/* 2. Explore by Category Bento */}
                 <div>
                   <CategoryGrid categories={currentCategories} />
+                </div>
+
+                {/* 2.5 Buy It Again Quick Reorder Shelf (for returning customers) */}
+                <div>
+                  <BuyAgainSection />
                 </div>
 
                 {/* 3. Speed Strip */}
@@ -473,11 +492,6 @@ export function StorefrontClient({
                 {/* 5. Value Proposition Banner */}
                 <div className="section-lazy-render">
                   <DeliveryBanner />
-                </div>
-
-                {/* 6. Last Order Banner */}
-                <div className="section-lazy-render">
-                  <LastOrderBanner />
                 </div>
               </>
             )}

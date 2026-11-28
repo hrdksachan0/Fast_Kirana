@@ -366,8 +366,12 @@ class LocationDriftSheet extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () {
+                        if (ModalRoute.of(context)?.isCurrent != true) return;
                         HapticFeedback.lightImpact();
-                        Navigator.pop(context, false);
+                        final nav = Navigator.maybeOf(context);
+                        if (nav != null && nav.canPop()) {
+                          nav.pop(false);
+                        }
                       },
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
@@ -395,6 +399,7 @@ class LocationDriftSheet extends StatelessWidget {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
+                        if (ModalRoute.of(context)?.isCurrent != true) return;
                         HapticFeedback.heavyImpact();
                         final gpsAddress = Address(
                           id: 'addr_drift_gps_${DateTime.now().millisecondsSinceEpoch}',
@@ -411,13 +416,18 @@ class LocationDriftSheet extends StatelessWidget {
                         );
 
                         ref.read(selectedAddressProvider.notifier).state = gpsAddress;
-                        Navigator.pop(context, true);
+                        final nav = Navigator.maybeOf(context);
+                        if (nav != null && nav.canPop()) {
+                          nav.pop(true);
+                        }
 
-                        AppToast.showSuccess(
-                          context,
-                          'Delivery Location Switched',
-                          subtitle: 'Now delivering to $areaText 📍',
-                        );
+                        if (context.mounted) {
+                          AppToast.showSuccess(
+                            context,
+                            'Delivery Location Switched',
+                            subtitle: 'Now delivering to $areaText 📍',
+                          );
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: isServiceable ? const Color(0xFF10B981) : const Color(0xFFE11D48),

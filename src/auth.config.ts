@@ -72,9 +72,22 @@ export const authConfig = {
           const { prisma } = require('@/lib/prisma')
           const dbUser = await prisma.user.findUnique({
             where: { id: authenticatedUserId },
-            select: { id: true, email: true, role: true, assignedRestaurantId: true, assignedStoreId: true, phone: true, isBlocked: true }
+            select: { id: true, email: true, role: true, assignedRestaurantId: true, assignedStoreId: true, phone: true, isBlocked: true, passwordHash: true }
           })
           if (dbUser && !dbUser.isBlocked) {
+            const dbRole = String(dbUser.role || 'USER').toUpperCase()
+            const currentPwdVer = dbUser.passwordHash ? String(dbUser.passwordHash).slice(-10) : null
+
+            if (user) {
+              // Fresh login: stamp current password fingerprint into the session token
+              token.pwdVer = currentPwdVer
+            } else if ((dbRole === 'ADMIN' || dbRole === 'SUPER_ADMIN') && currentPwdVer) {
+              // Existing Admin session: immediately invalidate if password was rotated
+              if (token.pwdVer !== currentPwdVer) {
+                return null
+              }
+            }
+
             token.id = dbUser.id
             token.role = dbUser.role || 'USER'
             token.assignedRestaurantId = dbUser.assignedRestaurantId
@@ -124,6 +137,7 @@ export const authConfig = {
               phone: (token.phone || (session.user as any)?.phone || null) as string | null,
               assignedRestaurantId: (token.assignedRestaurantId || null) as string | null,
               assignedStoreId: (token.assignedStoreId || null) as string | null,
+              pwdVer: (token.pwdVer || null) as string | null,
             })
               .setProtectedHeader({ alg: 'HS256' })
               .setIssuedAt()

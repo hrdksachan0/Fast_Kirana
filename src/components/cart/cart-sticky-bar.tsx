@@ -3,18 +3,104 @@
 import { useCartStore } from '@/stores/cart-store'
 import { useUIStore } from '@/stores/ui-store'
 import { cn, formatPrice } from '@/lib/utils'
-import { FREE_DELIVERY_THRESHOLD } from '@/lib/constants'
-import { ShoppingBag, ChevronRight } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { ShoppingBag, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { useState, useEffect, useMemo } from 'react'
 import { usePathname } from 'next/navigation'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { triggerHaptic } from '@/lib/haptic'
 
-import { formatOrderTime, addMinutesTo } from '@/lib/date-helpers'
+/**
+ * 3D Fanned Mini-Card Product Deck (Matches Flutter FloatingCartBar)
+ * Shows the last 1-3 distinct added products angled like a tactile card fan.
+ */
+function FannedCartProductDeck({
+  items,
+  totalItemCount,
+  isFreeDelivery,
+}: {
+  items: any[]
+  totalItemCount: number
+  isFreeDelivery: boolean
+}) {
+  const { shown, extraDistinct } = useMemo(() => {
+    const distinct: any[] = []
+    const seen = new Set<string>()
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i]
+      const pid = it?.product?.id || `idx-${i}`
+      if (!seen.has(pid)) {
+        seen.add(pid)
+        distinct.push(it)
+        if (distinct.length === 3) break
+      }
+    }
+    const ordered = distinct.reverse()
+    return {
+      shown: ordered,
+      extraDistinct: Math.max(0, items.length - ordered.length),
+    }
+  }, [items])
 
-function getDeliveryETA(): string {
-  const etaDate = addMinutesTo(new Date(), 10)
-  return formatOrderTime(etaDate)
+  const angles =
+    shown.length === 1 ? [0] : shown.length === 2 ? [-9, 7] : [-11.5, 0, 11.5]
+  const offsets =
+    shown.length === 1 ? [0] : shown.length === 2 ? [-6, 6] : [-9, 0, 9]
+
+  return (
+    <motion.div
+      key={`fan-${totalItemCount}`}
+      initial={{ scale: 0.84 }}
+      animate={{ scale: 1 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 20 }}
+      className={cn(
+        "relative h-[40px] shrink-0 flex items-center justify-center",
+        shown.length === 1 ? "w-[40px]" : shown.length === 2 ? "w-[48px]" : "w-[54px]"
+      )}
+    >
+      {shown.map((it, i) => {
+        const isTop = i === shown.length - 1
+        const imgUrl = it?.product?.imageUrl?.trim()
+        return (
+          <div
+            key={`${it?.product?.id || i}-${i}`}
+            style={{
+              transform: `translate(${offsets[i]}px, ${isTop ? -1 : 1}px) rotate(${angles[i]}deg)`,
+              zIndex: i + 1,
+            }}
+            className={cn(
+              "absolute w-[34px] h-[34px] p-[2.5px] rounded-[10px] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.14)] overflow-hidden transition-transform",
+              isTop
+                ? isFreeDelivery
+                  ? "border-[1.5px] border-emerald-500"
+                  : "border-[1.5px] border-rose-300"
+                : "border border-slate-200"
+            )}
+          >
+            <div className="w-full h-full rounded-[7px] overflow-hidden bg-slate-50 flex items-center justify-center">
+              {imgUrl ? (
+                <img
+                  src={imgUrl}
+                  alt={it?.product?.name || 'Cart item'}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <ShoppingBag className="w-4 h-4 text-rose-600" />
+              )}
+            </div>
+          </div>
+        )
+      })}
+
+      {extraDistinct > 0 && (
+        <span
+          style={{ zIndex: 10 }}
+          className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-slate-900 text-white text-[8.5px] font-black leading-none border-[1.2px] border-white shadow-xs"
+        >
+          +{extraDistinct}
+        </span>
+      )}
+    </motion.div>
+  )
 }
 
 export function CartStickyBar() {
@@ -29,15 +115,18 @@ export function CartStickyBar() {
   const isSearchOpen = useUIStore((s) => s.isSearchOpen)
   const isMobileMenuOpen = useUIStore((s) => s.isMobileMenuOpen)
   const pendingConflictProduct = useUIStore((s) => s.pendingConflictProduct)
-  const isTabBarVisible = useUIStore((s) => s.isTabBarVisible)
   const isLocationServiceable = useUIStore((s) => s.isLocationServiceable)
   const settings = useUIStore((s) => s.settings) || {}
   const userDistanceKm = useUIStore((s) => s.userDistanceKm)
   const [isBouncing, setIsBouncing] = useState(false)
+  const [mounted, setMounted] = useState(false)
 
   const pathname = usePathname()
 
-  // Listen for cart-bounce event to trigger visual bounce animation
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
   useEffect(() => {
     const handleBounce = () => {
       setIsBouncing(true)
@@ -47,14 +136,8 @@ export function CartStickyBar() {
     return () => window.removeEventListener('cart-bounce', handleBounce)
   }, [])
 
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  // Suppress sticky cart bar on checkout, cart, tracking, login, and worker consoles to prevent overlay clutter
-  const isIgnoredPage = !pathname ||
+  const isIgnoredPage =
+    !pathname ||
     pathname === '/cart' ||
     pathname.startsWith('/cart/') ||
     pathname.startsWith('/checkout') ||
@@ -74,11 +157,12 @@ export function CartStickyBar() {
     isMobileMenuOpen ||
     !!pendingConflictProduct
 
-  if (!mounted || !items || items.length === 0 || isModalOrDrawerOpen || isIgnoredPage) return null
+  if (!mounted || !items || items.length === 0 || isModalOrDrawerOpen || isIgnoredPage) {
+    return null
+  }
 
   const subtotal = getSubtotal()
 
-  // Dynamic Free Delivery Threshold based on live Admin Store Settings
   const dynamicThreshold = (() => {
     const rawT1 = parseFloat(settings['delivery_threshold_tier1'] || settings['grocery_free_delivery_threshold'] || '149')
     const rawT2 = parseFloat(settings['delivery_threshold_tier2'] || '249')
@@ -98,8 +182,7 @@ export function CartStickyBar() {
   })()
 
   const safeThreshold = dynamicThreshold > 0 ? dynamicThreshold : 149
-  const needsForFreeDelivery = safeThreshold - subtotal
-  const deliveryProgress = Math.min((subtotal / safeThreshold) * 100, 100)
+  const needsForFreeDelivery = Math.max(0, Math.ceil(safeThreshold - subtotal))
   const hasFreeDelivery = needsForFreeDelivery <= 0
 
   return (
@@ -108,105 +191,86 @@ export function CartStickyBar() {
         triggerHaptic('light')
         toggleCart()
       }}
-      whileTap={{ scale: 0.98 }}
-      initial={false}
+      initial={{ opacity: 0, y: 24, scale: 0.96 }}
       animate={{
-        bottom: isTabBarVisible
-          ? 'calc(72px + env(safe-area-inset-bottom, 0px))'
-          : 'calc(12px + env(safe-area-inset-bottom, 0px))',
+        opacity: 1,
+        y: 0,
+        scale: isBouncing ? 1.03 : 1,
       }}
-      transition={{
-        duration: 0.28,
-        ease: [0.16, 1, 0.3, 1],
+      exit={{ opacity: 0, y: 24, scale: 0.96 }}
+      whileTap={{ scale: 0.97 }}
+      transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+      style={{
+        bottom: 'calc(66px + env(safe-area-inset-bottom, 0px))',
       }}
-      className={cn(
-        "gpu-accelerated fixed left-3 right-3 z-[60] bg-gradient-to-r from-[#e11d48] via-[#e20a22] to-[#b91c1c] backdrop-blur-xl text-white rounded-2xl shadow-[0_8px_30px_rgba(226,10,34,0.4)] border border-white/20 md:hidden animate-slide-up overflow-hidden cursor-pointer select-none flex flex-col",
-        isBouncing && "scale-[1.03] transition-transform duration-200"
-      )}
+      className="gpu-accelerated fixed left-1/2 -translate-x-1/2 w-[92%] max-w-[410px] z-[60] md:hidden cursor-pointer select-none"
     >
-      {/* Top Edge Progress Bar for Free Delivery */}
-      <div className="w-full h-[3px] bg-black/20 overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-400 transition-all duration-500"
-          style={{ width: `${deliveryProgress}%` }}
+      {/* Frosted White Glass Pill with 3-Layer Contour + Crimson Ambient Shadow (Flutter Parity) */}
+      <div className="rounded-[22px] bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-slate-300/90 dark:border-zinc-700/90 shadow-[0_6px_20px_rgba(15,23,42,0.18),0_2px_6px_rgba(15,23,42,0.12),0_4px_16px_rgba(226,10,34,0.12)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.65)] px-2.5 py-1.5 flex items-center gap-2">
+        {/* 1. 3D Fanned Mini-Card Product Deck */}
+        <FannedCartProductDeck
+          items={items}
+          totalItemCount={totalItems}
+          isFreeDelivery={hasFreeDelivery}
         />
-      </div>
 
-      {/* Compact Cart Content Row */}
-      <div className="px-3 py-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          {/* Compact Overlapping Item Previews */}
-          <div className="flex items-center shrink-0">
-            {(items?.length || 0) > 0 ? (
-              <div className="flex items-center -space-x-2">
-                {(items || []).slice(0, 2).map((it, idx) => (
-                  <div
-                    key={`${it.product.id}-${idx}`}
-                    className="relative w-6 h-6 rounded-full border-[1.5px] border-white/90 overflow-hidden bg-white shadow-xs shrink-0"
-                    style={{ zIndex: 10 - idx }}
-                  >
-                    {it.product.imageUrl ? (
-                      <img
-                        src={it.product.imageUrl}
-                        alt={it.product.name}
-                        className="w-full h-full object-contain"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-orange-100 text-[8px] font-black flex items-center justify-center text-orange-600">
-                        {it.product.name.charAt(0)}
-                      </div>
-                    )}
-                  </div>
-                ))}
-                {(items?.length || 0) > 2 && (
-                  <div
-                    className="relative w-6 h-6 rounded-full border-[1.5px] border-white/90 bg-black/60 text-white text-[8px] font-black flex items-center justify-center shadow-xs shrink-0"
-                    style={{ zIndex: 5 }}
-                  >
-                    +{(items?.length || 0) - 2}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="relative w-6 h-6 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 shrink-0">
-                <ShoppingBag className="h-3.5 w-3.5 text-white stroke-[2.4]" />
-              </div>
-            )}
-          </div>
-          
-          {/* Title & Subtitle Stack */}
-          <div className="flex flex-col text-left min-w-0 flex-1">
-            <div className="flex items-baseline gap-1 leading-tight">
-              <span className="text-[13px] font-black text-white tabular-nums drop-shadow-xs whitespace-nowrap">
-                {formatPrice(subtotal)}
-              </span>
-              <span className="text-[10px] font-bold text-white/70 whitespace-nowrap">
-                • {totalItems} {totalItems === 1 ? 'item' : 'items'}
-              </span>
+        {/* 2. Animated Subtotal + Item Count + Free Delivery Status */}
+        <div className="flex flex-col text-left min-w-0 flex-1">
+          <div className="flex items-baseline gap-1.5 leading-tight">
+            <div className="relative overflow-hidden h-[20px] flex items-center">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={`subtotal-${Math.round(subtotal)}`}
+                  initial={{ y: 8, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -8, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="text-[15px] font-black text-slate-900 dark:text-white tracking-[-0.02em] tabular-nums whitespace-nowrap"
+                >
+                  {formatPrice(subtotal)}
+                </motion.span>
+              </AnimatePresence>
             </div>
-            <span className="text-[9.5px] font-bold text-amber-200/90 leading-snug whitespace-nowrap overflow-hidden text-ellipsis mt-px">
-              {!isLocationServiceable
-                ? "📍 Outside Service Zone"
-                : hasFreeDelivery 
-                ? "✨ Free delivery unlocked!" 
-                : `Add ${formatPrice(needsForFreeDelivery)} for free delivery`}
+            <span className="text-[10.5px] font-semibold text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+              • {totalItems} {totalItems === 1 ? 'item' : 'items'}
             </span>
+          </div>
+
+          <div className="mt-0.5 flex items-center gap-1 min-w-0">
+            {!isLocationServiceable ? (
+              <span className="text-[9.5px] font-bold text-[#E11D48] truncate">
+                ⚠️ Outside Delivery Zone
+              </span>
+            ) : hasFreeDelivery ? (
+              <span className="inline-flex items-center gap-1 text-[9.5px] font-extrabold text-[#16A34A] dark:text-emerald-400 truncate">
+                <CheckCircle2 className="w-2.5 h-2.5 shrink-0" />
+                Free Delivery Unlocked
+              </span>
+            ) : (
+              <span className="text-[9.5px] font-bold text-[#E20A22] dark:text-rose-400 truncate">
+                Add ₹{needsForFreeDelivery} for FREE Delivery
+              </span>
+            )}
           </div>
         </div>
 
-        {/* View Cart Button Pill */}
+        {/* 3. Crimson Gradient View Cart CTA */}
         <motion.button
+          type="button"
           onClick={(e) => {
             e.stopPropagation()
-            triggerHaptic('light')
+            triggerHaptic('medium')
             toggleCart()
           }}
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.95 }}
-          className="font-black text-[10px] tracking-wide px-3.5 py-1.5 rounded-full flex items-center gap-1 shadow-md transition-all cursor-pointer shrink-0 uppercase bg-white text-[#e20a22] hover:bg-red-50"
+          whileTap={{ scale: 0.94 }}
+          className="px-3 py-2 rounded-[14px] bg-gradient-to-br from-[#E20A22] to-[#B30013] border border-white/30 shadow-[0_3px_10px_rgba(226,10,34,0.36)] text-white flex items-center gap-1.5 shrink-0 cursor-pointer"
         >
-          <span>VIEW CART</span>
-          <ChevronRight className="h-3 w-3 stroke-[3]" />
+          <span className="text-[11.5px] font-black tracking-[0.01em] whitespace-nowrap">
+            View Cart
+          </span>
+          <span className="w-[15px] h-[15px] rounded-full bg-white/25 flex items-center justify-center">
+            <ArrowRight className="w-2.5 h-2.5 text-white stroke-[3]" />
+          </span>
         </motion.button>
       </div>
     </motion.div>

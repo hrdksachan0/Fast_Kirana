@@ -148,75 +148,79 @@ export function CheckoutAddressSection({
         </div>
       ) : (
         <div id="address-section" className="space-y-3 scroll-mt-24">
-          {/* Primary Active Delivery Card */}
+          {/* Primary Active Delivery Card (App-Style Full-Width Clean Layout) */}
           {!showNewAddressForm && selectedAddress && (
-            <div className="rounded-2xl border-2 border-primary/30 bg-gradient-to-br from-primary/[0.03] via-card to-card p-4 relative overflow-hidden transition-all shadow-sm">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3 min-w-0 flex-1">
-                  <div className={cn('w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs', getAddressIconBg(selectedAddress.label))}>
+            <div className="rounded-[18px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 sm:p-4 relative overflow-hidden transition-all shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-2.5">
+              {/* Row 1: Icon + Label + Default Badge (Left) | Change Button (Right) */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className={cn('w-9 h-9 rounded-xl border flex items-center justify-center shrink-0', getAddressIconBg(selectedAddress.label))}>
                     {getAddressIcon(selectedAddress.label)}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-extrabold text-sm text-text-primary">
-                        {selectedAddress.label || 'Home'}
+                  <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                    <span className="font-black text-[14px] text-[#0F172A] dark:text-white leading-none">
+                      {selectedAddress.label || 'Home'}
+                    </span>
+                    {selectedAddress.isDefault && (
+                      <span className="text-[9.5px] font-extrabold text-[#E20A22] dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded-[6px] border border-rose-200/80 dark:border-rose-800/60 leading-none">
+                        Default
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        Express Delivery
-                      </span>
-                      {selectedAddress.isDefault && (
-                        <span className="text-[9px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
-                          Default
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-text-secondary mt-1.5 font-medium leading-relaxed">
-                      {formatAddress(selectedAddress)}
-                    </p>
-                    {selectedAddress.phone && (
-                      <p className="text-[11px] text-text-muted mt-1 font-semibold flex items-center gap-1.5">
-                        <span>📞</span> {formatPhone(selectedAddress.phone)}
-                      </p>
                     )}
-
-                    {/* Zomato-style micro-action: Set / Adjust Exact House Pin */}
-                    {(() => {
-                      const effectiveLat = originLat ?? storeLat
-                      const effectiveLng = originLng ?? storeLng
-                      const isDefaultOrMissingPin =
-                        !selectedAddress.lat ||
-                        !selectedAddress.lng ||
-                        (Math.abs(selectedAddress.lat - effectiveLat) < 0.0001 && Math.abs(selectedAddress.lng - effectiveLng) < 0.0001)
-
-                      return (
-                        <div className="mt-2.5 flex items-center gap-2 flex-wrap">
-                          <button
-                            type="button"
-                            onClick={() => setIsAdjustingPin(true)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-primary bg-primary/10 hover:bg-primary/15 border border-primary/20 transition-all cursor-pointer shadow-2xs hover:scale-[1.01] active:scale-[0.98]"
-                          >
-                            <MapPin className="h-3.5 w-3.5 stroke-[2.5]" />
-                            <span>{isDefaultOrMissingPin ? '📍 Set Exact House Pin (Optional)' : '📍 Adjust Pin on Map (Optional)'}</span>
-                          </button>
-                        </div>
-                      )
-                    })()}
+                    <span className="inline-flex items-center gap-1 text-[9.5px] font-extrabold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-[6px] border border-emerald-200/80 dark:border-emerald-800/60 leading-none whitespace-nowrap">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      Express
+                    </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setIsChangingAddress(!isChangingAddress)}
-                    className="px-3.5 py-1.5 rounded-xl border border-border/80 bg-white dark:bg-zinc-800 hover:bg-muted text-text-primary text-xs font-bold transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>{isChangingAddress ? 'Done' : 'Change'}</span>
-                    {isChangingAddress ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                  </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsChangingAddress(!isChangingAddress)}
+                  className="px-3 py-1.5 rounded-[10px] border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 text-[#0F172A] dark:text-white text-[11.5px] font-extrabold transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                >
+                  <span>{isChangingAddress ? 'Done' : 'Change'}</span>
+                  {isChangingAddress ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+
+              {/* Row 2: Full-Width Address & Phone + Inline Compact Adjust Pin Action */}
+              <div className="space-y-1.5">
+                <p className="text-[12.5px] text-slate-600 dark:text-zinc-300 font-medium leading-snug">
+                  {formatAddress(selectedAddress)}
+                </p>
+
+                <div className="flex items-center justify-between gap-2 flex-wrap pt-0.5">
+                  {selectedAddress.phone ? (
+                    <span className="text-[11.5px] text-slate-500 dark:text-zinc-400 font-semibold tabular-nums">
+                      {formatPhone(selectedAddress.phone)}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
+
+                  {(() => {
+                    const effectiveLat = originLat ?? storeLat
+                    const effectiveLng = originLng ?? storeLng
+                    const isDefaultOrMissingPin =
+                      !selectedAddress.lat ||
+                      !selectedAddress.lng ||
+                      (Math.abs(selectedAddress.lat - effectiveLat) < 0.0001 && Math.abs(selectedAddress.lng - effectiveLng) < 0.0001)
+
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setIsAdjustingPin(true)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[9px] text-[11px] font-extrabold text-[#E20A22] dark:text-rose-400 bg-rose-50 dark:bg-rose-950/35 hover:bg-rose-100/80 dark:hover:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/60 transition-colors cursor-pointer whitespace-nowrap active:scale-95"
+                      >
+                        <MapPin className="h-3 w-3 stroke-[2.5] shrink-0" />
+                        <span>{isDefaultOrMissingPin ? 'Set House Pin' : 'Adjust Pin'}</span>
+                      </button>
+                    )
+                  })()}
                 </div>
               </div>
 
-              {/* Dynamic Live Distance & Delivery Tier Explanation Card */}
+              {/* Row 3: Compact Live Distance & Free Delivery Strip */}
               {(() => {
                 const effectiveLat = originLat ?? storeLat
                 const effectiveLng = originLng ?? storeLng
@@ -234,16 +238,15 @@ export function CheckoutAddressSection({
 
                 if (addrDist > effectiveMaxRadius) {
                   return (
-                    <div className="mt-3 text-xs font-bold text-rose-600 bg-rose-500/10 p-3 rounded-xl border border-rose-500/20 flex items-center gap-2">
+                    <div className="text-[11.5px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-3 py-2 rounded-[12px] border border-rose-200 dark:border-rose-800/70 flex items-center gap-2">
                       <span>⚠️</span>
                       <span>
-                        Yeh address {addrDist.toFixed(1)} km door hai ({originName || 'delivery zone'} {effectiveMaxRadius.toFixed(0)} km tak hai). Kripya serviceable address chunein.
+                        {addrDist.toFixed(1)} km away (delivery limit {effectiveMaxRadius.toFixed(0)} km). Please choose a nearby address.
                       </span>
                     </div>
                   )
                 }
 
-                // Dynamic values directly from live store settings
                 const t1Fee = storeSettingsMap['delivery_fee_tier1'] || storeSettingsMap['delivery_fee'] || '25'
                 const t2Fee = storeSettingsMap['delivery_fee_tier2'] || '35'
                 const t3Fee = storeSettingsMap['delivery_fee_tier3'] || '50'
@@ -255,50 +258,36 @@ export function CheckoutAddressSection({
                 let currentTier = 1
                 let currentFee = t1Fee
                 let currentThreshold = t1Threshold
-                let currentRange = '0 - 2 km (Local Zone)'
 
                 if (addrDist <= 2.0) {
                   currentTier = 1
                   currentFee = t1Fee
                   currentThreshold = t1Threshold
-                  currentRange = '0 - 2 km'
                 } else if (addrDist <= 3.0) {
                   currentTier = 2
                   currentFee = t2Fee
                   currentThreshold = t2Threshold
-                  currentRange = '2 - 3 km'
                 } else {
                   currentTier = 3
                   currentFee = t3Fee
                   currentThreshold = t3Threshold
-                  currentRange = '3 - 5 km'
                 }
 
                 return (
-                  <div className="mt-3 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-blue-500/10 border border-emerald-500/25 p-3 text-xs">
-                    <div className="flex items-center justify-between gap-2 flex-wrap mb-1.5">
-                      <div className="flex items-center gap-1.5 font-black text-text-primary text-[11.5px]">
-                        <span className="text-sm">📍</span>
-                        <span>
-                          Delivery Distance: <strong className="text-emerald-700 dark:text-emerald-300 font-mono">{addrDist.toFixed(1)} km</strong>
-                          {originName && <span className="text-[10px] font-bold text-text-secondary ml-1">({originName})</span>}
-                        </span>
-                        <span className="text-[10px] font-bold text-text-muted">({currentRange})</span>
-                      </div>
-                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                        Tier {currentTier}
+                  <div className="rounded-[12px] bg-emerald-50/75 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/50 px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-zinc-200">
+                      <Check className="w-3.5 h-3.5 text-[#16A34A] stroke-[2.8] shrink-0" />
+                      <span className="tabular-nums">
+                        <strong className="text-[#15803D] dark:text-emerald-400">{addrDist.toFixed(1)} km</strong> away
+                      </span>
+                      <span className="text-slate-300 dark:text-zinc-600">•</span>
+                      <span>
+                        Fee <strong className="text-slate-900 dark:text-white">₹{currentFee}</strong> (Free ₹{currentThreshold}+)
                       </span>
                     </div>
-
-                    <div className="text-[11px] text-text-secondary leading-relaxed space-y-1">
-                      <p className="flex items-center gap-1.5 font-semibold">
-                        <span className="text-emerald-600">✓</span>
-                        <span>Delivery Fee: <strong className="text-text-primary">₹{currentFee}</strong> (FREE on orders above <strong className="text-emerald-600 dark:text-emerald-400">₹{currentThreshold}</strong>)</span>
-                      </p>
-                      <p className="text-[10px] text-text-muted font-medium">
-                        Distance pricing: 0–2 km: ₹{t1Fee} (Free ₹{t1Threshold}+) • 2–3 km: ₹{t2Fee} (Free ₹{t2Threshold}+) • 3–5 km: ₹{t3Fee} (Free ₹{t3Threshold}+)
-                      </p>
-                    </div>
+                    <span className="text-[9.5px] font-black uppercase px-1.5 py-0.5 rounded-[5px] bg-white dark:bg-zinc-900 text-[#15803D] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70 shrink-0">
+                      Tier {currentTier}
+                    </span>
                   </div>
                 )
               })()}

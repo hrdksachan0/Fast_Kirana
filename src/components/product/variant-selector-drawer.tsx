@@ -191,76 +191,124 @@ function GroceryVariantCard({
 
   const isSelected = quantity > 0
 
+  // Compute Flutter-style per-100g / per-100ml unit rate if pack size is parseable
+  const unitRateStr = useMemo(() => {
+    const match = String(variant.name || '').toLowerCase().match(/(\d+(?:\.\d+)?)\s*(kg|g|gm|ml|l|ltr)\b/)
+    if (!match || !resolvedPrice) return null
+    const val = parseFloat(match[1])
+    const u = match[2]
+    if (!val || val <= 0) return null
+    if (u === 'g' || u === 'gm') {
+      const per100 = (resolvedPrice / val) * 100
+      return `₹${per100 < 10 ? per100.toFixed(1) : Math.round(per100)}/100 g`
+    }
+    if (u === 'kg') {
+      const per100 = (resolvedPrice / (val * 1000)) * 100
+      return `₹${per100 < 10 ? per100.toFixed(1) : Math.round(per100)}/100 g`
+    }
+    if (u === 'ml') {
+      const per100 = (resolvedPrice / val) * 100
+      return `₹${per100 < 10 ? per100.toFixed(1) : Math.round(per100)}/100 ml`
+    }
+    if (u === 'l' || u === 'ltr') {
+      const per100 = (resolvedPrice / (val * 1000)) * 100
+      return `₹${per100 < 10 ? per100.toFixed(1) : Math.round(per100)}/100 ml`
+    }
+    return null
+  }, [variant.name, resolvedPrice])
+
+  const variantImg = (variant as any)?.imageUrl || product.imageUrl
+
   return (
     <div
       className={cn(
-        'flex items-center justify-between p-3.5 sm:p-4 rounded-2xl transition-all duration-200 bg-white border',
+        'flex flex-col p-2.5 rounded-[16px] transition-all duration-200 border',
         isSelected
-          ? 'border-[#00875a] shadow-2xs'
-          : 'border-zinc-200/90 hover:border-zinc-300 shadow-2xs'
+          ? 'bg-[#F3FAF1] dark:bg-emerald-950/30 border-[#318616] dark:border-emerald-600 shadow-[0_2px_10px_rgba(49,134,22,0.12)]'
+          : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 hover:border-slate-300 shadow-[0_1.5px_4px_rgba(15,23,42,0.04)]'
       )}
     >
-      {/* Left Column: Variant Name & Price Breakdown */}
-      <div className="flex-1 min-w-0 pr-3 text-left">
-        <span className="text-sm sm:text-[15px] font-extrabold text-zinc-900 truncate block">
-          {variant.name}
-        </span>
-        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-          <span className="text-base sm:text-[16px] font-black text-zinc-900">
-            ₹{resolvedPrice}
+      {/* 1. Product Image Box with Floating ADD / Stepper at Bottom-Right (Flutter _buildGroceryPackSizeSheet) */}
+      <div className="relative w-full h-[110px] rounded-[12px] bg-[#F8FAFC] dark:bg-zinc-950 overflow-hidden flex items-center justify-center p-2">
+        <ProductImage
+          src={variantImg}
+          alt={`${product.name} ${variant.name}`}
+          categorySlug={product.category?.slug}
+          className="h-full w-full object-contain scale-105"
+        />
+
+        {/* Top-Left Discount Pill */}
+        {discount > 0 && (
+          <span className="absolute top-1.5 left-1.5 z-10 text-[9.5px] font-black text-white bg-[#0C831F] px-1.5 py-0.5 rounded-[5px] leading-none shadow-xs">
+            {discount}% OFF
           </span>
-          {resolvedMrp > resolvedPrice && (
-            <span className="text-xs text-zinc-400 line-through font-semibold">
-              ₹{resolvedMrp}
-            </span>
-          )}
-          {discount > 0 && (
-            <span className="text-[11px] sm:text-xs font-black text-red-600">
-              {discount}% OFF
-            </span>
+        )}
+
+        {/* Bottom-Right Floating ADD / Stepper */}
+        <div className="absolute bottom-1.5 right-1.5 z-20 h-[32px] w-[66px]">
+          {isVariantSoldOut ? (
+            <div className="w-full h-full bg-slate-100 dark:bg-zinc-800 text-slate-400 text-[10px] font-bold rounded-[8px] border border-slate-200 dark:border-zinc-700 flex items-center justify-center select-none cursor-not-allowed">
+              Sold Out
+            </div>
+          ) : isStoreClosed ? (
+            <div className="w-full h-full bg-slate-100 dark:bg-zinc-800 text-slate-400 text-[10px] font-bold rounded-[8px] border border-slate-200 dark:border-zinc-700 flex items-center justify-center select-none cursor-not-allowed">
+              Closed
+            </div>
+          ) : quantity === 0 ? (
+            <button
+              type="button"
+              onClick={handleAdd}
+              className="w-full h-full bg-white dark:bg-zinc-900 hover:bg-[#318616] text-[#318616] hover:text-white border-[1.4px] border-[#318616] text-[12px] font-black rounded-[8.5px] transition-all duration-150 flex items-center justify-center cursor-pointer shadow-[0_2px_6px_rgba(0,0,0,0.08)] active:scale-95 tracking-wide"
+            >
+              ADD
+            </button>
+          ) : (
+            <div className="flex h-full w-full items-center justify-between rounded-[8.5px] bg-[#318616] text-white font-black overflow-hidden shadow-[0_2px_8px_rgba(49,134,22,0.28)]">
+              <button
+                type="button"
+                onClick={handleDecrement}
+                className="flex-1 flex h-full items-center justify-center hover:bg-black/15 active:scale-90 transition-all cursor-pointer"
+                aria-label="Decrease quantity"
+              >
+                <Minus className="h-3.5 w-3.5 stroke-[3]" />
+              </button>
+              <span className="w-4.5 shrink-0 flex items-center justify-center text-[12px] font-black select-none tabular-nums">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                onClick={handleIncrement}
+                disabled={resolvedStock > 0 && quantity >= resolvedStock}
+                className="flex-1 flex h-full items-center justify-center hover:bg-black/15 active:scale-90 transition-all disabled:opacity-50 cursor-pointer"
+                aria-label="Increase quantity"
+              >
+                <Plus className="h-3.5 w-3.5 stroke-[3]" />
+              </button>
+            </div>
           )}
         </div>
       </div>
 
-      {/* Right Column: Solid Green ADD Button or Stepper (Image 2 UI) */}
-      <div className="relative h-9 w-24 shrink-0">
-        {isVariantSoldOut ? (
-          <div className="w-full h-full bg-zinc-100 text-zinc-400 text-xs font-bold rounded-xl border border-zinc-200 flex items-center justify-center select-none cursor-not-allowed">
-            Sold Out
-          </div>
-        ) : isStoreClosed ? (
-          <div className="w-full h-full bg-zinc-100 text-zinc-400 text-xs font-bold rounded-xl border border-zinc-200 flex items-center justify-center select-none cursor-not-allowed">
-            Closed
-          </div>
-        ) : quantity === 0 ? (
-          <button
-            onClick={handleAdd}
-            className="w-full h-full bg-[#00875a] hover:bg-[#00704a] text-white text-xs sm:text-[13px] font-black rounded-xl transition-all duration-150 flex items-center justify-center cursor-pointer shadow-xs active:scale-95"
-          >
-            ADD
-          </button>
-        ) : (
-          <div className="flex h-full w-full items-center justify-between rounded-xl bg-[#00875a] text-white font-bold overflow-hidden shadow-xs">
-            <button
-              onClick={handleDecrement}
-              className="flex-1 flex h-full items-center justify-center hover:bg-black/10 active:scale-90 transition-all cursor-pointer"
-              aria-label="Decrease quantity"
-            >
-              <Minus className="h-3.5 w-3.5 stroke-[3]" />
-            </button>
-            <span className="w-5 shrink-0 flex items-center justify-center text-xs sm:text-sm font-black select-none">
-              {quantity}
-            </span>
-            <button
-              onClick={handleIncrement}
-              disabled={resolvedStock > 0 && quantity >= resolvedStock}
-              className="flex-1 flex h-full items-center justify-center hover:bg-black/10 active:scale-90 transition-all disabled:opacity-50 cursor-pointer"
-              aria-label="Increase quantity"
-            >
-              <Plus className="h-3.5 w-3.5 stroke-[3]" />
-            </button>
-          </div>
+      {/* 2. Pack Size, Unit Rate & Price Below Image */}
+      <div className="pt-2 px-0.5 text-left space-y-0.5">
+        <span className="text-[13.5px] font-black text-[#0F172A] dark:text-white leading-tight block truncate">
+          {variant.name}
+        </span>
+        {unitRateStr && (
+          <span className="text-[10px] font-semibold text-slate-400 dark:text-zinc-500 block leading-tight tabular-nums">
+            {unitRateStr}
+          </span>
         )}
+        <div className="flex items-baseline gap-1.5 pt-0.5">
+          <span className="text-[14.5px] font-black text-[#0F172A] dark:text-white tabular-nums">
+            ₹{resolvedPrice}
+          </span>
+          {resolvedMrp > resolvedPrice && (
+            <span className="text-[11px] text-slate-400 dark:text-zinc-500 line-through font-semibold tabular-nums">
+              ₹{resolvedMrp}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -754,8 +802,8 @@ export function VariantSelectorDrawer() {
               </span>
             </div>
 
-            {/* Scrollable Variant Cards List (Image 2) */}
-            <div className="px-4 py-2 pb-6 flex-1 overflow-y-auto space-y-2.5">
+            {/* Scrollable 2-Column Image-Wise Variant Cards Grid (Matches Flutter _buildGroceryPackSizeSheet) */}
+            <div className="px-4 py-2.5 pb-7 flex-1 overflow-y-auto grid grid-cols-2 gap-3">
               {variantsList.map((v, index) => (
                 <GroceryVariantCard
                   key={v.name || `variant-${index}`}

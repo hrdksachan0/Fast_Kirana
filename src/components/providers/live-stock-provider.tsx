@@ -66,12 +66,26 @@ export function LiveStockProvider({ children }: { children: React.ReactNode }) {
 
       try {
         const storeId = useUIStore.getState().activeStoreId || 'hub-209206'
-        const res = await fetch(`${catalogApiUrl()}/api/products/live-stock`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ids: idsToFetch, storeId }),
-        })
-        if (res.ok) {
+        const payload = JSON.stringify({ ids: idsToFetch, storeId })
+        const catalogBase = catalogApiUrl()
+        let res: Response | null = null
+        try {
+          res = await fetch(`${catalogBase}/api/products/live-stock`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+          })
+        } catch {
+          // If external catalog backend is unreachable locally, fall back to Next.js API route
+          if (catalogBase) {
+            res = await fetch('/api/products/live-stock', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: payload,
+            }).catch(() => null)
+          }
+        }
+        if (res && res.ok) {
           const data = await res.json()
           setLiveStock((prev) => ({ ...prev, ...data }))
 
@@ -93,8 +107,8 @@ export function LiveStockProvider({ children }: { children: React.ReactNode }) {
             }
           })
         }
-      } catch (err) {
-        console.error('Failed to fetch live stock:', err)
+      } catch {
+        // Silent fail on transient background stock sync
       }
     }, 150) // Fast 150ms batch window to aggregate product mounts
   }, [])

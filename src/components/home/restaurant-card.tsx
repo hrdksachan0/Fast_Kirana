@@ -54,36 +54,36 @@ export function RestaurantCard({ restaurant, index = 0 }: RestaurantCardProps) {
         className="block group"
       >
         <div className={cn(
-          "relative bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80",
-          "shadow-xs hover:shadow-xl hover:border-zinc-300 dark:hover:border-zinc-700",
-          "transition-all duration-300 overflow-hidden flex flex-col -translate-y-0 hover:-translate-y-1",
+          "relative bg-white dark:bg-zinc-900 rounded-[20px] border border-slate-200/80 dark:border-zinc-800/80",
+          "shadow-[0_4px_16px_rgba(15,23,42,0.05)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.1)] hover:border-slate-300 dark:hover:border-zinc-700",
+          "transition-all duration-300 overflow-hidden flex flex-col hover:-translate-y-0.5",
           !operatingStatus.isOpen && "opacity-75"
         )}>
-          {/* 1. TOP HERO IMAGE BANNER (Full Width, 16:9 ~ 200px) */}
-          <div className="relative w-full h-48 sm:h-52 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+          {/* 1. TOP HERO IMAGE BANNER (Flutter RestaurantCard Parity — responsive 16:8.5 ratio prevents left/right text cropping on narrow mobile) */}
+          <div className="relative w-full aspect-[16/8.5] overflow-hidden bg-slate-100 dark:bg-zinc-800">
             <Image
               src={effectiveImage}
               alt={restaurant.name}
               fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              className="object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
 
             {/* Gradient Overlays for Readability */}
-            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none" />
             <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/40 to-transparent pointer-events-none" />
 
             {/* Top-Left Badges: Pure Veg / Top Rated */}
             <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 flex-wrap">
               {restaurant.isPureVeg && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 shadow-xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[7px] bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 shadow-xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                   Pure Veg
                 </span>
               )}
               {ratingVal >= 4.5 && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500 text-white text-[9px] font-black uppercase tracking-wider shadow-xs">
-                  🏆 Top Rated
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[7px] bg-amber-500 text-white text-[9.5px] font-black uppercase tracking-wider shadow-xs">
+                  ★ Top Rated
                 </span>
               )}
             </div>
@@ -95,7 +95,7 @@ export function RestaurantCard({ restaurant, index = 0 }: RestaurantCardProps) {
               className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-black/35 hover:bg-black/55 backdrop-blur-md flex items-center justify-center transition-all cursor-pointer shadow-sm"
             >
               <Heart
-                size={17}
+                size={16}
                 className={cn(
                   "drop-shadow transition-all duration-200",
                   isFavourite
@@ -104,6 +104,26 @@ export function RestaurantCard({ restaurant, index = 0 }: RestaurantCardProps) {
                 )}
               />
             </button>
+
+            {/* Bottom-Left: Offer Callout + Bottom-Right: Delivery ETA Pill */}
+            <div className="absolute inset-x-3 bottom-2.5 z-10 flex items-end justify-between gap-2 pointer-events-none">
+              {(restaurant.discountOffer || restaurant.discountBadge) ? (
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[15px] sm:text-[16px] font-black text-white tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] leading-tight truncate uppercase">
+                    {offerText}
+                  </span>
+                </div>
+              ) : (
+                <span />
+              )}
+
+              {restaurant.deliveryTime && !restaurant.deliveryTime.toLowerCase().includes('fresh') && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[8px] bg-white/95 dark:bg-zinc-900/95 text-[#0F172A] dark:text-white text-[10px] font-extrabold shadow-sm shrink-0">
+                  <Clock className="w-3 h-3 text-[#16A34A] stroke-[2.5]" />
+                  {restaurant.deliveryTime}
+                </span>
+              )}
+            </div>
 
 
 

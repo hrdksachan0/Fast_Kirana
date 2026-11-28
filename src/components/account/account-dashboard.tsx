@@ -16,7 +16,6 @@ import { useState, useEffect, Suspense } from 'react'
 import { supabase } from '@/lib/supabase-client'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
-import { BuyAgainSection } from '@/components/home/buy-again-section'
 import { useSearchParams } from 'next/navigation'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
@@ -645,115 +644,116 @@ export function AccountDashboard({ user, addresses: initialAddresses, orders: in
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6">
+    <div className="w-full max-w-4xl mx-auto space-y-4 sm:space-y-6 overflow-x-hidden">
       
-      {/* User Welcome Card Banner - Luxury Modern Glassmorphism Design */}
-      <div className="relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 border border-zinc-200/90 dark:border-white/10 bg-gradient-to-br from-white via-zinc-50/70 to-rose-50/30 dark:from-zinc-900/95 dark:via-zinc-900/70 dark:to-zinc-950 p-5 sm:p-6 rounded-[30px] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.07)] backdrop-blur-xl">
-        {/* Ambient Decorative Light Flare */}
-        <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-gradient-to-br from-rose-500/15 to-primary/10 blur-3xl opacity-70" />
-        <div className="pointer-events-none absolute -bottom-14 -left-14 h-44 w-44 rounded-full bg-gradient-to-tr from-amber-500/10 to-violet-500/10 blur-3xl opacity-60" />
-
-        <div className="relative z-10 flex items-center gap-4 w-full sm:w-auto">
-          {/* Avatar with Glow and Verified Role Pin */}
-          <div className="relative shrink-0">
-            <div className="relative flex h-16 w-16 sm:h-[68px] sm:w-[68px] items-center justify-center rounded-2xl bg-gradient-to-br from-[#e8153a] via-[#ff2d55] to-[#ff6b4a] text-white text-2xl font-black shadow-lg shadow-rose-500/25 ring-4 ring-white dark:ring-zinc-900 select-none">
-              {userName?.charAt(0)?.toUpperCase() || 'U'}
+      {/* Flutter App-Matched Compact Crimson Gradient Profile Header Card */}
+      <div className="relative overflow-hidden rounded-[22px] sm:rounded-[26px] bg-gradient-to-br from-[#E11D48] via-[#DC2626] to-[#991B1B] p-3.5 sm:p-5 shadow-[0_8px_24px_rgba(220,38,38,0.24)]">
+        {/* Subtle Glass Inner Card (Matches Flutter ProfileHeaderCard) */}
+        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 rounded-[16px] sm:rounded-[20px] bg-white/15 backdrop-blur-md border border-white/25 p-3.5 sm:p-4">
+          <div className="flex items-center gap-3 w-full sm:w-auto min-w-0">
+            {/* Crisp White Monogram Avatar Disc */}
+            <div className="relative shrink-0">
+              <div className="flex h-[48px] w-[48px] sm:h-[54px] sm:w-[54px] items-center justify-center rounded-full bg-white text-[#DC2626] text-[20px] sm:text-[22px] font-black shadow-[0_4px_12px_rgba(0,0,0,0.16)] border-2 border-white/85 select-none">
+                {userName?.charAt(0)?.toUpperCase() || 'U'}
+              </div>
+              <div className="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] sm:h-5 sm:w-5 items-center justify-center rounded-full bg-white shadow-sm ring-2 ring-[#DC2626]">
+                {user.role === 'ADMIN' ? (
+                  <span className="text-[9px]">👑</span>
+                ) : user.role === 'DELIVERY' ? (
+                  <span className="text-[9px]">🚴</span>
+                ) : user.role === 'CHEF' || user.role === 'RESTAURANT_OWNER' ? (
+                  <span className="text-[9px]">👨‍🍳</span>
+                ) : (
+                  <CheckCircle2 className="h-3 w-3 text-[#16A34A] stroke-[2.8]" />
+                )}
+              </div>
             </div>
-            {/* Status Pin Badge */}
-            <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-white dark:bg-zinc-900 shadow-md ring-2 ring-white dark:ring-zinc-900">
-              {user.role === 'ADMIN' ? (
-                <span className="text-xs">👑</span>
-              ) : user.role === 'DELIVERY' ? (
-                <span className="text-xs">🚴</span>
-              ) : user.role === 'CHEF' || user.role === 'RESTAURANT_OWNER' ? (
-                <span className="text-xs">👨‍🍳</span>
-              ) : (
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 stroke-[2.5]" />
-              )}
+
+            {/* User Details */}
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h2 className="text-[15.5px] sm:text-[18px] font-black text-white tracking-tight truncate leading-tight max-w-full">
+                  {userName || 'FastMinute Member'}
+                </h2>
+                <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30 tracking-wider shrink-0">
+                  {user.role === 'ADMIN'
+                    ? 'STORE ADMIN'
+                    : user.role === 'DELIVERY'
+                    ? 'RIDER'
+                    : user.role === 'CHEF' || user.role === 'RESTAURANT_OWNER'
+                    ? 'RESTAURANT'
+                    : 'MEMBER'}
+                </span>
+              </div>
+
+              <p className="text-[11.5px] font-semibold text-white/90 truncate mt-0.5">
+                {formatEmailForDisplay(user.email)}
+              </p>
             </div>
           </div>
 
-          {/* User Details */}
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base sm:text-lg font-black text-text-primary tracking-tight truncate">
-                {userName || 'User'}
-              </h2>
-              <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border shadow-2xs flex items-center gap-1 ${
-                user.role === 'ADMIN'
-                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
-                  : user.role === 'DELIVERY'
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                  : user.role === 'CHEF' || user.role === 'RESTAURANT_OWNER'
-                  ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30'
-                  : 'bg-primary/10 text-primary border-primary/20'
-              }`}>
-                {user.role === 'ADMIN' ? '👑 Admin' : user.role === 'DELIVERY' ? '🚴 Rider' : user.role === 'CHEF' ? '👨‍🍳 Chef' : user.role === 'RESTAURANT_OWNER' ? '🏪 Partner' : '✨ Member'}
-              </span>
-            </div>
-
-            <p className="text-xs font-semibold text-text-secondary truncate flex items-center gap-1.5">
-              <span>{formatEmailForDisplay(user.email)}</span>
-            </p>
-          </div>
-        </div>
-
-        {/* Action Controls */}
-        <div className="relative z-10 flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-start sm:justify-end border-t sm:border-t-0 border-border/50 pt-3 sm:pt-0">
+          {/* Staff / Admin Console Quick Link (Only when applicable; Logout moved to bottom like Flutter) */}
           {(user.role === 'ADMIN' ||
+            user.role === 'PICKER' ||
+            user.role === 'RESTAURANT_OWNER' ||
+            user.role === 'CHEF' ||
+            user.role === 'DELIVERY' ||
             user.email?.toLowerCase().trim() === 'admin@fastkirana.com' ||
             user.email?.toLowerCase().trim() === 'superadmin@fastkirana.com' ||
             user.email?.toLowerCase().trim().startsWith('admin') ||
             user.email?.toLowerCase().trim().startsWith('superadmin') ||
             user.phone?.replace(/\D/g, '').endsWith('7054470303') ||
-            user.phone?.replace(/\D/g, '').endsWith('9170942500')) ? (
-            <Link href="/admin" className="flex-1 sm:flex-initial">
-              <Button className="w-full bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-700 hover:to-red-800 text-white rounded-2xl text-xs h-10 px-5 font-black shadow-md shadow-rose-600/25 transition-all active:scale-95 flex items-center justify-center gap-1.5 border-0 cursor-pointer">
-                <Zap className="h-3.5 w-3.5 fill-current" />
-                <span>Admin Console</span>
-              </Button>
-            </Link>
-          ) : (
-            <>
-              {user.role === 'PICKER' && (
-                <Link href="/picker" className="flex-1 sm:flex-initial">
-                  <Button className="w-full bg-primary hover:bg-primary/90 text-white rounded-2xl text-xs h-10 px-5 font-black shadow-md shadow-primary/20 transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span>📦 Picker Console</span>
-                  </Button>
+            user.phone?.replace(/\D/g, '').endsWith('9170942500')) && (
+            <div className="relative z-10 flex items-center gap-2 w-full sm:w-auto border-t sm:border-t-0 border-white/20 pt-2.5 sm:pt-0">
+              {(user.role === 'ADMIN' ||
+                user.email?.toLowerCase().trim() === 'admin@fastkirana.com' ||
+                user.email?.toLowerCase().trim() === 'superadmin@fastkirana.com' ||
+                user.email?.toLowerCase().trim().startsWith('admin') ||
+                user.email?.toLowerCase().trim().startsWith('superadmin') ||
+                user.phone?.replace(/\D/g, '').endsWith('7054470303') ||
+                user.phone?.replace(/\D/g, '').endsWith('9170942500')) ? (
+                <Link
+                  href="/admin"
+                  prefetch={false}
+                  className="w-full sm:w-auto bg-white hover:bg-rose-50 text-[#DC2626] rounded-[12px] text-[12px] h-9 px-4 font-black shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <Zap className="h-3.5 w-3.5 fill-current shrink-0" />
+                  <span>Admin Console</span>
                 </Link>
+              ) : (
+                <>
+                  {user.role === 'PICKER' && (
+                    <Link href="/picker" className="w-full sm:w-auto">
+                      <Button className="w-full bg-white hover:bg-rose-50 text-[#DC2626] rounded-[12px] text-[12px] h-9 px-4 font-black shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                        <span>📦 Picker Console</span>
+                      </Button>
+                    </Link>
+                  )}
+                  {user.role === 'RESTAURANT_OWNER' && (
+                    <Link href="/restaurant-kitchen" className="w-full sm:w-auto">
+                      <Button className="w-full bg-white hover:bg-rose-50 text-[#DC2626] rounded-[12px] text-[12px] h-9 px-4 font-black shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                        <span>🏪 Outlet Console</span>
+                      </Button>
+                    </Link>
+                  )}
+                  {user.role === 'CHEF' && (
+                    <Link href={user.email?.toLowerCase().startsWith('restaurant') ? '/restaurant-kitchen' : '/cafe-kitchen'} className="w-full sm:w-auto">
+                      <Button className="w-full bg-white hover:bg-rose-50 text-[#DC2626] rounded-[12px] text-[12px] h-9 px-4 font-black shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                        <span>👨‍🍳 Kitchen Console</span>
+                      </Button>
+                    </Link>
+                  )}
+                  {user.role === 'DELIVERY' && (
+                    <Link href="/delivery" className="w-full sm:w-auto">
+                      <Button className="w-full bg-white hover:bg-rose-50 text-[#DC2626] rounded-[12px] text-[12px] h-9 px-4 font-black shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                        <span>🚴 Rider Console</span>
+                      </Button>
+                    </Link>
+                  )}
+                </>
               )}
-              {user.role === 'RESTAURANT_OWNER' && (
-                <Link href="/restaurant-kitchen" className="flex-1 sm:flex-initial">
-                  <Button className="w-full bg-orange-600 hover:bg-orange-700 text-white rounded-2xl text-xs h-10 px-5 font-black shadow-md shadow-orange-600/20 transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span>🏪 Outlet Console</span>
-                  </Button>
-                </Link>
-              )}
-              {user.role === 'CHEF' && (
-                <Link href={user.email?.toLowerCase().startsWith('restaurant') ? '/restaurant-kitchen' : '/cafe-kitchen'} className="flex-1 sm:flex-initial">
-                  <Button className="w-full bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs h-10 px-5 font-black shadow-md shadow-rose-600/20 transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span>👨‍🍳 Chef Console</span>
-                  </Button>
-                </Link>
-              )}
-              {user.role === 'DELIVERY' && (
-                <Link href="/delivery" className="flex-1 sm:flex-initial">
-                  <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-2xl text-xs h-10 px-5 font-black shadow-md shadow-emerald-500/20 transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span>🚴 Rider Console</span>
-                  </Button>
-                </Link>
-              )}
-            </>
+            </div>
           )}
-
-          <Button
-            onClick={handleSignOut}
-            variant="outline"
-            className="flex-1 sm:flex-initial text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 border-rose-500/25 bg-rose-500/5 rounded-2xl text-xs flex items-center justify-center gap-1.5 h-10 px-4 font-black active:scale-95 transition-all shadow-2xs cursor-pointer"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Logout</span>
-          </Button>
         </div>
       </div>
 
@@ -786,15 +786,15 @@ export function AccountDashboard({ user, addresses: initialAddresses, orders: in
         </div>
       )}
 
-      {/* Sliding Pill Tab Navigation Bar */}
+      {/* Sliding Pill Tab Navigation Bar (4-Col Fit on Mobile, Zero Clipping) */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-        <div className="w-full overflow-x-auto no-scrollbar py-1 mb-6">
-          <div className="flex items-center gap-1.5 p-1.5 bg-zinc-100/90 dark:bg-zinc-900/90 backdrop-blur-md rounded-[24px] border border-zinc-200/80 dark:border-zinc-800/80 min-w-max sm:min-w-0">
+        <div className="w-full py-0.5 mb-4 sm:mb-6">
+          <div className="grid grid-cols-4 gap-1 p-1 sm:p-1.5 bg-zinc-100/90 dark:bg-zinc-900/90 backdrop-blur-md rounded-[20px] sm:rounded-[24px] border border-zinc-200/80 dark:border-zinc-800/80 w-full">
             {[
-              { key: 'orders', label: 'My Orders', icon: Package, badge: orders.length },
-              { key: 'wishlist', label: 'Wishlist', icon: Heart },
-              { key: 'addresses', label: 'Addresses', icon: MapPin, badge: addresses.length },
-              { key: 'profile', label: 'Profile', icon: User },
+              { key: 'orders', label: 'My Orders', shortLabel: 'Orders', icon: Package, badge: orders.length },
+              { key: 'wishlist', label: 'Wishlist', shortLabel: 'Saved', icon: Heart },
+              { key: 'addresses', label: 'Addresses', shortLabel: 'Address', icon: MapPin, badge: addresses.length },
+              { key: 'profile', label: 'Profile', shortLabel: 'Profile', icon: User },
             ].map((tab) => {
               const Icon = tab.icon
               const isActive = activeTab === tab.key
@@ -806,7 +806,7 @@ export function AccountDashboard({ user, addresses: initialAddresses, orders: in
                     triggerHaptic('light')
                     handleTabChange(tab.key)
                   }}
-                  className={`relative flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-black transition-colors cursor-pointer select-none flex-1 justify-center whitespace-nowrap ${
+                  className={`relative flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1.5 sm:px-4 py-2 sm:py-2.5 rounded-[16px] sm:rounded-2xl text-[10.5px] sm:text-xs font-black transition-colors cursor-pointer select-none min-w-0 ${
                     isActive
                       ? 'text-white'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -815,14 +815,15 @@ export function AccountDashboard({ user, addresses: initialAddresses, orders: in
                   {isActive && (
                     <motion.div
                       layoutId="accountActiveTabPill"
-                      className="absolute inset-0 bg-gradient-to-r from-[#e8153a] via-[#ff2d55] to-[#ff5533] rounded-2xl shadow-md shadow-rose-500/25"
+                      className="absolute inset-0 bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#B91C1C] rounded-[16px] sm:rounded-2xl shadow-md shadow-rose-500/25"
                       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     />
                   )}
-                  <Icon className="h-4 w-4 relative z-10 shrink-0 stroke-[2.5]" />
-                  <span className="relative z-10 tracking-tight">{tab.label}</span>
+                  <Icon className="h-4 w-4 relative z-10 shrink-0 stroke-[2.3]" />
+                  <span className="relative z-10 tracking-tight truncate sm:hidden">{tab.shortLabel}</span>
+                  <span className="relative z-10 tracking-tight truncate hidden sm:inline">{tab.label}</span>
                   {tab.badge !== undefined && (
-                    <span className={`relative z-10 px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                    <span className={`relative z-10 hidden sm:inline-flex px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                       isActive ? 'bg-white/25 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
                     }`}>
                       {tab.badge}
@@ -1000,9 +1001,6 @@ export function AccountDashboard({ user, addresses: initialAddresses, orders: in
               </div>
             ))
           })()}
-
-          {/* One-tap Reorder Buy Again Section */}
-          <BuyAgainSection />
         </TabsContent>
 
         {/* Tab Content: Wishlist */}
@@ -1662,6 +1660,19 @@ export function AccountDashboard({ user, addresses: initialAddresses, orders: in
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Bottom Logout Button (Matches Flutter Account Screen) */}
+      <div className="pt-2 pb-4">
+        <Button
+          type="button"
+          onClick={handleSignOut}
+          variant="outline"
+          className="w-full h-12 rounded-[16px] bg-rose-50/80 hover:bg-rose-100/90 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 text-[#DC2626] dark:text-rose-400 font-black text-[13px] flex items-center justify-center gap-2 shadow-2xs active:scale-[0.98] transition-all cursor-pointer"
+        >
+          <LogOut className="h-4 w-4 stroke-[2.4]" />
+          <span>Log Out</span>
+        </Button>
+      </div>
 
       {/* Premium Reorder Confirmation Modal */}
       {reorderOrderModal && (

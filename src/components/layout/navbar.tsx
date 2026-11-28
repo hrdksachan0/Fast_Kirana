@@ -2,8 +2,10 @@
 import { apiUrl } from '@/lib/api-url';
 
 import Link from 'next/link'
-import { Search, ShoppingBag, MapPin, User, ChevronDown, Sun, Moon, Heart } from 'lucide-react'
+import { Search, ShoppingBag, MapPin, User, ChevronDown, Sun, Moon, Heart, Mic, Check } from 'lucide-react'
 import { useState, useEffect, useCallback, Suspense, useRef } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useRouter } from 'next/navigation'
 import { triggerHaptic } from '@/lib/haptic'
 import { playCartPop } from '@/lib/audio'
 import { useCartStore } from '@/stores/cart-store'
@@ -40,26 +42,32 @@ function getDistance(lat1: number, lon1: number, lat2: number, lon2: number): nu
 }
 
 const SEARCH_PLACEHOLDERS = [
-  'Search "milk"',
-  'Search "paneer"',
-  'Search "chips"',
-  'Search "atta"',
-  'Search "bread"',
+  'Search for "milk"',
+  'Search for "atta"',
+  'Search for "chips"',
+  'Search for "maggi"',
+  'Search fresh fruits & veggies',
+  'Search for "dairy milk"',
 ]
 
 export function Navbar() {
+  const router = useRouter()
   const pathname = usePathname()
   const campaignStoreId = useUIStore(s => s.activeStoreId)
   const campaign = useCampaign(campaignStoreId, pathname === '/')
   const isCategoryPage = pathname?.startsWith('/category/')
-  const isStorefrontPage = pathname?.startsWith('/food/') || pathname?.startsWith('/restaurant') || pathname?.startsWith('/cafe') || pathname?.startsWith('/cart') || pathname?.startsWith('/checkout') || isCategoryPage
+  const isCategoryDetail = Boolean(pathname && pathname.startsWith('/category/') && pathname !== '/category')
+  const isStorefrontPage = pathname?.startsWith('/food/') || pathname?.startsWith('/restaurant') || pathname?.startsWith('/cafe') || pathname?.startsWith('/cart') || pathname?.startsWith('/checkout') || pathname?.startsWith('/account') || isCategoryPage
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [placeholderIndex, setPlaceholderIndex] = useState(0)
+  const [isListening, setIsListening] = useState(false)
   const totalItems = useCartStore((s) => s.getTotalItems())
   const subtotal = useCartStore((s) => s.getSubtotal())
   const toggleCart = useUIStore((s) => s.toggleCart)
   const selectedLocation = useUIStore((s) => s.selectedLocation)
+  const userDistanceKm = useUIStore((s) => s.userDistanceKm)
+  const isLocationServiceable = useUIStore((s) => s.isLocationServiceable)
   const isLocationPickerOpen = useUIStore((s) => s.isLocationPickerOpen)
   const setLocationPickerOpen = useUIStore((s) => s.setLocationPickerOpen)
   const isSearchOpen = useUIStore((s) => s.isSearchOpen)
@@ -265,7 +273,7 @@ export function Navbar() {
   }, [hydrateLocation, fetchStatus, fetchStatusThrottled])
 
   const handleScroll = useCallback(() => {
-    setIsScrolled(window.scrollY > 10)
+    setIsScrolled(window.scrollY > 36)
   }, [])
 
   const [isCartBouncing, setIsCartBouncing] = useState(false)
@@ -285,12 +293,62 @@ export function Navbar() {
   }, [handleScroll])
 
   useEffect(() => {
-    if (pathname === '/') return
     const interval = setInterval(() => {
       setPlaceholderIndex((prev) => (prev + 1) % SEARCH_PLACEHOLDERS.length)
     }, 3000)
     return () => clearInterval(interval)
-  }, [pathname])
+  }, [])
+
+  const handleVoiceSearch = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation()
+    triggerHaptic('light')
+    const SpeechRecognition = (typeof window !== 'undefined') && ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)
+    if (!SpeechRecognition) {
+      setSearchOpen(true)
+      return
+    }
+    try {
+      const recognition = new SpeechRecognition()
+      recognition.lang = 'en-IN'
+      recognition.interimResults = false
+      recognition.maxAlternatives = 1
+      setIsListening(true)
+      toast.info('Listening... Speak what you need', { id: 'voice-search', duration: 4000 })
+      recognition.onresult = (event: any) => {
+        const transcript = event.results?.[0]?.[0]?.transcript?.trim()
+        setIsListening(false)
+        if (transcript) {
+          toast.dismiss('voice-search')
+          router.push(`/search?q=${encodeURIComponent(transcript)}`)
+        }
+      }
+      recognition.onerror = () => {
+        setIsListening(false)
+        toast.dismiss('voice-search')
+        setSearchOpen(true)
+      }
+      recognition.onend = () => {
+        setIsListening(false)
+      }
+      recognition.start()
+    } catch {
+      setIsListening(false)
+      setSearchOpen(true)
+    }
+  }, [router, setSearchOpen])
+
+  const displayLocation = (selectedLocation || 'Select Location')
+    .replace(/\s+Central\s+Hub/i, '')
+    .trim()
+
+  const hasValidDistance =
+    mounted &&
+    isLocationServiceable &&
+    userDistanceKm !== null &&
+    userDistanceKm !== undefined &&
+    !isNaN(Number(userDistanceKm)) &&
+    Number(userDistanceKm) > 0 &&
+    Number(userDistanceKm) <= 15
 
   if (pathname?.startsWith('/food/')) {
     return null
@@ -301,129 +359,224 @@ export function Navbar() {
       <nav
         data-site-navbar
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-colors duration-200 border-b border-zinc-200/60 dark:border-zinc-800/60 bg-white dark:bg-zinc-950 shadow-2xs py-2.5"
+          "fixed top-0 left-0 right-0 z-50 transition-colors duration-200 border-b bg-white dark:bg-zinc-950",
+          isCategoryDetail && "hidden md:block",
+          isScrolled
+            ? "border-slate-200/90 dark:border-zinc-800/90 shadow-[0_4px_16px_rgba(15,23,42,0.06)] py-2"
+            : "border-slate-100 dark:border-zinc-900 py-2"
         )}
       >
-        <div className="mx-auto max-w-7xl px-4">
-          {/* Mobile Header (2 Rows) */}
-          <div className="flex flex-col gap-2 md:hidden animate-fade-in">
-            <div className="flex items-center justify-between w-full gap-3">
-              {/* Left Logo and Location Info combined */}
-              <div className="flex items-center gap-2 flex-1 min-w-0">
-                <Link href="/" className="flex items-center shrink-0">
-                  <Logo simple={true} showText={false} className="h-8.5 w-8.5" />
+        <div className="mx-auto max-w-7xl px-3.5 sm:px-4">
+          {/* Mobile Header (App-Matched 2 Rows; Row 1 collapses smoothly on scroll so only Search + Grocery/Food stay pinned) */}
+          <div className="flex flex-col md:hidden animate-fade-in">
+            <div
+              className={cn(
+                "flex items-center justify-between w-full gap-2.5 transition-all duration-200 overflow-hidden",
+                !isStorefrontPage && isScrolled
+                  ? "max-h-0 opacity-0 mb-0 pointer-events-none"
+                  : !isStorefrontPage
+                  ? "max-h-12 opacity-100 mb-2"
+                  : "max-h-12 opacity-100"
+              )}
+            >
+              {/* Left: FastMinute Logo + Delivering To [Location] + Distance Pill */}
+              <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                <Link href="/" className="flex items-center shrink-0 active:scale-95 transition-transform">
+                  <Logo simple={true} showText={false} className="h-9 w-9" />
                 </Link>
                 <button
-                  onClick={() => setLocationPickerOpen(true)}
+                  onClick={() => {
+                    triggerHaptic('light')
+                    setLocationPickerOpen(true)
+                  }}
                   className="flex flex-col items-start text-left cursor-pointer group min-w-0 flex-1"
                 >
-                  <span className="text-xs font-black text-zinc-900 dark:text-white tracking-tight flex items-center gap-1.5">
-                    <MapPin size={12} className="text-primary group-hover:-translate-y-0.5 transition-transform shrink-0" />
-                    Fast Delivery
+                  <span className="text-[10.5px] font-extrabold text-[#E11D48] dark:text-rose-400 tracking-tight flex items-center gap-1.5 leading-none">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48] shrink-0" />
+                    Delivering to
                   </span>
-                  <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 flex items-center gap-0.5 w-full">
-                    <span className="truncate max-w-[185px]">
-                      {selectedLocation || "Select Location"}
+                  <div className="flex items-center gap-1 mt-0.5 w-full min-w-0">
+                    <span className="text-[14.5px] font-black text-[#1A1A2E] dark:text-white leading-tight truncate max-w-[165px]">
+                      {displayLocation}
                     </span>
-                    <ChevronDown size={10} className="text-zinc-400 shrink-0" />
-                  </span>
+                    <ChevronDown size={15} className="text-[#1A1A2E] dark:text-zinc-300 shrink-0 stroke-[2.5]" />
+                    {hasValidDistance && (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-[9.5px] font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0 tabular-nums">
+                        <Check size={9} className="stroke-[3]" />
+                        {Number(userDistanceKm).toFixed(1)} km
+                      </span>
+                    )}
+                  </div>
                 </button>
               </div>
 
-              {/* Top Right Actions: Theme Toggle & Zepto-style Avatar */}
-              <div className="flex items-center gap-2 shrink-0">
+              {/* Top Right Actions: Theme Toggle & Quick Account */}
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   onClick={() => {
                     toggleTheme()
-                    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
-                      navigator.vibrate(12)
-                    }
+                    triggerHaptic('light')
                   }}
-                  className="h-8.5 w-8.5 rounded-full bg-zinc-100/80 dark:bg-zinc-900/80 border border-zinc-200/50 dark:border-zinc-800/40 flex items-center justify-center hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors shrink-0"
+                  className="h-9 w-9 rounded-full bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 shadow-[0_2px_8px_rgba(15,23,42,0.05)] flex items-center justify-center active:scale-95 transition-transform shrink-0"
                   aria-label="Toggle theme"
                 >
                   {theme === 'dark' ? (
-                    <Sun size={15} className="text-amber-500" />
+                    <Sun size={16} className="text-amber-500" />
                   ) : (
-                    <Moon size={15} className="text-indigo-600" />
+                    <Moon size={16} className="text-slate-600" />
                   )}
                 </button>
-
+                <Link
+                  href={getDashboardLink()}
+                  onClick={() => triggerHaptic('light')}
+                  className="h-9 w-9 rounded-full bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 shadow-[0_2px_8px_rgba(15,23,42,0.05)] flex items-center justify-center active:scale-95 transition-transform shrink-0 relative"
+                  aria-label="Account"
+                >
+                  <User size={16} className="text-slate-700 dark:text-zinc-300 stroke-[2.2]" />
+                  {session?.user && (
+                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#00B140] ring-2 ring-white dark:ring-zinc-900" />
+                  )}
+                </Link>
               </div>
             </div>
 
-            {/* Bottom Row: Full-width Search Trigger */}
+            {/* Bottom Row: App-Style Ambient Search Pill with Red Lens + Rotating Placeholder + Voice Mic */}
             {!isStorefrontPage && (
-              pathname === '/' && campaign.enabled ? <NavratriSearch data={campaign} onSearch={() => setSearchOpen(true)} /> :
-              <div
-                onClick={() => setSearchOpen(true)}
-                className="w-full relative cursor-pointer group mt-0.5"
-              >
-                <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-hover:text-primary transition-all duration-300" />
-                <input
-                  type="text"
-                  placeholder={SEARCH_PLACEHOLDERS[placeholderIndex]}
-                  readOnly
-                  className={cn(
-                    "w-full cursor-pointer rounded-full border transition-all duration-300 shadow-xs focus:outline-none placeholder:text-zinc-400/85 text-xs font-bold",
-                    isScrolled
-                      ? "border-zinc-200/50 dark:border-white/[0.08] bg-white/95 dark:bg-black/60 py-2 pl-10 pr-4"
-                      : "border-zinc-150/70 dark:border-white/[0.06] bg-white dark:bg-zinc-900/90 py-2.5 pl-10 pr-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)]"
-                  )}
-                />
-              </div>
+              pathname === '/' && campaign.enabled ? (
+                <NavratriSearch data={campaign} onSearch={() => setSearchOpen(true)} />
+              ) : (
+                <div
+                  onClick={() => {
+                    triggerHaptic('light')
+                    setSearchOpen(true)
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') setSearchOpen(true)
+                  }}
+                  className="w-full h-[44px] px-2.5 rounded-[26px] bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-4px_rgba(15,23,42,0.07)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] flex items-center gap-2.5 cursor-pointer active:scale-[0.99] transition-transform"
+                >
+                  {/* Circular Ambient Search Lens Badge */}
+                  <div className="w-7 h-7 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-900/60 flex items-center justify-center shrink-0">
+                    <Search size={14} className="text-[#E20A22] dark:text-rose-400 stroke-[2.5]" />
+                  </div>
+
+                  {/* Animated Cross-Fading Placeholder */}
+                  <div className="flex-1 min-w-0 h-5 relative overflow-hidden flex items-center">
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={SEARCH_PLACEHOLDERS[placeholderIndex]}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.22, ease: 'easeOut' }}
+                        className="text-[13px] font-medium text-slate-400 dark:text-zinc-400 truncate block w-full text-left"
+                      >
+                        {SEARCH_PLACEHOLDERS[placeholderIndex]}
+                      </motion.span>
+                    </AnimatePresence>
+                  </div>
+
+                  {/* Circular Ambient Voice Mic Button */}
+                  <button
+                    type="button"
+                    onClick={handleVoiceSearch}
+                    aria-label="Voice search"
+                    className={cn(
+                      "w-7 h-7 rounded-full flex items-center justify-center shrink-0 border transition-all active:scale-90",
+                      isListening
+                        ? "bg-[#E20A22] border-[#E20A22] text-white animate-pulse"
+                        : "bg-rose-50 dark:bg-rose-950/50 border-rose-200/70 dark:border-rose-900/60 text-[#E20A22] dark:text-rose-400"
+                    )}
+                  >
+                    <Mic size={14} className="stroke-[2.4]" />
+                  </button>
+                </div>
+              )
             )}
           </div>
 
-          {/* Desktop Header (1 Row) */}
-          <div className="hidden md:flex items-center justify-between gap-6 h-14 md:h-16 animate-fade-in">
-            {/* Left side: Logo & Location selector */}
+          {/* Desktop Header (1 Row — App Visual Language + Spacious Desktop Ergonomics) */}
+          <div className="hidden md:flex items-center justify-between gap-5 h-14 animate-fade-in">
+            {/* Left side: Logo & Delivering To Location */}
             <div className="flex items-center gap-3 shrink-0">
               <Link href="/" className="flex items-center shrink-0">
                 <Logo />
               </Link>
-              <div className="h-8 w-[1px] bg-zinc-200 dark:bg-zinc-800 mx-1" />
+              <div className="h-8 w-[1px] bg-slate-200 dark:bg-zinc-800 mx-0.5" />
               <button
                 onClick={() => setLocationPickerOpen(true)}
-                className="flex flex-col items-start hover:opacity-85 transition-opacity text-left cursor-pointer group shrink-0 max-w-[200px]"
+                className="flex flex-col items-start hover:opacity-85 transition-opacity text-left cursor-pointer group shrink-0 max-w-[230px]"
               >
-                <span className="text-xs font-black text-primary dark:text-rose-400 tracking-tight flex items-center gap-1.5">
-                  <MapPin size={13} className="text-primary group-hover:-translate-y-0.5 transition-transform shrink-0" />
-                  Fast Delivery
+                <span className="text-[10.5px] font-extrabold text-[#E11D48] dark:text-rose-400 tracking-tight flex items-center gap-1.5 leading-none">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48] shrink-0" />
+                  Delivering to
                 </span>
-                <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 group-hover:text-primary transition-colors flex items-center gap-0.5 mt-0.5 w-full">
-                  <span className="truncate max-w-[150px]">
-                    {selectedLocation || "Select Location"}
+                <span className="text-[13.5px] font-black text-[#1A1A2E] dark:text-white group-hover:text-[#E20A22] transition-colors flex items-center gap-1 mt-0.5 w-full">
+                  <span className="truncate max-w-[145px]">
+                    {displayLocation}
                   </span>
-                  <ChevronDown size={12} className="text-zinc-400 shrink-0 group-hover:translate-y-0.5 transition-transform" />
+                  <ChevronDown size={14} className="text-slate-500 shrink-0 group-hover:translate-y-0.5 transition-transform" />
+                  {hasValidDistance && (
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-[9.5px] font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0 tabular-nums">
+                      {Number(userDistanceKm).toFixed(1)} km
+                    </span>
+                  )}
                 </span>
               </button>
             </div>
 
-            {/* Center: Search bar Trigger */}
+            {/* Center: Ambient Search Pill with Red Lens + Rotating Placeholder + Voice Mic + ⌘K */}
             {pathname === '/' && campaign.enabled ? (
               <div className="flex-1 max-w-xl"><NavratriSearch data={campaign} onSearch={() => setSearchOpen(true)} /></div>
             ) : (
             <div
               onClick={() => setSearchOpen(true)}
-              className="flex-1 max-w-xl cursor-pointer group relative"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') setSearchOpen(true)
+              }}
+              className="flex-1 max-w-xl h-[44px] px-2.5 rounded-[26px] bg-white dark:bg-zinc-900/90 border border-slate-200/90 dark:border-zinc-800 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_6px_18px_-4px_rgba(15,23,42,0.06)] hover:border-slate-300 dark:hover:border-zinc-700 flex items-center gap-2.5 cursor-pointer group transition-all"
             >
-              <div className="relative flex items-center">
-                <Search size={17} className="absolute left-4.5 text-zinc-400 group-hover:text-rose-500 transition-colors duration-300" />
-                <input
-                  type="text"
-                  placeholder={SEARCH_PLACEHOLDERS[placeholderIndex]}
-                  readOnly
-                  className="w-full cursor-pointer rounded-full border border-zinc-200/60 dark:border-zinc-800/40 bg-zinc-50/40 dark:bg-zinc-900/20 py-2.5 pl-11.5 pr-14 text-xs font-bold placeholder:text-zinc-400/80 focus:outline-none transition-all duration-300 group-hover:border-zinc-300 dark:group-hover:border-zinc-700 group-hover:bg-zinc-100/40 dark:group-hover:bg-zinc-900/45 shadow-[0_2px_8px_rgba(0,0,0,0.01)] group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.03)]"
-                />
-                <span className="absolute right-4.5 px-2 py-1 rounded-md bg-zinc-200/50 dark:bg-zinc-800/60 text-[9px] font-black text-zinc-500 dark:text-zinc-400 border border-zinc-300/30 dark:border-zinc-700/30 select-none pointer-events-none transition-transform duration-300 group-hover:scale-95">
-                  ⌘K
-                </span>
+              <div className="w-7 h-7 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-900/60 flex items-center justify-center shrink-0">
+                <Search size={14} className="text-[#E20A22] dark:text-rose-400 stroke-[2.5]" />
               </div>
+              <div className="flex-1 min-w-0 h-5 relative overflow-hidden flex items-center">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={SEARCH_PLACEHOLDERS[placeholderIndex]}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22, ease: 'easeOut' }}
+                    className="text-[13px] font-medium text-slate-400 dark:text-zinc-400 truncate block w-full text-left"
+                  >
+                    {SEARCH_PLACEHOLDERS[placeholderIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+              <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-[9.5px] font-black text-slate-500 dark:text-zinc-400 border border-slate-200/70 dark:border-zinc-700/60 select-none pointer-events-none">
+                ⌘K
+              </span>
+              <button
+                type="button"
+                onClick={handleVoiceSearch}
+                aria-label="Voice search"
+                className={cn(
+                  "w-7 h-7 rounded-full flex items-center justify-center shrink-0 border transition-all cursor-pointer",
+                  isListening
+                    ? "bg-[#E20A22] border-[#E20A22] text-white animate-pulse"
+                    : "bg-rose-50 dark:bg-rose-950/50 border-rose-200/70 dark:border-rose-900/60 text-[#E20A22] dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60"
+                )}
+              >
+                <Mic size={14} className="stroke-[2.4]" />
+              </button>
             </div>
             )}
 
-            <div className="flex items-center gap-6 shrink-0">
+            <div className="flex items-center gap-3.5 shrink-0">
               <Link
                 href="/faq"
                 className="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[11px] font-black tracking-tight transition-all duration-300 shadow-2xs hover:scale-105"

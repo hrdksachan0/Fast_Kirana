@@ -336,15 +336,15 @@ export function CategoriesDirectoryClient({ categories }: CategoriesDirectoryCli
         </div>
       </div>
 
-      {/* Full-width Search Bar Input */}
-      <div className="relative w-full bg-white dark:bg-zinc-900/50 backdrop-blur-md rounded-2xl border border-zinc-200/80 dark:border-zinc-850/40 shadow-xs focus-within:ring-2 focus-within:ring-rose-500/10 focus-within:border-rose-500/30 transition-all duration-300 overflow-hidden group">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-zinc-400 transition-colors group-focus-within:text-[#FF2E55]" />
+      {/* Full-width App-Style Unified Search Pill (Matches Flutter CategoriesScreen) */}
+      <div className="relative w-full h-[48px] bg-white dark:bg-zinc-900 rounded-[24px] border border-slate-200 dark:border-zinc-800 shadow-[0_3px_10px_rgba(15,23,42,0.04)] focus-within:border-[#E20A22] focus-within:shadow-[0_2px_10px_rgba(226,10,34,0.12)] transition-all duration-200 flex items-center px-3.5 gap-2.5">
+        <Search className="h-4.5 w-4.5 text-slate-400 shrink-0" />
         <input
           type="text"
-          placeholder="Search categories..."
+          placeholder="Search categories or products..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-transparent border-0 pl-10.5 pr-4 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-0"
+          className="flex-1 bg-transparent border-0 text-[13.5px] font-semibold text-[#0F172A] dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-0"
         />
       </div>
 
