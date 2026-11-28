@@ -46,14 +46,14 @@ export async function POST(request: NextRequest) {
 
     const getNormalizedPhone = (val: string) => normalizePhone(val)
 
-    if (normalizedEmail === 'superadmin') normalizedEmail = 'superadmin@fastkirana.com'
-    if (normalizedEmail === 'admin') normalizedEmail = 'admin@fastkirana.com'
+    if (normalizedEmail === 'superadmin') normalizedEmail = 'yuvrajyadavgtm26@gmail.com'
+    if (normalizedEmail === 'admin') normalizedEmail = 'yuviyadav277@gmail.com'
 
     const phoneDigits = isPhoneNumber(trimmed) ? getLast10Digits(trimmed) : null
 
     if (phoneDigits) {
       if (phoneDigits === '9170942500') {
-        normalizedEmail = 'superadmin@fastkirana.com'
+        normalizedEmail = 'yuvrajyadavgtm26@gmail.com'
       } else if (phoneDigits === '7054470303') {
         return NextResponse.json(
           { error: 'OTP login is disabled for Store Ops Admin. Please sign in with your admin password.' },
@@ -88,8 +88,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 1. Generate a cryptographically secure 6-digit numeric OTP
-    const isTestNumber = process.env.NODE_ENV !== 'production' && Boolean(phoneDigits && phoneDigits.startsWith('99999'))
-    const otp = isTestNumber ? '123456' : crypto.randomInt(100000, 1000000).toString()
+    const otp = crypto.randomInt(100000, 1000000).toString()
 
     // 2. Set expiry to 5 minutes from now
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000)
@@ -123,7 +122,7 @@ export async function POST(request: NextRequest) {
     // 5. Send OTP via Meta WhatsApp Cloud API or Email
     const recipientPhoneDigits = phoneDigits || (normalizedEmail.startsWith('phone:') ? normalizedEmail.replace('phone:', '') : null)
 
-    if (recipientPhoneDigits && !isTestNumber) {
+    if (recipientPhoneDigits) {
       const recipientPhone = `+91${recipientPhoneDigits}`
       const isSent = await sendWhatsAppOtp(recipientPhone, otp).catch((err) => {
         console.warn('sendWhatsAppOtp exception:', err)

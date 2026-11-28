@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="bg-background min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div className="bg-background min-h-screen pt-4 pb-28 sm:py-10 px-3 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-8">
         
         {/* Header */}
@@ -34,13 +34,13 @@ export default function ContactPage() {
               <p className="text-xs text-muted-foreground mt-1">Instant assistance for active orders</p>
             </div>
             <a 
-              href="https://wa.me/917054470303" 
+              href="https://wa.me/919450358388" 
               target="_blank" 
               rel="noopener noreferrer"
               className="mt-auto inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-all shadow-xs"
             >
               <MessageSquare className="h-4 w-4" />
-              +91 70544 70303
+              +91 94503 58388
             </a>
           </div>
 

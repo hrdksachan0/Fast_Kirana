@@ -698,16 +698,16 @@ export function AccountDashboard({ user, addresses: initialAddresses, orders: in
             user.role === 'RESTAURANT_OWNER' ||
             user.role === 'CHEF' ||
             user.role === 'DELIVERY' ||
-            user.email?.toLowerCase().trim() === 'admin@fastkirana.com' ||
-            user.email?.toLowerCase().trim() === 'superadmin@fastkirana.com' ||
+            user.email?.toLowerCase().trim() === 'yuviyadav277@gmail.com' ||
+            user.email?.toLowerCase().trim() === 'yuvrajyadavgtm26@gmail.com' ||
             user.email?.toLowerCase().trim().startsWith('admin') ||
             user.email?.toLowerCase().trim().startsWith('superadmin') ||
             user.phone?.replace(/\D/g, '').endsWith('7054470303') ||
             user.phone?.replace(/\D/g, '').endsWith('9170942500')) && (
             <div className="relative z-10 flex items-center gap-2 w-full sm:w-auto border-t sm:border-t-0 border-white/20 pt-2.5 sm:pt-0">
               {(user.role === 'ADMIN' ||
-                user.email?.toLowerCase().trim() === 'admin@fastkirana.com' ||
-                user.email?.toLowerCase().trim() === 'superadmin@fastkirana.com' ||
+                user.email?.toLowerCase().trim() === 'yuviyadav277@gmail.com' ||
+                user.email?.toLowerCase().trim() === 'yuvrajyadavgtm26@gmail.com' ||
                 user.email?.toLowerCase().trim().startsWith('admin') ||
                 user.email?.toLowerCase().trim().startsWith('superadmin') ||
                 user.phone?.replace(/\D/g, '').endsWith('7054470303') ||

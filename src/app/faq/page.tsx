@@ -76,14 +76,14 @@ export default async function FAQPage() {
         },
         {
           q: 'How fast is the delivery in Ghatampur?',
-          a: 'Most grocery and fast-food orders are delivered to your doorstep within 15 to 30 minutes depending on your location and kitchen prep time.',
+          a: 'Orders are packed immediately for instant hyperlocal delivery, depending on your location and kitchen prep.',
         },
       ],
     },
   ]
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 pt-4 pb-28 sm:py-10 px-3 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto space-y-8">
         
         {/* Top Navigation */}

@@ -9,7 +9,7 @@ import { sortProductsByStock } from '@/lib/utils'
 import { ProductSearchService } from '@/services/product-search.service'
 
 interface SearchPageProps {
-  searchParams: Promise<{ q?: string }>
+  searchParams: Promise<{ q?: string; storeId?: string }>
 }
 
 export async function generateMetadata({ searchParams }: SearchPageProps): Promise<Metadata> {
@@ -30,8 +30,9 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
 export const revalidate = 0 // Search is dynamic
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
-  const { q } = await searchParams
+  const { q, storeId } = await searchParams
   const query = q?.trim() || ''
+  const activeStoreId = storeId?.trim() || 'hub-209206'
 
   let products: Product[] = []
   let restaurants: any[] = []
@@ -39,6 +40,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   if (query) {
     const searchResult = await ProductSearchService.search({
       query,
+      storeId: activeStoreId,
       limit: 100,
       includeRestaurants: true,
     })

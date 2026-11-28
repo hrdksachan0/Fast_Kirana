@@ -22,6 +22,7 @@ class OTPVerify(BaseModel):
 class LoginRequest(BaseModel):
     email: str = Field(..., description="Email or phone number")
     password: Optional[str] = Field(None, description="Password for password login")
+    twoFactorOtp: Optional[str] = Field(None, description="6-digit 2FA OTP for Admin login")
 
 class SignupRequest(BaseModel):
     email: EmailStr

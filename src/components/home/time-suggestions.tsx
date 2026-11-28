@@ -167,7 +167,7 @@ export function TimeSuggestions({ products }: TimeSuggestionsProps) {
           {filteredProducts.map((product, index) => (
             <div
               key={`${product.id}-${index}`}
-              className="w-[130px] min-[375px]:w-[140px] sm:w-[150px] md:w-[200px] flex-shrink-0 snap-start"
+              className="w-[calc((100%-16px)/2.5)] sm:w-[150px] md:w-[200px] flex-shrink-0 snap-start"
             >
               <ProductCard product={product} />
             </div>

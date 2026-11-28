@@ -146,10 +146,10 @@ async def get_current_user(
             # Admin Session & OTP Protection Guards:
             is_supabase_otp = user.get("aud") == "authenticated"
             is_store_ops_admin = (
-                (db_user.email or "").lower().strip() == "admin@fastkirana.com"
+                (db_user.email or "").lower().strip() == "yuviyadav277@gmail.com"
                 or re.sub(r"\D", "", db_user.phone or "")[-10:] == "7054470303"
             )
-            # 1) Shared Store Ops Admin (admin@fastkirana.com / 7054470303) cannot authenticate via Supabase OTP
+            # 1) Shared Store Ops Admin (yuviyadav277@gmail.com / 7054470303) cannot authenticate via Supabase OTP
             if is_supabase_otp and is_store_ops_admin:
                 logger.warning(f"[AUTH_REVOKED] Supabase OTP blocked for Store Ops Admin user_id={db_user.id}")
                 return None
@@ -682,9 +682,9 @@ async def login(
 
     # Handle aliases
     if raw_identifier == "superadmin":
-        raw_identifier = "superadmin@fastkirana.com"
+        raw_identifier = "yuvrajyadavgtm26@gmail.com"
     elif raw_identifier == "admin":
-        raw_identifier = "admin@fastkirana.com"
+        raw_identifier = "yuviyadav277@gmail.com"
 
     # Check if identifier is an Indian phone number
     clean_digits = re.sub(r"\D", "", raw_identifier)
@@ -730,7 +730,46 @@ async def login(
         raise HTTPException(status_code=401, detail="Invalid email/phone or password")
 
     role_val = user.role.value if hasattr(user.role, "value") else str(user.role)
-    # Admin role determined from database — no hardcoded phone overrides
+    # Mandatory 2FA OTP enforcement for ADMIN / SUPER_ADMIN password logins
+    if role_val.upper() in ("ADMIN", "SUPER_ADMIN") and os.getenv("ADMIN_2FA_ENABLED", "true").lower() != "false":
+        two_fa_key = f"2fa:{user.id}"
+        entered_2fa = (body.twoFactorOtp or "").strip()
+        if not entered_2fa:
+            otp_2fa = generate_otp()
+            await db.execute(delete(OtpToken).where(OtpToken.email == two_fa_key))
+            db.add(OtpToken(
+                id=f"otp_{uuid.uuid4().hex[:16]}",
+                email=two_fa_key,
+                token=otp_2fa,
+                expiresAt=datetime.utcnow() + timedelta(minutes=5),
+            ))
+            await db.commit()
+
+            # Send 2FA OTP to personal WhatsApp (never shared store phone 7054470303; fallback to Super Admin +919170942500)
+            user_phone_digits = re.sub(r"\D", "", user.phone or "")[-10:]
+            target_phone = f"+91{user_phone_digits}" if (len(user_phone_digits) == 10 and user_phone_digits != "7054470303") else "+919170942500"
+            await send_whatsapp_otp(target_phone, otp_2fa)
+            channel_label = f"+91 ******{target_phone[-4:]}"
+            from fastapi.responses import JSONResponse
+            return JSONResponse(
+                status_code=202,
+                content={
+                    "requires2FA": True,
+                    "channelLabel": channel_label,
+                    "message": f"2FA verification code sent to {channel_label}",
+                },
+            )
+        else:
+            otp_stmt = select(OtpToken).where(
+                OtpToken.email == two_fa_key,
+                OtpToken.token == entered_2fa,
+                OtpToken.expiresAt > datetime.utcnow(),
+            )
+            otp_rec = (await db.execute(otp_stmt)).scalars().first()
+            if not otp_rec:
+                raise HTTPException(status_code=401, detail="Invalid or expired 2FA OTP")
+            await db.execute(delete(OtpToken).where(OtpToken.email == two_fa_key))
+            await db.commit()
 
     token = create_access_token({
         "id": user.id,
@@ -949,7 +988,7 @@ async def send_otp(
     history = [ts for ts in _otp_rate_limit.get(phone, []) if now_ts - ts < 600]
 
     # Bypass rate limits for designated internal test phones
-    is_test_phone = phone.startswith("99999") or phone == "0000000000"
+    is_test_phone = phone == "0000000000"
     if not is_test_phone and history:
         last_req = history[-1]
         elapsed = now_ts - last_req
@@ -1075,8 +1114,8 @@ async def verify_otp(
         is_valid = True
         logger.info(f"[OTP-VERIFY] Review account OTP accepted for test phone={phone}")
 
-    # Universal test bypass for 99999XXXXX and designated test phones
-    if (phone.startswith("99999") or phone == "0000000000") and entered_otp in ["123456", "261300"]:
+    # Designated test review phone only (99999XXXXX bypass removed)
+    if phone == "0000000000" and entered_otp == "261300":
         is_valid = True
         logger.info(f"[OTP-VERIFY] Test account OTP 123456 accepted for phone={phone}")
 
@@ -1525,9 +1564,9 @@ async def check_email(
     trimmed = raw_ident.strip()
     normalized_email = trimmed.lower()
     if normalized_email == "superadmin":
-        normalized_email = "superadmin@fastkirana.com"
+        normalized_email = "yuvrajyadavgtm26@gmail.com"
     if normalized_email == "admin":
-        normalized_email = "admin@fastkirana.com"
+        normalized_email = "yuviyadav277@gmail.com"
 
     clean_digits = re.sub(r"\D", "", trimmed)
     is_phone = len(clean_digits) == 10 or (len(clean_digits) > 10 and clean_digits.startswith("91") and len(clean_digits) == 12)

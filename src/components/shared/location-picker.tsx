@@ -3,9 +3,8 @@ import { apiUrl } from '@/lib/api-url';
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MapPin, Navigation, Search, X, Loader2, Maximize2, Check, AlertCircle } from 'lucide-react'
+import { MapPin, Navigation, Search, X, Loader2, Check, AlertCircle } from 'lucide-react'
 import { useUIStore, isPointInPolygon } from '@/stores/ui-store'
-import { FreeMapPicker } from '@/components/shared/free-map-picker'
 import { toast } from 'sonner'
 import { loadGoogleMapsScript } from '@/lib/google-maps'
 
@@ -22,20 +21,14 @@ function getDistance(lat1: number, lon1: number, lat2: number, lon2: number): nu
 }
 
 export const POPULAR_LOCALITIES = [
-  // Ghatampur Hub
   { name: 'Ghatampur Chauraha', city: 'Ghatampur', lat: 26.1534, lng: 80.1714 },
   { name: 'Railway Station', city: 'Ghatampur', lat: 26.1620, lng: 80.1780 },
   { name: 'Bus Stand / Hamirpur Rd', city: 'Ghatampur', lat: 26.1480, lng: 80.1650 },
   { name: 'Degree College / Kanpur Rd', city: 'Ghatampur', lat: 26.1610, lng: 80.1740 },
   { name: 'Block Colony', city: 'Ghatampur', lat: 26.1510, lng: 80.1750 },
-  // Akbarpur Hub
-  { name: 'Akbarpur Tehsil', city: 'Akbarpur', lat: 26.4380, lng: 82.5400 },
-  { name: 'Akbarpur Railway Station', city: 'Akbarpur', lat: 26.4420, lng: 82.5480 },
-  { name: 'Shahzadpur Market', city: 'Akbarpur', lat: 26.4310, lng: 82.5360 },
-  // Pakur Hub
-  { name: 'Pakur Railway Station', city: 'Pakur', lat: 24.6340, lng: 87.8520 },
-  { name: 'Pakur Court / DC Office', city: 'Pakur', lat: 24.6390, lng: 87.8570 },
-  { name: 'Harindanga Bazar', city: 'Pakur', lat: 24.6410, lng: 87.8540 },
+  { name: 'Sabzi Mandi', city: 'Ghatampur', lat: 26.1545, lng: 80.1705 },
+  { name: 'Kacheri Road', city: 'Ghatampur', lat: 26.1560, lng: 80.1695 },
+  { name: 'NH-34 Market', city: 'Ghatampur', lat: 26.1525, lng: 80.1725 },
 ]
 
 interface LocationPickerProps {
@@ -45,6 +38,7 @@ interface LocationPickerProps {
 
 export function LocationPicker({ open, onClose }: LocationPickerProps) {
   const settings = useUIStore((s) => s.settings) || {}
+  const selectedLocation = useUIStore((s) => s.selectedLocation)
   const setSelectedLocation = useUIStore((s) => s.setSelectedLocation)
   const setUserCoords = useUIStore((s) => s.setUserCoords)
   const userCoords = useUIStore((s) => s.userCoords)
@@ -509,7 +503,7 @@ export function LocationPicker({ open, onClose }: LocationPickerProps) {
                   Select Delivery Location
                 </h2>
                 <p className="text-xs font-semibold text-slate-400 dark:text-zinc-400 mt-0.5">
-                  100% Free Interactive Map & GPS Validation
+                  Delivering fresh in Ghatampur within minutes
                 </p>
               </div>
               <button
@@ -576,131 +570,37 @@ export function LocationPicker({ open, onClose }: LocationPickerProps) {
                 </div>
               </button>
 
-              {/* Quick Hub Switcher Chips */}
-              {hubs.length > 0 && (
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase shrink-0">Hubs:</span>
-                  {hubs.map((h) => {
-                    const isSelected = matchedHub?.id === h.id
+              {/* 1-Tap Popular Landmarks in Ghatampur */}
+              <div className="space-y-2">
+                <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider block">
+                  Popular Areas in Ghatampur
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {POPULAR_LOCALITIES.map((loc) => {
+                    const isActiveLoc = addressName.toLowerCase().includes(loc.name.toLowerCase())
                     return (
                       <button
-                        key={h.id}
+                        key={loc.name}
                         type="button"
                         onClick={() => {
-                          setCurrentLat(h.latitude)
-                          setCurrentLng(h.longitude)
-                          setAddressName(`${h.city || h.name} Center`)
-                          if (mapRef.current) {
-                            mapRef.current.panTo({ lat: h.latitude, lng: h.longitude })
-                            mapRef.current.setZoom(15)
-                          }
-                          toast.success(`Jumped to ${h.name} zone!`)
+                          setCurrentLat(loc.lat)
+                          setCurrentLng(loc.lng)
+                          setAddressName(`${loc.name}, ${loc.city}`)
+                          resolveAddress(loc.lat, loc.lng)
+                          toast.success(`Location set to ${loc.name}`)
                         }}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all border flex items-center gap-1.5 ${
-                          isSelected
-                            ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30 ring-1 ring-emerald-500/30'
-                            : 'bg-slate-100 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-300 border-slate-200/80 dark:border-zinc-700 hover:border-slate-300'
+                        className={`px-3 py-1.5 rounded-xl text-[11.5px] font-bold transition-all border active:scale-95 flex items-center gap-1.5 cursor-pointer ${
+                          isActiveLoc
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-400 dark:border-emerald-700'
+                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-rose-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20'
                         }`}
                       >
-                        <span>📍</span>
-                        <span>{h.city || h.name}</span>
-                        {isSelected && <span className="text-[9px] bg-emerald-600 text-white px-1.5 py-0.2 rounded-full">Active</span>}
+                        <MapPin size={12} className={isActiveLoc ? 'text-emerald-600' : 'text-rose-500'} />
+                        <span>{loc.name}</span>
                       </button>
                     )
                   })}
                 </div>
-              )}
-
-              {/* 1-Tap Popular Mohalla & Landmark Chips */}
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    ⚡ 1-Tap Quick Landmarks:
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                  {POPULAR_LOCALITIES.filter(l => {
-                    if (!matchedHub?.city) return true
-                    return l.city.toLowerCase() === matchedHub.city.toLowerCase()
-                  }).map((loc) => (
-                    <button
-                      key={loc.name}
-                      type="button"
-                      onClick={() => {
-                        setCurrentLat(loc.lat)
-                        setCurrentLng(loc.lng)
-                        setAddressName(`${loc.name}, ${loc.city}`)
-                        if (mapRef.current) {
-                          mapRef.current.panTo({ lat: loc.lat, lng: loc.lng })
-                          mapRef.current.setZoom(16)
-                        }
-                        resolveAddress(loc.lat, loc.lng)
-                        toast.success(`Location set to ${loc.name}!`)
-                      }}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition-all bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-orange-500 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-950/20 active:scale-95 flex items-center gap-1"
-                    >
-                      <span className="text-[10px] text-orange-500">📌</span>
-                      <span>{loc.name}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Map Container */}
-              <div className={`relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-800 shadow-inner bg-slate-100 dark:bg-zinc-900 transition-all ${isMapFullscreen ? 'h-80' : 'h-60 sm:h-64'}`}>
-                {/* Canvas Ref for Google Maps */}
-                <div ref={mapContainerRef} className="w-full h-full" />
-
-                {/* Fallback 100% Free OpenStreetMap interactive Leaflet view if Google Maps API key not set */}
-                {!isMapLoaded && (
-                  <div className="absolute inset-0 z-30 bg-background overflow-hidden">
-                    <FreeMapPicker
-                      initialLat={currentLat}
-                      initialLng={currentLng}
-                      storeLat={storeLat}
-                      storeLng={storeLng}
-                      deliveryRadiusKm={deliveryRadius}
-                      onLocationSelect={(data) => {
-                        setSelectedLocation(data.address)
-                        setUserCoords({ lat: data.lat, lng: data.lng })
-                        toast.success(`Delivery location set to ${data.address.split(',')[0]}`, { icon: '📍' })
-                        onClose()
-                      }}
-                    />
-                  </div>
-                )}
-
-                {/* Pulsing Red Circle Target Ring */}
-                <div className="absolute left-1/2 top-1/2 pointer-events-none -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center">
-                  <div className="w-10 h-10 rounded-full border-2 border-red-500 bg-red-500/10 animate-ping absolute opacity-70" />
-                  <div className="w-4 h-4 rounded-full border border-white bg-red-500/30 absolute shadow-[0_0_8px_rgba(239,68,68,0.5)]" />
-                </div>
-
-                {/* Fixed Center Marker Pin */}
-                <div className="absolute left-1/2 top-1/2 pointer-events-none -translate-x-1/2 -translate-y-full flex flex-col items-center select-none z-20">
-                  <div className={`transition-transform duration-200 ease-out ${isDragging ? '-translate-y-3 scale-110' : 'translate-y-0 scale-100'}`}>
-                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-md">
-                      <path d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2Z" fill="#EA4335" stroke="#ffffff" strokeWidth="1.5" />
-                      <circle cx="12" cy="9" r="3" fill="#ffffff" />
-                    </svg>
-                  </div>
-                  <div className={`w-3 h-1 bg-black/40 rounded-full blur-[1px] transition-all duration-200 ease-out ${isDragging ? 'scale-50 opacity-30' : 'scale-100 opacity-80'}`} />
-                </div>
-
-                {/* Bottom-Left Coordinates Badge */}
-                <div className="absolute bottom-3 left-3 bg-slate-900/95 dark:bg-black/95 text-white text-[11px] font-mono px-3 py-1.5 rounded-xl border border-white/10 shadow-md flex items-center gap-1.5 z-20 pointer-events-none">
-                  <span>Coordinates: {currentLat.toFixed(6)}, {currentLng.toFixed(6)}</span>
-                </div>
-
-                {/* Bottom-Right Fullscreen Toggle */}
-                <button
-                  type="button"
-                  onClick={() => setIsMapFullscreen((prev) => !prev)}
-                  className="absolute bottom-3 right-3 bg-white dark:bg-zinc-800 p-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 hover:text-[#E91E63] transition-all z-20 shadow-md active:scale-95"
-                  title="Toggle fullscreen map view"
-                >
-                  <Maximize2 size={16} />
-                </button>
               </div>
 
               {/* Warning Banner if Not Serviceable */}
@@ -742,7 +642,7 @@ export function LocationPicker({ open, onClose }: LocationPickerProps) {
                     <span>Target Address</span>
                   </div>
                   <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-1 pl-6.5">
-                    {addressName ? addressName : `Lat: ${currentLat.toFixed(4)}, Lng: ${currentLng.toFixed(4)}`}
+                    {addressName || selectedLocation || 'Ghatampur Center'}
                   </p>
                 </div>
 

@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useSession } from 'next-auth/react'
 import { toast } from 'sonner'
 import { formatDate } from '@/lib/date-helpers'
+import { requestAdminExportOtp } from '@/lib/admin-export-otp'
 
 interface UseAdminUsersProps {
   initialUsers?: any[]
@@ -129,7 +130,14 @@ export function useAdminUsers({
   const handleExportCustomersCsv = async () => {
     setIsExportingUsers(true)
     try {
-      const res = await fetch(`${apiUrl()}/api/admin/users?limit=10000&role=USER&t=${Date.now()}`, { headers: authHeaders })
+      const otpHeaders = await requestAdminExportOtp(authHeaders as Record<string, string>)
+      if (!otpHeaders) {
+        setIsExportingUsers(false)
+        return
+      }
+      const res = await fetch(`${apiUrl()}/api/admin/users?limit=10000&role=USER&t=${Date.now()}`, {
+        headers: { ...authHeaders, ...otpHeaders },
+      })
       if (!res.ok) {
         const errJson = await res.json().catch(() => null)
         const errMsg = errJson?.error || errJson?.detail || errJson?.message || `Failed to fetch customers (${res.status})`

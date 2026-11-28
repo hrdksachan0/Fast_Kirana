@@ -453,6 +453,7 @@ export default function CheckoutPage() {
         orderReadableId={payment.orderReadableId}
         totalAmount={pricing.grandTotal}
         isCod={payment.paymentMethod === 'COD'}
+        trackingUrl={payment.trackingUrl}
       />
     </div>
   )

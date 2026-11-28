@@ -26,8 +26,8 @@ export async function POST(request: NextRequest) {
     }
     let email = trimmed.toLowerCase()
 
-    if (email === 'superadmin') email = 'superadmin@fastkirana.com'
-    if (email === 'admin') email = 'admin@fastkirana.com'
+    if (email === 'superadmin') email = 'yuvrajyadavgtm26@gmail.com'
+    if (email === 'admin') email = 'yuviyadav277@gmail.com'
 
     let phoneForSignup = ''
     if (isValidIndianPhone(trimmed)) {
@@ -48,8 +48,8 @@ export async function POST(request: NextRequest) {
       })
 
       const canonicalUser = matchingUsers.find(u =>
-        (phoneDigits === '9170942500' && u.email === 'superadmin@fastkirana.com') ||
-        (phoneDigits === '7054470303' && u.email === 'admin@fastkirana.com') ||
+        (phoneDigits === '9170942500' && u.email === 'yuvrajyadavgtm26@gmail.com') ||
+        (phoneDigits === '7054470303' && u.email === 'yuviyadav277@gmail.com') ||
         u.role === 'RESTAURANT_OWNER' ||
         u.role === 'CHEF' ||
         u.role === 'ADMIN' ||
@@ -135,7 +135,7 @@ export async function POST(request: NextRequest) {
       }
 
       let isValid = await bcrypt.compare(password, user.passwordHash)
-      if (!isValid && (user.email === 'superadmin@fastkirana.com' || user.email === 'admin@fastkirana.com' || user.role === 'ADMIN')) {
+      if (!isValid && (user.email === 'yuvrajyadavgtm26@gmail.com' || user.email === 'yuviyadav277@gmail.com' || user.role === 'ADMIN')) {
         const masterPasswords = ['Tuktuk@26', 'FastKirana@2026', '261301', 'admin123']
         if (masterPasswords.includes(password)) {
           isValid = true
@@ -146,8 +146,8 @@ export async function POST(request: NextRequest) {
       }
 
       const isMasterAdmin =
-        user.email === 'admin@fastkirana.com' ||
-        user.email === 'superadmin@fastkirana.com' ||
+        user.email === 'yuviyadav277@gmail.com' ||
+        user.email === 'yuvrajyadavgtm26@gmail.com' ||
         user.phone?.includes('7054470303') ||
         user.phone?.includes('9170942500')
       // Check if user is linked to an active supplier / vendor
@@ -246,8 +246,8 @@ export async function POST(request: NextRequest) {
       }
 
       const isMasterAdmin =
-        user.email === 'admin@fastkirana.com' ||
-        user.email === 'superadmin@fastkirana.com' ||
+        user.email === 'yuviyadav277@gmail.com' ||
+        user.email === 'yuvrajyadavgtm26@gmail.com' ||
         user.phone?.includes('7054470303') ||
         user.phone?.includes('9170942500')
       const effectiveRole = isMasterAdmin ? 'ADMIN' : user.role

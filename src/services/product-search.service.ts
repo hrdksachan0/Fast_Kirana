@@ -58,6 +58,14 @@ export class ProductSearchService {
     let total = 0
 
     const activeStoreId = storeId || 'hub-209206'
+    let activeCity = 'Ghatampur'
+    try {
+      const activeHub = await prisma.darkStore.findUnique({
+        where: { id: activeStoreId },
+        select: { city: true },
+      })
+      if (activeHub?.city) activeCity = activeHub.city
+    } catch (_) {}
 
     if (normalizedQuery) {
       // 1. Tokenize query & filter stop words
@@ -238,11 +246,12 @@ export class ProductSearchService {
         }
       }
 
-      // 5. Query matching restaurants in parallel for outlets section
+      // 5. Query matching restaurants in parallel for outlets section (location-specific)
       try {
         const restaurantMatches = await prisma.restaurant.findMany({
           where: {
             isActive: true,
+            city: { contains: activeCity, mode: 'insensitive' },
             OR: [
               { name: { contains: normalizedQuery, mode: 'insensitive' } },
               { slug: { contains: normalizedQuery, mode: 'insensitive' } },
@@ -275,12 +284,18 @@ export class ProductSearchService {
           whereClause.categoryId = categoryId
         }
 
-        const rawProducts = await prisma.product.findMany({
+        const rawProductsAll = await prisma.product.findMany({
           where: whereClause,
           include: {
             category: true,
             restaurant: true,
           },
+        })
+        const cityLower = activeCity.toLowerCase()
+        const rawProducts = rawProductsAll.filter((p) => {
+          if (!p.restaurantId || !p.restaurant) return true
+          const rCity = (p.restaurant.city || '').toLowerCase()
+          return !rCity || rCity.includes(cityLower)
         })
 
         // 7. Calculate universal hybrid relevance scores combining ts_rank + semantic intent

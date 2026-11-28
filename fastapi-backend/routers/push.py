@@ -11,6 +11,7 @@ from sqlalchemy import func, delete
 from database import get_db
 from models import PushSubscription, PushNotification, FcmToken, User
 from routers.auth import get_current_user, require_auth
+from utils.audit import log_admin_action, is_super_admin
 from routers.fcm import send_fcm_notification
 from config import settings
 
@@ -215,16 +216,17 @@ async def get_admin_push_notifications(
 
 @router.post("/admin/push-notifications", status_code=status.HTTP_201_CREATED)
 async def broadcast_admin_push_notification(
+    request: Request,
     payload: Dict[str, Any] = Body(...),
     current_user: dict = Depends(require_auth),
     db: AsyncSession = Depends(get_db)
 ):
     """
     Broadcast a push notification to all users across Mobile FCM and Web Push.
+    Restricted to Super Admin only.
     """
-    user_role = str(current_user.get("role") or "").upper()
-    if user_role not in ["ADMIN", "SUPER_ADMIN", "SUPERADMIN", "MANAGER"]:
-        raise HTTPException(status_code=403, detail="Admin permissions required")
+    if not is_super_admin(current_user):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can broadcast push notifications")
 
     title = payload.get("title")
     body_text = payload.get("body")
@@ -272,6 +274,15 @@ async def broadcast_admin_push_notification(
         db.add(new_notification)
         await db.commit()
         await db.refresh(new_notification)
+        await log_admin_action(
+            db,
+            current_user,
+            "BROADCAST",
+            "PUSH_NOTIFICATION",
+            target_id=new_notification.id,
+            details={"title": title, "body": body_text, "linkUrl": link_url, "successCount": success_count},
+            request=request,
+        )
 
         return {
             "id": new_notification.id,

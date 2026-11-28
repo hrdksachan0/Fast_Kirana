@@ -237,69 +237,6 @@ export function OrderTracker({
         trackingMetrics={trackingMetrics}
       />
 
-      {/* 4. Delivery Proof Card (When Delivered) */}
-      {order.status === 'DELIVERED' && order.deliveryMethod !== 'PICKUP' && (
-        <div className="bg-card border-2 border-accent p-4 min-[375px]:p-5 rounded-2xl shadow-md space-y-4 animate-fade-in">
-          <h2 className="text-sm font-black text-text-primary flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 text-accent" />
-            Proof of Delivery
-          </h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {order.deliveryPhoto ? (
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-bold text-text-secondary block">Photo Confirmation</span>
-                <div className="rounded-xl overflow-hidden border border-border">
-                  <img
-                    src={order.deliveryPhoto}
-                    alt="Delivery confirmation proof"
-                    className="w-full h-44 object-cover"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2 flex flex-col justify-center items-center border border-dashed rounded-xl p-4 bg-muted/20">
-                <Camera className="h-8 w-8 text-text-muted stroke-[1.2]" />
-                <span className="text-xs text-text-muted">No photo proof uploaded</span>
-              </div>
-            )}
-            
-            <div className="space-y-3 flex flex-col justify-between">
-              <div>
-                <span className="text-[10px] font-bold text-text-secondary block">Delivery Location (GPS)</span>
-                {order.deliveryLat && order.deliveryLng ? (
-                  <div className="space-y-2 mt-1">
-                    <p className="text-xs font-semibold text-text-primary leading-relaxed">
-                      Delivered Executive Location: <br />
-                      <span className="font-mono text-[11px] text-text-secondary">
-                        {order.deliveryLat.toFixed(5)}° N, {order.deliveryLng.toFixed(5)}° E
-                      </span>
-                    </p>
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${order.deliveryLat},${order.deliveryLng}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-accent text-white text-xs font-black rounded-xl hover:bg-accent/95 transition-all shadow-sm"
-                    >
-                      <Navigation className="h-3.5 w-3.5" />
-                      View Delivery Spot on Google Maps
-                    </a>
-                  </div>
-                ) : (
-                  <p className="text-xs text-text-muted italic mt-1">GPS coordinates not captured for this order.</p>
-                )}
-              </div>
-              
-              <div className="bg-muted/40 p-3 rounded-xl border text-[11px] font-medium text-text-secondary leading-relaxed">
-                Delivery address: <br />
-                <span className="text-text-primary font-bold">{formatAddress(order.address, false)}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* 5. Destination Card */}
       <div className="bg-card border border-border p-4 min-[375px]:p-5 rounded-2xl shadow-sm space-y-3">
         <h3 className="text-sm font-bold text-text-primary border-b border-border/40 pb-2 flex items-center gap-2">

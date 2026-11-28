@@ -9,6 +9,9 @@ import { fcmMessaging, buildOptimizedFcmPayload } from '@/lib/firebase-admin'
 export async function GET(request: NextRequest) {
   const adminResult = await requireAdmin(request)
   if (adminResult.error) return adminResult.error
+  if (adminResult.session?.user?.assignedStoreId) {
+    return NextResponse.json({ error: 'Forbidden: Only Super Admin can broadcast push notifications' }, { status: 403 })
+  }
 
   try {
     const notifications = await prisma.pushNotification.findMany({
@@ -41,6 +44,9 @@ export async function POST(request: NextRequest) {
 
   const adminResult = await requireAdmin(request)
   if (adminResult.error) return adminResult.error
+  if (adminResult.session?.user?.assignedStoreId) {
+    return NextResponse.json({ error: 'Forbidden: Only Super Admin can broadcast push notifications' }, { status: 403 })
+  }
 
   try {
     const body = await request.json()
@@ -136,6 +142,9 @@ export async function POST(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const adminResult = await requireAdmin(request)
   if (adminResult.error) return adminResult.error
+  if (adminResult.session?.user?.assignedStoreId) {
+    return NextResponse.json({ error: 'Forbidden: Only Super Admin can broadcast push notifications' }, { status: 403 })
+  }
 
   try {
     const { searchParams } = new URL(request.url)

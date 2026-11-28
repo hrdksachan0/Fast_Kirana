@@ -8,16 +8,16 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="bg-background min-h-screen py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto bg-card p-6 sm:p-10 rounded-2xl shadow-sm border border-border">
-        <h1 className="text-3xl font-extrabold text-foreground tracking-tight mb-2">
+    <div className="bg-background min-h-screen pt-4 pb-28 sm:py-10 px-3 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto bg-card p-4 sm:p-8 rounded-2xl shadow-sm border border-border">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight mb-1.5">
           Privacy Policy — FastMinute
         </h1>
-        <p className="text-muted-foreground text-xs sm:text-sm mb-8">
+        <p className="text-muted-foreground text-xs sm:text-sm mb-6">
           Last Updated: November 12, 2026 | Applicable to: FastMinute Android App (com.fastkirana.app) and fastminute.in
         </p>
 
-        <div className="space-y-8 text-foreground/90 leading-relaxed text-sm sm:text-base">
+        <div className="space-y-6 text-foreground/90 leading-relaxed text-sm sm:text-base">
           {/* Section 1 */}
           <section>
             <h2 className="text-lg sm:text-xl font-bold text-foreground mb-3">1. Introduction &amp; Commitment</h2>
@@ -59,7 +59,7 @@ export default function PrivacyPolicyPage() {
             <h2 className="text-lg sm:text-xl font-bold text-foreground mb-3">3. Purpose of Processing (Why We Collect Data)</h2>
             <p className="text-muted-foreground">We process your personal information strictly for legitimate commercial and fulfillment purposes:</p>
             <ul className="list-disc pl-5 mt-2 space-y-1.5 text-muted-foreground">
-              <li>To fulfill, pack, dispatch, and deliver grocery and food orders to your doorstep within 10–20 minutes.</li>
+              <li>To fulfill, pack, dispatch, and deliver grocery and food orders to your doorstep with instant hyperlocal delivery.</li>
               <li>To authenticate your identity securely via SMS or WhatsApp OTP without requiring vulnerable passwords.</li>
               <li>To facilitate seamless online payments and issue instant refunds through authorized banking partners.</li>
               <li>To provide customer support for missing, damaged, or substituted items.</li>
@@ -167,7 +167,7 @@ export default function PrivacyPolicyPage() {
               <p><strong className="text-foreground">Grievance Redressal Officer:</strong> FastMinute Support Desk</p>
               <p><strong className="text-foreground">Operations Address:</strong> NH34, Ghatampur Market, Kanpur Nagar, Uttar Pradesh - 209206, India</p>
               <p><strong className="text-foreground">Email:</strong> <a href="mailto:fastminutedelivery@gmail.com" className="text-primary hover:underline font-semibold">fastminutedelivery@gmail.com</a> / <a href="mailto:help@fastminute.in" className="text-primary hover:underline font-semibold">help@fastminute.in</a></p>
-              <p><strong className="text-foreground">Helpline / WhatsApp:</strong> +91 70544 70303</p>
+              <p><strong className="text-foreground">Helpline / WhatsApp:</strong> +91 94503 58388</p>
             </div>
           </section>
         </div>

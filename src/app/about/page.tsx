@@ -85,15 +85,15 @@ export default function AboutPage() {
               About <span className="text-rose-600">FastMinute</span> (Fast Minute)
             </h1>
             <p className="text-muted-foreground text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed">
-              We are on a mission to bring instant quick-commerce to Ghatampur and surrounding regions in Kanpur Nagar (209206) — delivering groceries, fresh dairy, produce, and cooked meals right to your doorstep in 10 to 15 minutes.
+              We are on a mission to bring instant quick-commerce to Ghatampur and surrounding regions in Kanpur Nagar (209206) — delivering groceries, fresh dairy, produce, and cooked meals right to your doorstep with instant delivery.
             </p>
           </section>
 
           {/* Quick Metrics */}
           <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-card border border-border rounded-2xl p-5 text-center shadow-xs">
-              <div className="text-2xl sm:text-3xl font-black text-rose-600">10-15 Min</div>
-              <div className="text-xs text-muted-foreground font-semibold mt-1">Average Delivery Time</div>
+              <div className="text-2xl sm:text-3xl font-black text-rose-600">Instant</div>
+              <div className="text-xs text-muted-foreground font-semibold mt-1">Express Delivery</div>
             </div>
             <div className="bg-card border border-border rounded-2xl p-5 text-center shadow-xs">
               <div className="text-2xl sm:text-3xl font-black text-foreground">5,000+</div>

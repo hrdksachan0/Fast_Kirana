@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation'
 import { useCartStore } from '@/stores/cart-store'
 import { cn } from '@/lib/utils'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, MotionConfig } from 'framer-motion'
 
 export function MainWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -33,15 +33,17 @@ export function MainWrapper({ children }: { children: React.ReactNode }) {
         ? "pt-[52px] md:pt-[72px]"
         : "pt-[104px] sm:pt-[106px] md:pt-[72px]"
     )}>
-      <motion.div
-        key={pathname}
-        initial={false}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.15, ease: 'easeOut' }}
-        className="w-full"
-      >
-        {children}
-      </motion.div>
+      <MotionConfig reducedMotion="user">
+        <motion.div
+          key={pathname}
+          initial={{ opacity: 0.92, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full will-change-transform"
+        >
+          {children}
+        </motion.div>
+      </MotionConfig>
     </main>
   )
 }

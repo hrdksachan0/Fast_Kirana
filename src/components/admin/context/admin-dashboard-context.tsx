@@ -86,7 +86,7 @@ export function AdminDashboardProvider({
 
   const isSuperAdmin =
     phoneDigits === '9170942500' ||
-    sessionUserEmail === 'superadmin@fastkirana.com' ||
+    sessionUserEmail === 'yuvrajyadavgtm26@gmail.com' ||
     sessionUserEmail.startsWith('superadmin')
 
   const searchParams = useSearchParams()

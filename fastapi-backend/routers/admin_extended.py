@@ -51,6 +51,82 @@ def _get_admin_store(current_admin: Any, store_id: Optional[str]) -> Optional[st
         return str(store_id).strip()
     return None
 
+
+async def _verify_export_otp(
+    db: AsyncSession,
+    current_admin: Any,
+    export_otp: Optional[str],
+    resource_name: str,
+    limit_val: int,
+    request: Request,
+) -> None:
+    """Require Super Admin or Ghatampur Admin + 1-time 6-digit Export OTP whenever bulk-exporting customers (>100 rows)."""
+    actor = extract_actor_info(current_admin)
+    if not is_super_admin(current_admin) and actor.get("assignedStoreId") != "hub-209206":
+        raise HTTPException(
+            status_code=403,
+            detail="Forbidden: Only Super Admin or Ghatampur Admin can bulk export customers",
+        )
+    otp_code = (export_otp or "").strip()
+    if not otp_code or len(otp_code) != 6:
+        raise HTTPException(
+            status_code=403,
+            detail="EXPORT_OTP_REQUIRED: Verify 6-digit Export OTP to download bulk data",
+        )
+    from models import OtpToken
+    export_key = f"export:{actor['id']}"
+    otp_res = await db.execute(
+        select(OtpToken).where(
+            OtpToken.email == export_key,
+            OtpToken.token == otp_code,
+            OtpToken.expiresAt > datetime.utcnow(),
+        )
+    )
+    otp_rec = otp_res.scalars().first()
+    if not otp_rec:
+        raise HTTPException(status_code=403, detail="Invalid or expired Export OTP")
+    await db.execute(delete(OtpToken).where(OtpToken.email == export_key))
+    await db.commit()
+    await log_admin_action(
+        db,
+        current_admin,
+        "EXPORT",
+        resource_name,
+        details={"limit": limit_val},
+        request=request,
+    )
+
+
+@router.post("/export-otp")
+async def request_admin_export_otp(
+    current_admin: Any = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Send a 1-time 6-digit Export OTP to Super Admin / Ghatampur Admin's personal WhatsApp."""
+    actor = extract_actor_info(current_admin)
+    if not is_super_admin(current_admin) and actor.get("assignedStoreId") != "hub-209206":
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin or Ghatampur Admin can request customer export OTP")
+    from models import OtpToken
+    from routers.auth import generate_otp, send_whatsapp_otp
+    otp_code = generate_otp()
+    export_key = f"export:{actor['id']}"
+    await db.execute(delete(OtpToken).where(OtpToken.email == export_key))
+    db.add(OtpToken(
+        id=f"otp_{uuid.uuid4().hex[:16]}",
+        email=export_key,
+        token=otp_code,
+        expiresAt=datetime.utcnow() + timedelta(minutes=5),
+    ))
+    await db.commit()
+
+    phone_digits = re.sub(r"\D", "", actor.get("phone") or "")[-10:]
+    target_phone = f"+91{phone_digits}" if (len(phone_digits) == 10 and phone_digits != "7054470303") else "+919170942500"
+    await send_whatsapp_otp(target_phone, otp_code)
+    return {
+        "sent": True,
+        "channelLabel": f"+91 ******{target_phone[-4:]}",
+    }
+
 def generate_readable_id(prefix: str, db: AsyncSession, model_class) -> str:
     """Generate unique readable ID like ORD-001, INV-001 etc."""
     today = date.today().strftime("%Y%m%d")
@@ -144,6 +220,7 @@ async def get_admin_dashboard(
 
 @router.get("/products")
 async def admin_get_products(
+    request: Request,
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=50000),
     categoryId: Optional[str] = Query(None),
@@ -154,6 +231,7 @@ async def admin_get_products(
     bestSellers: bool = Query(False),
     type: Optional[str] = Query(None),
     storeId: Optional[str] = Query(None),
+    x_export_otp: Optional[str] = Header(None, alias="x-export-otp"),
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
@@ -1347,6 +1425,7 @@ async def admin_update_order_status(
 
 @router.get("/users")
 async def admin_get_users(
+    request: Request,
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=50000),
     search: Optional[str] = Query(None),
@@ -1354,10 +1433,13 @@ async def admin_get_users(
     status: Optional[str] = Query(None),
     storeId: Optional[str] = Query(None),
     include_guests: bool = Query(False),
+    x_export_otp: Optional[str] = Header(None, alias="x-export-otp"),
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
-    """Admin user listing with filters, pagination, order counts, and export support."""
+    """Admin user listing with filters, pagination, order counts, and OTP-gated export support."""
+    if limit > 100:
+        await _verify_export_otp(db, current_admin, x_export_otp, "CUSTOMERS_EXPORT", limit, request)
     skip = (page - 1) * limit
     and_clauses = [
         User.deletedAt.is_(None),
@@ -1536,7 +1618,7 @@ async def admin_update_user(
         ) if clean_user_phone else None
         is_root_admin = (
             (sa_res.scalars().first() is not None if sa_res else False)
-            or user.email in ["admin@fastkirana.com", "superadmin@fastkirana.com"]
+            or user.email in ["yuviyadav277@gmail.com", "yuvrajyadavgtm26@gmail.com"]
         )
         if is_root_admin and new_role_upper != "ADMIN":
             raise HTTPException(status_code=403, detail="Root Admin accounts cannot be downgraded")
@@ -1761,15 +1843,18 @@ def serialize_coupon(c: Coupon) -> Dict[str, Any]:
 def parse_safe_iso_datetime(val: Any) -> Optional[datetime]:
     if not val:
         return None
+
     val_str = str(val).strip()
     if not val_str:
         return None
+
     try:
         val_str = val_str.replace("Z", "+00:00")
         dt = datetime.fromisoformat(val_str)
         return dt.replace(tzinfo=None)
     except Exception:
         return None
+
 
 
 @router.get("/coupons")
@@ -1803,6 +1888,7 @@ async def admin_create_coupon(
         v = data.get(key)
         if v is None:
             return None
+
         v_str = str(v).strip()
         return v_str if v_str else None
 

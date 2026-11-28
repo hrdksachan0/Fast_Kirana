@@ -103,6 +103,26 @@ export function useCheckoutPayment({
   } | null>(null)
   const [overlayState, setOverlayState] = useState<'creating-order' | 'preparing-payment' | 'awaiting-payment' | 'verifying-payment' | 'success' | null>(null)
   const [orderReadableId, setOrderReadableId] = useState<string | undefined>(undefined)
+  const [trackingUrl, setTrackingUrl] = useState<string | null>(null)
+
+  const navigateToTracking = (orderId: string) => {
+    const url = `/order/${orderId}/track`
+    setTrackingUrl(url)
+    try {
+      router.prefetch(url)
+    } catch (_) {}
+    setTimeout(() => {
+      try {
+        clearCart()
+      } catch (_) {}
+      router.replace(url)
+      setTimeout(() => {
+        if (typeof window !== 'undefined' && window.location.pathname.includes('/checkout')) {
+          window.location.assign(url)
+        }
+      }, 2000)
+    }, 850)
+  }
 
   // Preload Payment SDKs
   const loadRazorpayScript = (): Promise<boolean> => {
@@ -255,10 +275,7 @@ export function useCheckoutPayment({
         } catch (_) {}
 
         // Clear cart and redirect smoothly to Live Order Tracker
-        setTimeout(() => {
-          clearCart()
-          window.location.replace(`/order/${targetOrderId}/track`)
-        }, 1200)
+        navigateToTracking(targetOrderId)
       } else {
         setOverlayState(null)
         toast.error(getApiErrorMessage(data, 'Failed to place order'))
@@ -965,6 +982,7 @@ export function useCheckoutPayment({
     overlayState,
     setOverlayState,
     orderReadableId,
+    trackingUrl,
     clearCart,
     handlePlaceOrder,
     handleCashfreeCheckout,

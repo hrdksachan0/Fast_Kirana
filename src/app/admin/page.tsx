@@ -525,7 +525,7 @@ export default async function AdminPage(props: {
   const userEmail = (session.user?.email || '').toLowerCase().trim()
   const userPhone = ((session.user as any)?.phone || '').replace(/\D/g, '').slice(-10)
   const isSuperAdmin = 
-    userEmail === 'superadmin@fastkirana.com' || 
+    userEmail === 'yuvrajyadavgtm26@gmail.com' || 
     userEmail.startsWith('superadmin') || 
     userPhone === '9170942500'
 
@@ -548,7 +548,7 @@ export default async function AdminPage(props: {
             </span>
           </div>
           <p className="text-xs text-text-secondary mt-0.5">
-            Logged in as <strong className="text-text-primary">{session.user.name || 'Admin'}</strong> ({userEmail || 'admin@fastkirana.com'}). Full darkstore control, live orders, catalog, and inventory.
+            Logged in as <strong className="text-text-primary">{session.user.name || 'Admin'}</strong> ({userEmail || 'yuviyadav277@gmail.com'}). Full darkstore control, live orders, catalog, and inventory.
           </p>
         </div>
         <div className="flex items-center gap-2">

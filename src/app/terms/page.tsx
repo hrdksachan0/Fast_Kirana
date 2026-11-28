@@ -8,27 +8,27 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="bg-background min-h-screen py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto bg-card p-6 sm:p-10 rounded-2xl shadow-sm border border-border">
-        <h1 className="text-3xl font-extrabold text-foreground tracking-tight mb-2">
+    <div className="bg-background min-h-screen pt-4 pb-28 sm:py-10 px-3 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto bg-card p-4 sm:p-8 rounded-2xl shadow-sm border border-border">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight mb-1.5">
           Terms of Service
         </h1>
-        <p className="text-muted-foreground text-sm mb-8">
+        <p className="text-muted-foreground text-xs sm:text-sm mb-6">
           Last Updated: September 15, 2026
         </p>
 
-        <div className="space-y-8 text-foreground/90 leading-relaxed text-sm sm:text-base">
+        <div className="space-y-6 text-foreground/90 leading-relaxed text-sm sm:text-base">
           <section>
-            <h2 className="text-xl font-bold text-foreground mb-3">1. Agreement to Terms</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-foreground mb-2.5">1. Agreement to Terms</h2>
             <p className="text-muted-foreground">
               By accessing or using FastMinute website (<a href="https://www.fastminute.in" className="text-rose-600 hover:underline">www.fastminute.in</a>) or mobile applications, you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-foreground mb-3">2. Service Description</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-foreground mb-2.5">2. Service Description</h2>
             <p className="text-muted-foreground">
-              FastMinute is a hyperlocal quick-commerce platform providing 10–20 minute delivery of daily groceries, fresh dairy, packaged snacks, beverages, household essentials, and prepared food from local partner restaurants across Ghatampur, Kanpur Nagar, Uttar Pradesh.
+              FastMinute is a hyperlocal quick-commerce platform providing instant delivery of daily groceries, fresh dairy, packaged snacks, beverages, household essentials, and prepared food from local partner restaurants across Ghatampur, Kanpur Nagar, Uttar Pradesh.
             </p>
           </section>
 
@@ -79,7 +79,7 @@ export default function TermsPage() {
               <p><strong>FastMinute Support Desk</strong></p>
               <p>NH34, Ghatampur Market, Kanpur Nagar, UP - 209206</p>
               <p>Email: <a href="mailto:fastminutedelivery@gmail.com" className="text-rose-600 hover:underline font-medium">fastminutedelivery@gmail.com</a></p>
-              <p>Phone / WhatsApp: <a href="tel:+917054470303" className="text-rose-600 hover:underline font-medium">+91 70544 70303</a></p>
+              <p>Phone / WhatsApp: <a href="tel:+919450358388" className="text-rose-600 hover:underline font-medium">+91 94503 58388</a></p>
             </div>
           </section>
         </div>

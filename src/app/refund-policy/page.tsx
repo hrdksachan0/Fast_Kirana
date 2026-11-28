@@ -8,24 +8,24 @@ export const metadata: Metadata = {
 
 export default function RefundPolicyPage() {
   return (
-    <div className="bg-background min-h-screen py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto bg-card p-6 sm:p-10 rounded-2xl shadow-sm border border-border">
-        <h1 className="text-3xl font-extrabold text-foreground tracking-tight mb-2">
+    <div className="bg-background min-h-screen pt-4 pb-28 sm:py-10 px-3 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto bg-card p-4 sm:p-8 rounded-2xl shadow-sm border border-border">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight mb-1.5">
           Refund & Cancellation Policy
         </h1>
-        <p className="text-muted-foreground text-sm mb-8">
+        <p className="text-muted-foreground text-xs sm:text-sm mb-6">
           Last Updated: September 15, 2026
         </p>
 
-        <div className="space-y-8 text-foreground/90 leading-relaxed text-sm sm:text-base">
+        <div className="space-y-6 text-foreground/90 leading-relaxed text-sm sm:text-base">
           <section>
-            <h2 className="text-xl font-bold text-foreground mb-3">1. Order Cancellation Policy</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-foreground mb-2.5">1. Order Cancellation Policy</h2>
             <div className="space-y-2 text-muted-foreground">
               <p>
-                <strong>Before Order Dispatch / Preparation:</strong> You can cancel your order free of charge within 1 minute of placing it or before the dark store picker / restaurant chef has started packing or cooking your order.
+                <strong>Before Order Dispatch / Preparation:</strong> You can cancel your order free of charge immediately after placing it before the dark store picker / restaurant chef has started packing or cooking your order.
               </p>
               <p>
-                <strong>After Order Dispatch:</strong> Because we deliver within 10–20 minutes and perishable food/groceries are packed immediately, cancellations are not permitted once the delivery partner is on the way with your items.
+                <strong>After Order Dispatch:</strong> Because we operate on instant hyperlocal dispatch and perishable food/groceries are packed immediately, cancellations are not permitted once the delivery partner is on the way with your items.
               </p>
             </div>
           </section>
@@ -103,7 +103,7 @@ export default function RefundPolicyPage() {
               To request a return, replacement, or refund, simply reach out to us with your Order ID and item photos:
             </p>
             <div className="mt-3 text-muted-foreground space-y-1">
-              <p>WhatsApp / Call Support: <a href="https://wa.me/917054470303" className="text-rose-600 hover:underline font-bold">+91 70544 70303</a></p>
+              <p>WhatsApp / Call Support: <a href="https://wa.me/919450358388" className="text-rose-600 hover:underline font-bold">+91 94503 58388</a></p>
               <p>Email: <a href="mailto:fastminutedelivery@gmail.com" className="text-rose-600 hover:underline font-bold">fastminutedelivery@gmail.com</a></p>
               <p>Hours: <strong>6:00 AM – 12:00 Midnight (Daily)</strong></p>
             </div>

@@ -307,7 +307,7 @@ export function StorefrontClient({
   }
 
   return (
-    <div className="flex flex-col relative pb-12">
+    <div className="flex flex-col relative pb-2">
       {/* Floating Online Transition Alert */}
       <AnimatePresence>
         {onlineAlert && (

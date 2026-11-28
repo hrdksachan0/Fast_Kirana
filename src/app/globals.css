@@ -68,6 +68,18 @@ body {
 }
 
 /* High-performance rendering optimizations for zero lag */
+html {
+  scroll-behavior: smooth;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
 .section-lazy-render {
   content-visibility: auto;
   contain-intrinsic-size: 1px 450px;

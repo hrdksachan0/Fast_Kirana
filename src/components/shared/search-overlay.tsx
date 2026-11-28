@@ -373,7 +373,8 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
     (searchQuery: string) => {
       if (searchQuery.trim()) {
         saveSearchTerm(searchQuery)
-        router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
+        const storeId = useUIStore.getState().activeStoreId || 'hub-209206'
+        router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}&storeId=${encodeURIComponent(storeId)}`)
         onClose()
       }
     },

@@ -17,8 +17,8 @@ const getRoleRedirect = (role: string, email: string, callbackUrl: string) => {
   
   const isMaster =
     role === 'ADMIN' ||
-    cleanEmail === 'admin@fastkirana.com' ||
-    cleanEmail === 'superadmin@fastkirana.com' ||
+    cleanEmail === 'yuviyadav277@gmail.com' ||
+    cleanEmail === 'yuvrajyadavgtm26@gmail.com' ||
     cleanEmail.startsWith('admin') ||
     cleanEmail.startsWith('superadmin') ||
     cleanPhone.endsWith('7054470303') ||
@@ -53,8 +53,10 @@ function LoginForm() {
     }
   }, [errorParam])
   
-  // Auth steps: 'EMAIL' | 'PASSWORD' | 'OTP' | 'PROFILE'
-  const [step, setStep] = useState<'EMAIL' | 'PASSWORD' | 'OTP' | 'PROFILE'>('EMAIL')
+  // Auth steps: 'EMAIL' | 'PASSWORD' | 'ADMIN_2FA' | 'OTP' | 'PROFILE'
+  const [step, setStep] = useState<'EMAIL' | 'PASSWORD' | 'ADMIN_2FA' | 'OTP' | 'PROFILE'>('EMAIL')
+  const [twoFactorOtp, setTwoFactorOtp] = useState('')
+  const [twoFactorHint, setTwoFactorHint] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
   const [loginType, setLoginType] = useState<'WHATSAPP' | 'EMAIL'>('WHATSAPP')
@@ -156,8 +158,8 @@ function LoginForm() {
 
     const isInputPhone = isPhoneNumber(email)
     let normalizedInput = isInputPhone ? normalizePhoneNumber(email) : email.toLowerCase().trim()
-    if (normalizedInput === 'superadmin') normalizedInput = 'superadmin@fastkirana.com'
-    if (normalizedInput === 'admin') normalizedInput = 'admin@fastkirana.com'
+    if (normalizedInput === 'superadmin') normalizedInput = 'yuvrajyadavgtm26@gmail.com'
+    if (normalizedInput === 'admin') normalizedInput = 'yuviyadav277@gmail.com'
 
     // Instant WhatsApp OTP: Skip redundant email/check round-trip for 10-digit mobile numbers
     if (loginType === 'WHATSAPP' || isInputPhone) {
@@ -256,7 +258,43 @@ function LoginForm() {
     }
   }
 
-  // Step 2a: Worker password login
+  // Step 2a: Worker/Admin password login (with mandatory 2FA OTP for Admins)
+  const completeCredentialSignIn = async (otp2fa?: string) => {
+    const res = await signIn('credentials', {
+      email: email.toLowerCase().trim(),
+      password,
+      ...(otp2fa ? { twoFactorOtp: otp2fa } : {}),
+      redirect: false,
+    })
+
+    if (res?.error) {
+      toast.error(otp2fa ? 'Invalid or expired 2FA OTP. Please try again.' : 'Invalid password. Please try again.')
+      return false
+    }
+
+    toast.success('Successfully logged in!')
+    let activeRole = userRole
+    try {
+      const sessRes = await fetch(`${apiUrl()}/api/auth/session`)
+      const sessData = await sessRes.json()
+      if (sessData?.user?.role) {
+        activeRole = sessData.user.role
+      }
+      const fastToken = sessData?.fastapiToken || sessData?.user?.fastapiToken
+      if (fastToken) {
+        localStorage.setItem('fastapi_token', fastToken)
+        localStorage.setItem('fastkirana_token', fastToken)
+        document.cookie = `fastapi_token=${fastToken}; path=/; max-age=43200; SameSite=Lax; Secure`
+        document.cookie = `fastkirana_token=${fastToken}; path=/; max-age=43200; SameSite=Lax; Secure`
+      }
+    } catch {
+      // ignore
+    }
+    const redirectUrl = getRoleRedirect(activeRole, email, callbackUrl)
+    window.location.href = redirectUrl
+    return true
+  }
+
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!password) {
@@ -267,38 +305,47 @@ function LoginForm() {
     setIsLoading(true)
 
     try {
-      const res = await signIn('credentials', {
-        email: email.toLowerCase().trim(),
-        password,
-        redirect: false,
+      const preCheck = await fetch(`${apiUrl()}/api/auth/admin-2fa`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.toLowerCase().trim(), password }),
       })
+      const preData = await preCheck.json().catch(() => ({}))
 
-      if (res?.error) {
-        toast.error('Invalid password. Please try again.')
-      } else {
-        toast.success('Successfully logged in!')
-        let activeRole = userRole
-        try {
-          const sessRes = await fetch(`${apiUrl()}/api/auth/session`)
-          const sessData = await sessRes.json()
-          if (sessData?.user?.role) {
-            activeRole = sessData.user.role
-          }
-          const fastToken = sessData?.fastapiToken || sessData?.user?.fastapiToken
-          if (fastToken) {
-            localStorage.setItem('fastapi_token', fastToken)
-            localStorage.setItem('fastkirana_token', fastToken)
-            document.cookie = `fastapi_token=${fastToken}; path=/; max-age=2592000; SameSite=Lax; Secure`
-            document.cookie = `fastkirana_token=${fastToken}; path=/; max-age=2592000; SameSite=Lax; Secure`
-          }
-        } catch (e) {
-          // ignore
-        }
-        const redirectUrl = getRoleRedirect(activeRole, email, callbackUrl)
-        window.location.href = redirectUrl
+      if (!preCheck.ok) {
+        toast.error(preData.error || 'Invalid password. Please try again.')
+        return
       }
+
+      if (preData.requires2FA) {
+        setTwoFactorHint(preData.channelLabel || 'your registered email / WhatsApp')
+        setTwoFactorOtp('')
+        setStep('ADMIN_2FA')
+        toast.success(`2FA Security Code sent to ${preData.channelLabel || 'your registered email / WhatsApp'}`)
+        return
+      }
+
+      await completeCredentialSignIn()
     } catch {
       toast.error('Authentication failed. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleAdmin2faSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const otpErr = validateOtp(twoFactorOtp)
+    if (otpErr) {
+      setErrors({ otp: otpErr })
+      return
+    }
+    setErrors({})
+    setIsLoading(true)
+    try {
+      await completeCredentialSignIn(twoFactorOtp)
+    } catch {
+      toast.error('2FA verification failed. Please try again.')
     } finally {
       setIsLoading(false)
     }
@@ -692,6 +739,66 @@ function LoginForm() {
             For users aged 18 and above (or with guardian consent under India&apos;s DPDP Act 2023).
           </p>
         </div>
+
+        {/* STEP 2a-2: ADMIN MANDATORY 2FA OTP */}
+        {step === 'ADMIN_2FA' && (
+          <form
+            className="mt-4 sm:mt-6 space-y-4 sm:space-y-5 animate-slide-down relative z-10"
+            onSubmit={handleAdmin2faSubmit}
+          >
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs font-medium text-amber-900 dark:text-amber-200">
+              Admin 2FA Security: Enter the 6-digit code sent to <strong>{twoFactorHint}</strong>.
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="admin-2fa-otp" className="font-bold text-xs text-text-secondary">6-Digit 2FA Code</Label>
+              <Input
+                id="admin-2fa-otp"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="Enter 6-digit code"
+                value={twoFactorOtp}
+                onChange={(e) => setTwoFactorOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                className="h-12 text-center text-lg tracking-widest font-black rounded-xl border-border bg-white/50 dark:bg-black/20"
+                disabled={isLoading}
+                required
+                autoFocus
+              />
+              {errors.otp && (
+                <p className="text-xs font-bold text-danger animate-slide-down">{errors.otp}</p>
+              )}
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full h-12 bg-gradient-to-r from-primary to-primary-light text-white font-black rounded-xl shadow-lg shadow-primary/20 cursor-pointer flex items-center justify-center gap-1.5"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  Verifying 2FA...
+                </>
+              ) : (
+                'Verify & Enter Admin'
+              )}
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setStep('PASSWORD')
+                setTwoFactorOtp('')
+                setErrors({})
+              }}
+              className="w-full text-xs text-text-muted"
+              disabled={isLoading}
+            >
+              ← Back to Password
+            </Button>
+          </form>
+        )}
 
         {/* STEP 2a: WORKER PASSWORD LOGIN */}
         {step === 'PASSWORD' && (

@@ -21,7 +21,7 @@ export default async function SuperAdminPage() {
   const assignedStoreId = session.user?.assignedStoreId || null
 
   const isSuperAdmin =
-    userEmail === 'superadmin@fastkirana.com' ||
+    userEmail === 'yuvrajyadavgtm26@gmail.com' ||
     userEmail.startsWith('superadmin') ||
     userPhone === '9170942500' ||
     (role === 'ADMIN' && !assignedStoreId)

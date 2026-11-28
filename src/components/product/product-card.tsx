@@ -374,10 +374,16 @@ function ProductCardComponent({ product, isCompact = false, renderArtwork }: Pro
 
     return (
       <div
+        onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
         className={cn(
           "relative shrink-0",
           floating
-            ? "h-[34px] w-[64px] sm:w-[68px]"
+            ? "h-[32px] sm:h-[34px] w-[56px] sm:w-[68px]"
             : isCompact
             ? "h-7 w-[54px] sm:w-14"
             : "h-7 sm:h-8 w-[58px] sm:w-16"
@@ -401,7 +407,7 @@ function ProductCardComponent({ product, isCompact = false, renderArtwork }: Pro
               }}
               disabled={resolvedStock <= 0 || !resolvedIsAvailable || (isStoreClosed && resolvedStock > 0) || !timingStatus.isAvailableNow}
               className={cn(
-                "w-full h-full font-black rounded-[9px] transition-all duration-200 overflow-hidden outline-none",
+                "w-full h-full min-h-[32px] sm:min-h-[34px] font-black rounded-[9px] transition-all duration-200 overflow-hidden outline-none",
                 showTwoTierOptions
                   ? "flex flex-col items-stretch justify-between border-[1.5px] border-[#16A34A] dark:border-emerald-500 bg-white dark:bg-zinc-900 shadow-[0_3px_10px_rgba(22,163,74,0.18)] cursor-pointer p-0"
                   : cn(
@@ -426,7 +432,7 @@ function ProductCardComponent({ product, isCompact = false, renderArtwork }: Pro
                   <span className="flex-1 flex items-center justify-center text-[10.5px] font-black text-[#15803D] dark:text-emerald-400 tracking-wide leading-none pt-0.5">
                     ADD
                   </span>
-                  <span className="w-full py-[2px] bg-[#ECFDF5] dark:bg-emerald-950/60 border-t border-emerald-200/70 dark:border-emerald-800/60 text-[8.5px] font-extrabold text-[#15803D] dark:text-emerald-300 leading-none text-center truncate px-1">
+                  <span className="w-full py-[2px] bg-[#ECFDF5] dark:bg-emerald-950/60 border-t border-emerald-200/70 dark:border-emerald-800/60 text-[7.5px] sm:text-[8.5px] font-extrabold text-[#15803D] dark:text-emerald-300 leading-none text-center whitespace-nowrap px-0.5 sm:px-1">
                     {hasVariants ? `${variantsList.length} options` : 'customise'}
                   </span>
                 </>
@@ -460,26 +466,36 @@ function ProductCardComponent({ product, isCompact = false, renderArtwork }: Pro
               )}
             >
               <motion.button
+                type="button"
                 whileTap={{ scale: 0.85 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-                onClick={handleDecrement}
-                className="flex-1 flex h-full items-center justify-center hover:bg-black/15 transition-all cursor-pointer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  handleDecrement(e)
+                }}
+                className="flex-1 min-w-[20px] flex h-full items-center justify-center hover:bg-black/15 active:bg-black/20 transition-all cursor-pointer"
                 aria-label="Decrease quantity"
               >
-                <Minus className="h-2.5 w-2.5 stroke-[3]" />
+                <Minus className="h-3 w-3 stroke-[3]" />
               </motion.button>
-              <span className="shrink-0 flex items-center justify-center font-black select-none text-[10px] sm:text-[11px] tabular-nums">
+              <span className="shrink-0 flex items-center justify-center font-black select-none text-[10.5px] sm:text-[11px] tabular-nums px-0.5">
                 {quantity}
               </span>
               <motion.button
+                type="button"
                 whileTap={{ scale: 0.85 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-                onClick={handleIncrement}
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  handleIncrement(e)
+                }}
                 disabled={(resolvedStock > 0 && quantity >= resolvedStock) || isStoreClosed}
-                className="flex-1 flex h-full items-center justify-center hover:bg-black/15 transition-all disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-w-[20px] flex h-full items-center justify-center hover:bg-black/15 active:bg-black/20 transition-all disabled:opacity-50 cursor-pointer"
                 aria-label="Increase quantity"
               >
-                <Plus className="h-2.5 w-2.5 stroke-[3]" />
+                <Plus className="h-3 w-3 stroke-[3]" />
               </motion.button>
             </motion.div>
           )}
@@ -592,7 +608,7 @@ function ProductCardComponent({ product, isCompact = false, renderArtwork }: Pro
             <div className="h-[1px] bg-[#E2E8F0] dark:bg-zinc-800" />
 
             {/* Integrated Weight / Variant Pill Row inside Grey Box (Shows pack weight like "500 ml ⌄") */}
-            <div className="h-[28px] pl-2 pr-[68px] sm:pr-[74px] flex items-center">
+            <div className="h-[28px] pl-1.5 sm:pl-2 pr-[58px] sm:pr-[74px] flex items-center">
               {hasOptions ? (
                 <button
                   type="button"
@@ -606,7 +622,7 @@ function ProductCardComponent({ product, isCompact = false, renderArtwork }: Pro
                     setActiveVariantProduct({ ...product, variants: variantsList })
                   }}
                   className={cn(
-                    "inline-flex items-center gap-0.5 text-[10px] sm:text-[10.5px] font-bold truncate max-w-full leading-none cursor-pointer",
+                    "inline-flex items-center gap-0.5 text-[9.5px] sm:text-[10.5px] font-bold truncate max-w-full leading-[1.35] cursor-pointer",
                     resolvedStock <= 0 || !resolvedIsAvailable
                       ? "text-slate-400 cursor-not-allowed"
                       : "text-slate-700 dark:text-zinc-200 hover:text-[#16A34A]"
@@ -616,15 +632,23 @@ function ProductCardComponent({ product, isCompact = false, renderArtwork }: Pro
                   <span className="text-[9px] opacity-70 shrink-0">⌄</span>
                 </button>
               ) : (
-                <span className="text-[10px] sm:text-[10.5px] font-bold text-slate-600 dark:text-zinc-400 truncate block leading-none">
+                <span className="text-[9.5px] sm:text-[10.5px] font-bold text-slate-600 dark:text-zinc-400 truncate block leading-[1.35]">
                   {product.unit}
                 </span>
               )}
             </div>
           </div>
 
-          {/* Floating Overlapping ADD / Stepper Button Anchored Bottom-Right */}
-          <div className="absolute bottom-[4px] right-0 z-20">
+          {/* Floating Overlapping ADD / Stepper Button Anchored Bottom-Right (generous touch halo prevents accidental card click) */}
+          <div
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            className="absolute bottom-[4px] right-0 z-30 p-1.5 -m-1.5"
+          >
             {renderActionButton(true)}
           </div>
         </div>
@@ -646,7 +670,7 @@ function ProductCardComponent({ product, isCompact = false, renderArtwork }: Pro
           </div>
 
           <h3 className={cn(
-            "font-bold text-[#0F172A] dark:text-zinc-100 line-clamp-2 leading-[1.24] group-hover:text-[#16A34A] dark:group-hover:text-emerald-400 transition-colors",
+            "font-bold text-[#0F172A] dark:text-zinc-100 line-clamp-3 leading-[1.24] group-hover:text-[#16A34A] dark:group-hover:text-emerald-400 transition-colors",
             isCompact
               ? "text-[11px] sm:text-[11.5px] min-h-[27px]"
               : "text-[11.5px] sm:text-[12.5px] min-h-[30px]"
@@ -815,7 +839,7 @@ function ProductCardComponent({ product, isCompact = false, renderArtwork }: Pro
               )
             )}
             <h3 className={cn(
-              "font-bold text-zinc-900 dark:text-zinc-100 line-clamp-2 leading-[1.28] flex-1 min-w-0 group-hover:text-orange-600 dark:group-hover:text-orange-400",
+              "font-bold text-zinc-900 dark:text-zinc-100 line-clamp-3 leading-[1.28] flex-1 min-w-0 group-hover:text-orange-600 dark:group-hover:text-orange-400",
               isCompact ? "text-[10.5px] min-h-[26px]" : "text-[11.5px] sm:text-[12.5px] min-h-[30px]"
             )}>
               {product.name}

@@ -1,7 +1,8 @@
 'use client';
 import { apiUrl, catalogApiUrl } from '@/lib/api-url';
 
-import { X, ShoppingBag, Minus, Plus, ArrowRight, ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ShoppingBag, Minus, Plus, ArrowRight, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
+import { useRouter, usePathname } from 'next/navigation'
 import { useCart } from '@/hooks/use-cart'
 import { useUIStore } from '@/stores/ui-store'
 import { formatPrice, formatTime12h } from '@/lib/utils'
@@ -45,9 +46,27 @@ export function CartDrawer() {
     updateItemNotes
   } = useCart()
 
+  const router = useRouter()
+  const pathname = usePathname()
   const [recommendations, setRecommendations] = useState<any[]>([])
   const [showBillDetails, setShowBillDetails] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
+  const [isProceeding, setIsProceeding] = useState(false)
+
+  useEffect(() => {
+    if (isOpen) {
+      setIsProceeding(false)
+      router.prefetch('/checkout')
+      router.prefetch('/login')
+    }
+  }, [isOpen, router])
+
+  useEffect(() => {
+    if (isOpen && (pathname?.startsWith('/checkout') || pathname?.startsWith('/login'))) {
+      setIsProceeding(false)
+      setCartOpen(false)
+    }
+  }, [pathname, isOpen, setCartOpen])
 
   const appliedCouponCode = useCartStore((s) => s.appliedCouponCode)
   const setAppliedCouponCode = useCartStore((s) => s.setAppliedCouponCode)
@@ -517,57 +536,30 @@ export function CartDrawer() {
             initial={isMobile ? { y: '100%', x: 0 } : { x: '100%', y: 0 }}
             animate={{ y: 0, x: 0 }}
             exit={isMobile ? { y: '100%', x: 0 } : { x: '100%', y: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-            drag={isMobile ? "y" : false}
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0.1, bottom: 0.8 }}
-            onDragEnd={(e, info) => {
-              if (isMobile && info.offset.y > 150) {
-                setCartOpen(false)
-              }
-            }}
-            className="gpu-accelerated fixed bottom-0 left-0 right-0 sm:left-auto sm:right-0 sm:top-0 z-[70] h-[88vh] max-h-[88dvh] sm:h-full w-full max-w-full sm:w-[420px] bg-white dark:bg-zinc-950 rounded-t-3xl sm:rounded-none shadow-2xl flex flex-col focus:outline-none border-t sm:border-t-0 sm:border-l border-zinc-100 dark:border-zinc-900/50 overflow-visible sm:overflow-x-hidden"
+            transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+            className="gpu-accelerated fixed inset-0 sm:left-auto sm:right-0 sm:top-0 sm:bottom-0 z-[70] h-[100dvh] max-h-[100dvh] sm:h-full w-full max-w-full sm:w-[420px] bg-white dark:bg-zinc-950 rounded-none shadow-2xl flex flex-col focus:outline-none sm:border-l border-zinc-100 dark:border-zinc-900/50 overflow-hidden"
           >
-            {/* Swiggy-style Floating Close Button (Mobile Top-Center above bottom sheet) */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic('light')
-                setCartOpen(false)
-              }}
-              className="sm:hidden absolute -top-12 left-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-zinc-900/90 dark:bg-zinc-800/95 hover:bg-black text-white flex items-center justify-center shadow-xl border border-white/20 active:scale-90 transition-transform cursor-pointer z-50 backdrop-blur-md"
-              aria-label="Close cart"
-            >
-              <X size={18} className="stroke-[2.5]" />
-            </button>
-
-            {/* Drag handle for mobile */}
-            <div className="flex justify-center py-2.5 sm:hidden cursor-grab active:cursor-grabbing shrink-0">
-              <div className="w-12 h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800" />
-            </div>
-
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-900 px-4 sm:px-5 py-3.5 shrink-0 bg-white dark:bg-zinc-950">
+            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-900 px-3 sm:px-4 py-2.5 shrink-0 bg-white dark:bg-zinc-950">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                  <ShoppingBag size={18} className="stroke-[2.2]" />
-                </div>
-                <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('light')
+                    setCartOpen(false)
+                  }}
+                  className="flex w-8 h-8 rounded-full bg-zinc-100/80 dark:bg-zinc-850 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 items-center justify-center transition-colors cursor-pointer active:scale-90 shrink-0"
+                  aria-label="Go back"
+                >
+                  <ArrowLeft size={17} className="stroke-[2.4]" />
+                </button>
+                <div className="flex items-center gap-2 min-w-0">
                   <h2 className="text-sm sm:text-base font-black text-zinc-900 dark:text-zinc-100">Your Cart</h2>
-                  <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-black">
+                  <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-black shrink-0">
                     {items.reduce((sum, item) => sum + item.quantity, 0)} {items.reduce((sum, item) => sum + item.quantity, 0) === 1 ? 'item' : 'items'}
                   </span>
                 </div>
               </div>
-              {/* Desktop Header Close Button (Hidden on Mobile, Swiggy-style top-center button used instead) */}
-              <button
-                type="button"
-                onClick={() => setCartOpen(false)}
-                className="hidden sm:flex w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-850 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 items-center justify-center transition-colors cursor-pointer"
-                aria-label="Close cart"
-              >
-                <X size={17} className="stroke-[2.5]" />
-              </button>
             </div>
 
         {/* Free Delivery Milestone Card (Matches Flutter CartFreeDeliveryBar) */}
@@ -577,19 +569,19 @@ export function CartDrawer() {
           const pct = Math.min(100, Math.round((activeSubtotal / Math.max(1, activeThreshold)) * 100))
 
           return (
-            <div className="px-3.5 pt-2.5 pb-1 shrink-0 bg-slate-50/70 dark:bg-zinc-900/40">
+            <div className="px-3 pt-2 pb-1 shrink-0 bg-slate-50/70 dark:bg-zinc-900/40">
               <div
                 className={cn(
-                  "rounded-[16px] bg-white dark:bg-zinc-900 border px-3 py-2.5 shadow-[0_3px_10px_rgba(15,23,42,0.04)]",
+                  "rounded-xl bg-white dark:bg-zinc-900 border px-2.5 py-2 shadow-[0_2px_8px_rgba(15,23,42,0.03)]",
                   isUnlocked
                     ? "border-[#BBF7D0] dark:border-emerald-800/70"
                     : "border-[#FED7AA] dark:border-orange-800/60"
                 )}
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <div
                     className={cn(
-                      "w-9 h-9 rounded-[11px] flex items-center justify-center text-[16px] shrink-0 shadow-xs",
+                      "w-7 h-7 rounded-lg flex items-center justify-center text-[13px] shrink-0 shadow-xs",
                       isUnlocked
                         ? "bg-gradient-to-br from-[#22C55E] to-[#15803D]"
                         : "bg-gradient-to-br from-[#FB923C] to-[#EA580C]"
@@ -598,14 +590,14 @@ export function CartDrawer() {
                     {isUnlocked ? '🎉' : '🛵'}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-black text-[#0F172A] dark:text-white leading-tight truncate">
+                    <p className="text-[11.5px] font-black text-[#0F172A] dark:text-white leading-tight">
                       {isUnlocked
                         ? 'FREE Delivery Unlocked!'
                         : `Add ₹${remaining} for FREE Delivery`}
                     </p>
                     <p
                       className={cn(
-                        "text-[10px] font-medium mt-0.5 truncate",
+                        "text-[10px] font-medium leading-tight mt-0.5",
                         isUnlocked
                           ? "text-[#15803D] dark:text-emerald-400"
                           : "text-slate-500 dark:text-zinc-400"
@@ -618,7 +610,7 @@ export function CartDrawer() {
                   </div>
                   <span
                     className={cn(
-                      "px-2 py-1 rounded-[9px] border text-[10.5px] font-extrabold shrink-0 tabular-nums",
+                      "px-2 py-0.5 rounded-md border text-[10px] font-extrabold shrink-0 tabular-nums",
                       isUnlocked
                         ? "bg-[#DCFCE7] dark:bg-emerald-950/60 border-[#86EFAC] dark:border-emerald-700 text-[#15803D] dark:text-emerald-300"
                         : "bg-[#FFF7ED] dark:bg-orange-950/50 border-[#FFEDD5] dark:border-orange-800 text-[#C2410C] dark:text-orange-300"
@@ -627,7 +619,7 @@ export function CartDrawer() {
                     {isUnlocked ? '✓ FREE' : `₹${Math.round(activeSubtotal)} / ₹${Math.round(activeThreshold)}`}
                   </span>
                 </div>
-                <div className="w-full h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden mt-2.5">
+                <div className="w-full h-1 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden mt-1.5">
                   <div
                     className={cn(
                       "h-full rounded-full transition-all duration-500",
@@ -742,7 +734,7 @@ export function CartDrawer() {
               {/* Grocery Items Section */}
               {groceryItems.length > 0 && (
                 <div className="flex flex-col">
-                  <div className="flex flex-col px-1 mb-3">
+                  <div className="flex flex-col px-1 mb-2">
                     <span className="text-xs font-black text-primary flex items-center gap-1.5">
                       📦 Grocery & Daily Essentials
                     </span>
@@ -750,9 +742,11 @@ export function CartDrawer() {
                       Delivered from FastMinute Darkstore
                     </span>
                   </div>
-                  <AnimatePresence initial={false}>
-                    {groceryItems.map(renderItemRow)}
-                  </AnimatePresence>
+                  <div className="rounded-2xl border border-zinc-200/75 dark:border-zinc-800 bg-white dark:bg-zinc-900 divide-y divide-zinc-100 dark:divide-zinc-800/80 overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+                    <AnimatePresence initial={false}>
+                      {groceryItems.map(renderItemRow)}
+                    </AnimatePresence>
+                  </div>
                 </div>
               )}
 
@@ -769,8 +763,8 @@ export function CartDrawer() {
                   return Object.entries(groups).map(([outletName, items]) => {
                     const isWedson = outletName.toLowerCase().includes('wedson')
                     return (
-                      <div key={outletName} className="flex flex-col pt-4 border-t border-zinc-100 dark:border-zinc-900">
-                        <div className="flex flex-col px-1 mb-3">
+                      <div key={outletName} className="flex flex-col pt-3 border-t border-zinc-100 dark:border-zinc-900">
+                        <div className="flex flex-col px-1 mb-2">
                           <span className="text-xs font-black text-rose-600 flex items-center gap-1.5">
                             {isWedson ? '🥘' : '☕'} {outletName}
                           </span>
@@ -778,9 +772,11 @@ export function CartDrawer() {
                             Freshly prepared at outlet kitchen
                           </span>
                         </div>
-                        <AnimatePresence initial={false}>
-                          {items.map(renderItemRow)}
-                        </AnimatePresence>
+                        <div className="rounded-2xl border border-zinc-200/75 dark:border-zinc-800 bg-white dark:bg-zinc-900 divide-y divide-zinc-100 dark:divide-zinc-800/80 overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+                          <AnimatePresence initial={false}>
+                            {items.map(renderItemRow)}
+                          </AnimatePresence>
+                        </div>
                       </div>
                     )
                   })
@@ -838,7 +834,7 @@ export function CartDrawer() {
                               />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-[10.5px] font-black text-zinc-800 dark:text-zinc-200 line-clamp-2 leading-tight">
+                              <p className="text-[10.5px] font-black text-zinc-800 dark:text-zinc-200 line-clamp-3 leading-tight">
                                 {prod.name}
                               </p>
                               <p className="text-[9px] text-zinc-400 font-bold mt-0.5">{prod.unit}</p>
@@ -1003,20 +999,31 @@ export function CartDrawer() {
                       <span>Min. Order ₹{minOrderValue} (Add {formatPrice(minOrderValue - subtotal)})</span>
                     </button>
                   ) : (
-                    <Link
-                      href="/checkout"
-                      prefetch={false}
+                    <button
+                      type="button"
+                      disabled={isProceeding}
                       onClick={() => {
                         triggerHaptic('medium')
-                        setCartOpen(false)
+                        setIsProceeding(true)
+                        router.push('/checkout')
+                        setTimeout(() => setIsProceeding(false), 3000)
                       }}
-                      className="group w-full h-[50px] rounded-[14px] bg-gradient-to-r from-[#15803D] to-[#008736] hover:from-[#166534] hover:to-[#047857] text-white transition-all duration-200 active:scale-[0.98] shadow-[0_6px_16px_rgba(21,128,61,0.28)] flex items-center justify-center gap-2 px-4 cursor-pointer font-black text-[13.5px] tracking-tight"
+                      className="group w-full h-[50px] rounded-[14px] bg-gradient-to-r from-[#15803D] to-[#008736] hover:from-[#166534] hover:to-[#047857] text-white transition-all duration-200 active:scale-[0.98] shadow-[0_6px_16px_rgba(21,128,61,0.28)] flex items-center justify-center gap-2 px-4 cursor-pointer font-black text-[13.5px] tracking-tight disabled:opacity-90"
                     >
-                      <span>Proceed to Checkout</span>
-                      <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center">
-                        <ArrowRight size={13} className="stroke-[2.8] transition-transform group-hover:translate-x-0.5" />
-                      </span>
-                    </Link>
+                      {isProceeding ? (
+                        <>
+                          <Loader2 size={16} className="animate-spin" />
+                          <span>Opening Checkout...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Proceed to Checkout</span>
+                          <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center">
+                            <ArrowRight size={13} className="stroke-[2.8] transition-transform group-hover:translate-x-0.5" />
+                          </span>
+                        </>
+                      )}
+                    </button>
                   )}
                 </div>
               </div>

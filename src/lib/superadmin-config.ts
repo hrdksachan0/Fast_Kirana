@@ -11,8 +11,8 @@ import { prisma } from '@/lib/prisma'
 
 // ─── Default Canonical Fallback (Zero Lockout Guarantee) ───────────────────
 const DEFAULT_STAFF_ACCOUNTS: Array<{ phone: string; email: string; restaurantId?: string }> = [
-  { phone: '9170942500', email: 'superadmin@fastkirana.com' },
-  { phone: '7054470303', email: 'admin@fastkirana.com' },
+  { phone: '9170942500', email: 'yuvrajyadavgtm26@gmail.com' },
+  { phone: '7054470303', email: 'yuviyadav277@gmail.com' },
   { phone: '9450358388', email: 'asrestaurant3@gmail.com', restaurantId: 'REST-101' },
   { phone: '9250138656', email: 'restaurant@fastkirana.com', restaurantId: 'REST-102' },
   { phone: '7991488783', email: 'baludyanhotelrestaurant@gmail.com', restaurantId: 'REST-103' },
@@ -48,7 +48,7 @@ async function loadCache() {
 
       for (const row of rows) {
         const digits = row.phone.replace(/\D/g, '').slice(-10)
-        if (row.email === 'superadmin@fastkirana.com' || digits === '9170942500') {
+        if (row.email === 'yuvrajyadavgtm26@gmail.com' || digits === '9170942500') {
           superadminPhones.add(digits)
         }
         phoneToEmail.set(digits, row.email)
@@ -99,8 +99,8 @@ export function isRootAdminAccount(identifier?: {
 
   // 1. Explicit global superadmin emails (HQ Master accounts)
   if (
-    email === 'admin@fastkirana.com' ||
-    email === 'superadmin@fastkirana.com'
+    email === 'yuviyadav277@gmail.com' ||
+    email === 'yuvrajyadavgtm26@gmail.com'
   ) {
     return true
   }

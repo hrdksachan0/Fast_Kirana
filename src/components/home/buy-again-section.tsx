@@ -170,7 +170,7 @@ export function BuyAgainSection() {
             {inStockProducts.map((product) => (
               <div
                 key={product.id}
-                className="w-[138px] sm:w-[158px] flex-shrink-0 snap-start"
+                className="w-[calc((100%-16px)/2.5)] sm:w-[158px] flex-shrink-0 snap-start"
               >
                 <ProductCard product={product} isCompact />
               </div>

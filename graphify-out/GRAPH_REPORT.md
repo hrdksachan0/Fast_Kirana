@@ -1,16 +1,16 @@
-# Graph Report - Fastkirana  (2026-11-28)
+# Graph Report - Fastkirana  (2026-11-29)
 
 ## Corpus Check
-- 1371 files · ~4,248,438 words
+- 1372 files · ~4,249,875 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 14779 nodes · 26042 edges · 608 communities (496 shown, 112 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1409 edges (avg confidence: 0.59)
+- 14789 nodes · 26094 edges · 625 communities (511 shown, 114 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 1436 edges (avg confidence: 0.59)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dd1e75dd`
+- Built from commit: `34757a79`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,19 +19,19 @@
 - User
 - Product
 - navratri_shopping_section.dart
-- home_sticky_search_toggle.dart
+- SliverPersistentHeaderDelegate
 - dioProvider
 - kitchen_order.dart
 - promotion-products.ts
 - cn
 - backend_recheck_2026_10_16_r2_probes.py
-- restaurant_provider.dart
+- home_screen.dart
 - design_system.dart
-- ../data/models/product.dart
+- admin_order_card.dart
 - order_tracking_screen.dart
 - campaign_block_section.dart
 - package:flutter/services.dart
-- dart:async
+- flutter_recheck_2026_10_19_r3_test.dart
 - store-config.ts
 - wallet.py
 - schemas.py
@@ -41,24 +41,24 @@
 - edit_picker_product_modal.dart
 - order_edit_modal.dart
 - index.ts
-- create_order
-- utils.ts
+- cache.py
+- formatPrice
 - admin_products.dart
 - location_service.dart
 - app_router.dart
 - product_card.dart
-- triggerHaptic
+- restaurant-orders-console.tsx
 - compilerOptions
 - vendor_console_screen.dart
 - campaign-config.ts
-- apiUrl
+- admin-dashboard.tsx
 - admin_orders_list.dart
 - FastKirana Production Deployment Guide
 - dependencies
 - delivery_dashboard.dart
 - cartProvider
 - models/cart.dart
-- String?
+- tracking_status_stepper.dart
 - pool_health
 - components.json
 - FastKirana Refactoring — Complete Status & Plan
@@ -76,7 +76,7 @@
 - firebase.py
 - skeletons.tsx
 - card_color_palette.dart
-- address_selector_sheet.dart
+- package:flutter_bounceable/flutter_bounceable.dart
 - product_repository.dart
 - delivery_mode_header.dart
 - notification_service.dart
@@ -95,7 +95,7 @@
 - responsive.dart
 - curated_brand_offer_card.dart
 - 2026-10-19-r4-checkout-controller.snapshot.dart
-- StoreInventory
+- products_helper.py
 - admin_filter_header.dart
 - FastKirana — Phase-wise Execution Plan
 - layout.md
@@ -105,16 +105,16 @@
 - Changelog
 - CORE DIRECTIVE: PREMIUM MOBILE APP IMAGE DIRECTION
 - campaign-manager.tsx
-- add_restaurant_product_modal.dart
-- product_image_with_badge.dart
+- add_picker_product_modal.dart
+- utils.ts
 - public/manifest.json
 - FastKirana Refactoring Plan
 - picker_order.dart
-- offline_experience_test.dart
+- Order
 - date-helpers.ts
 - package:dio/dio.dart
 - cart_screen.dart
-- product-search.service.ts
+- products/route.ts
 - order_recipient_helper.dart
 - High-Agency Frontend Skill
 - order_event.dart
@@ -128,7 +128,7 @@
 - prisma.ts
 - StatelessWidget
 - seed.ts
-- main_shell.dart
+- bool get
 - checkout.ts
 - 3. Custom Code That Deserves a Library
 - impeccable/SKILL.md
@@ -136,9 +136,9 @@
 - DateTime?
 - next-auth.d.ts
 - order_success_screen.dart
-- app_update_dialog.dart
+- vendor_login.dart
 - live.md
-- admin_dashboard.dart
+- ConsumerState
 - onboard.md
 - delivery_order.dart
 - RecognitionListener
@@ -152,7 +152,7 @@
 - cart_provider.dart
 - Handle `generate`
 - cart_coupon_card.dart
-- websockets.py
+- jwt.py
 - eslint.config.mjs
 - routers/__init__.py
 - map_picker_screen.dart
@@ -164,8 +164,8 @@
 - FastAPI Migration Plan — Full Backend Switch
 - FastKirana - Production Fix Plan
 - delivery_theme.dart
-- getLast10Digits
-- settings.py
+- restaurant_provider.dart
+- Restaurant
 - campaign_block.dart
 - Analysis & Synthesis Instructions
 - checkout_placing_order_overlay.dart
@@ -173,10 +173,10 @@
 - hub_availability_provider.dart
 - Product
 - checkout_draft.dart
-- package:shared_preferences/shared_preferences.dart
+- package:flutter_test/flutter_test.dart
 - postcss.config.mjs
 - prisma.config.ts
-- VoidCallback?
+- String?
 - route_detector.dart
 - nodemailer.d.ts
 - web-push.d.ts
@@ -228,11 +228,11 @@
 - 9. AI TELLS (Forbidden Patterns)
 - 12. THE COMBINATORIAL VARIATION ENGINE
 - 8. ANTI-AI-SLOP RULES
-- search_screen.dart
+- product_provider.dart
 - Persona-Based Design Testing
 - brand_offer_card_data.dart
 - Phase 3: Security Hardening
-- tracking_status_stepper.dart
+- package:shared_preferences/shared_preferences.dart
 - APPENDICES - Real Source-Backed Reference Material
 - 11. REDESIGN PROTOCOL
 - 3. DEFAULT ARCHITECTURE & CONVENTIONS
@@ -261,7 +261,7 @@
 - 21. MOBILE ANTI-AI-TELLS RULE
 - Phase 2: TypeScript Cleanup & Shared Types
 - FastKirana Security & Access Control Document
-- delivery_success_celebration_dialog.dart
+- restaurant-form.tsx
 - Context7 Deep Context & Memory Engine
 - cashfree.ts
 - 7. DIAL DEFINITIONS (Technical Reference)
@@ -293,34 +293,34 @@
 - rules/graphify.md
 - workflows/graphify.md
 - bolder.md
-- admin_order_card.dart
-- cart_items_section.dart
-- bool get
-- Order
-- otp_screen.dart
+- home_product_sections.dart
+- add_restaurant_product_modal.dart
+- blinkit_animated_bag.dart
+- delivery.py
+- package:flutter_riverpod/flutter_riverpod.dart
 - data.ts
-- Coupon
+- public.py
 - admin_notification_service.dart
 - app_toast.dart
 - @fastkirana
 - FastKirana Flutter
 - flutter_recheck_2026_10_17_r5_test.dart
 - capture-pages.spec.ts
-- product_provider.dart
-- StatefulWidget
+- offline_experience_test.dart
+- otp_screen.dart
 - TracerService
-- home_screen.dart
+- seasonal_switch_up_card.dart
 - customer_sound_service.dart
-- products/route.ts
-- constants.ts
+- [id]/route.ts
+- apiUrl
 - main.dart
 - api_client.dart
 - secure_storage_service.dart
 - page_transitions.dart
 - campaign-templates.test.ts
 - Cart?
-- package:flutter_bounceable/flutter_bounceable.dart
-- home_top_categories_grid.dart
+- rider_active_delivery_card.dart
+- main_shell.dart
 - useUIStore
 - gifting-store-tab.tsx
 - admin-reports.tsx
@@ -328,7 +328,7 @@
 - Operate mode depth (and Read notes)
 - Supabase
 - FastKiranaCustomerUser
-- categoriesProvider
+- dart:async
 - tracer_service.dart
 - addresses.py
 - Changelog
@@ -337,14 +337,14 @@
 - vendors.py
 - checkout/layout.tsx
 - idempotency.ts
-- navratri_shopping_section_test.dart
+- navratri_linked_products_test.dart
 - Order?
 - routers/auth.py
 - campaign_bento_models.dart
-- ../core/utils/restaurant_utils.dart
+- restaurant_settings_tab.dart
 - swiggy_cancel_bottom_sheet.dart
 - delivery_orders_tab.dart
-- category_products_screen.dart
+- currentStoreHubProvider
 - Payment/cart verification — 19 October 2026
 - Remaining work for Antigravity
 - package:flutter/material.dart
@@ -354,45 +354,45 @@
 - Canvas UI Rules & Best Practices
 - TestHeaderSpoofing
 - auth-guard.ts
-- deep_link_service.dart
+- payment_failed_cod_sheet.dart
 - test_websocket_concurrency.py
 - LoadTestMetrics
 - product_service.py
 - campaign/route.ts
-- home_top_header.dart
+- app_cached_image.dart
 - checkout_screen.dart
-- gifting_celebration_bento_box.dart
+- List
 - add_address_screen.dart
 - FastKirana independent Python backend recheck — 16 October 2026, revision 2
 - gifting_sparkle_canvas.dart
 - Section Definitions
 - api_endpoints.dart
-- cart_bill_summary_card.dart
+- orders_helper.py
 - order_alarm_service.dart
 - FastKirana backend remediation plan — revision 2
 - FastKirana independent recheck and Antigravity plan — 16 October 2026
-- featured-categories/route.ts
+- featured-categories-manager.tsx
 - Current outcome
-- navratri_linked_products_test.dart
+- Widget
 - Campaign Manager
 - payment_gateway_handler.dart
 - cart/layout.tsx
-- order.ts
-- home_category_toggle.dart
-- store-status-pill.tsx
-- app_cached_image.dart
+- Animation
+- lib/widgets/empty_state.dart
+- FastApiClient
+- brand_button.dart
 - doctor.md
-- products_helper.py
+- StatefulWidget
 - instrumentation.ts
-- public.py
+- Coupon
 - sync-navratri-assets.mjs
 - FastKirana / FastMinute independent recheck — 19 October 2026, revision 3
-- order_item_helper.dart
+- home_aisle_spotlight_banner.dart
 - FastKirana / FastMinute independent recheck — 19 October 2026
 - ConnectionManager
 - run_python_recheck_2026_10_19_r3.py
-- add_review_screen.dart
-- address_provider.dart
+- restaurant_sales_report_tab.dart
+- store_hub_provider.dart
 - checkout_draft_provider.dart
 - rider_location_service.dart
 - Thermal POS & Kitchen Order Ticket (KOT) Expert Guide
@@ -400,37 +400,37 @@
 - Supabase Postgres Best Practices
 - FastKirana payment/cart recheck — 17 October 2026, revision 2
 - setup_ec2.sh
-- checkout_delivery_address_card.dart
+- home_category_toggle.dart
 - assetlinks.json/route.ts
 - TestHardcodedChecksRemoved
 - admin-csv-import.tsx
-- picker.py
+- get_picker_orders
 - contact/page.tsx
 - refund-policy/page.tsx
 - shipping-policy/page.tsx
 - terms/page.tsx
 - campaigns.py
 - brand_offer_card_data.dart
-- live_gps_route_card.dart
-- run_python_recheck_2026_10_17.py
+- deep_link_service.dart
+- dotenv
 - FastKirana payment/cart recheck — 17 October 2026
-- restaurant_delivery_loading_screen.dart
+- delivery_success_celebration_dialog.dart
 - FastKirana independent combined recheck — 17 October 2026, revision 2
 - featured_categories.dart
 - home_infinite_feed.dart
 - address_formatter.dart
-- deals-curation-hub.tsx
+- notifications_screen.dart
 - advanced-full-text-search.md
-- address_repository.dart
-- darkstore_switch_dialog.dart
+- store_hub.dart
+- cart_bill_details_card.dart
 - advanced-jsonb-indexing.md
 - TestNoSensitiveLogging
 - main.py
 - conn-idle-timeout.md
 - FastKirana independent combined recheck — 17 October 2026, revision 3
 - directions/route.ts
-- middleware/auth.py
-- health.py
+- live_gps_route_card.dart
+- address_provider.dart
 - TestRateLimiter
 - conn-limits.md
 - conn-pooling.md
@@ -438,16 +438,16 @@
 - data-batch-inserts.md
 - integration_test.dart
 - Pending-payment recheck — 19 October 2026, revision 3
-- dotenv
+- run_python_recheck_2026_10_17_r2.py
 - bakery_store_config.dart
 - run_python_recheck_2026_10_17_r3.py
 - deploy
-- bcryptjs
+- picker_scan_screen.dart
 - run_python_recheck_2026_10_17_r4.py
 - gifting_store_config.dart
 - tracker-map-view.tsx
 - TestMasterOTPBypass
-- proximity_delivery_guard_sheet.dart
+- restaurant_delivery_loading_screen.dart
 - TestDBPoolConfig
 - Flutter featured categories
 - data-n-plus-one.md
@@ -455,12 +455,12 @@
 - Financial Decimal Migration Plan: Float $\to$ Decimal(10, 2)
 - run_python_recheck_2026_10_17_r5.py
 - 3. Open work for Antigravity
-- blinkit_animated_bag.dart
+- app_confirmation_dialog.dart
 - luxury_ui_components.dart
 - restaurant-schemas.ts
 - run_python_recheck_2026_10_19_r2.py
 - env.py
-- orders_helper.py
+- navratri_animation.dart
 - paytm_callback
 - admin-settings.tsx
 - store_serviceability_sheet.dart
@@ -491,9 +491,9 @@
 - security-rls-basics.md
 - security-rls-performance.md
 - _template.md
-- package:flutter_riverpod/flutter_riverpod.dart
-- widgets.dart
-- onboarding_screen.dart
+- floating_order_tracking_bar.dart
+- shimmer_box.dart
+- cart/cart.dart
 - FastKirana verification and Antigravity handoff — 15 October 2026
 - add_item_search_sheet.dart
 - FastKirana latest saved-worktree verification — 14 October 2026
@@ -501,23 +501,23 @@
 - Priority fixes and required regressions
 - Independent FastKirana backend verification — 15 October 2026
 - TestTrackingAndQrFixes
-- cart_repository.dart
-- home_layout_provider.dart
+- dart:convert
+- fresh_market_card.dart
 - push-notifications/route.ts
 - FastKirana independent Python backend recheck — 16 October 2026
 - admin-banners.tsx
 - settings-tab.tsx
 - FastKirana / FastMinute — 19 October 2026, revision 5
 - FastKirana Python backend — evidence plan for a 9/10 reassessment
-- offline_zero_signal_screen.dart
+- Color
 - Q: take help from graphify
 - 2. Comprehensive Resolution of Prior Findings
 - Resolution of All Release Blockers
-- payment_failed_cod_sheet.dart
+- wishlist.py
 - banner.dart
 - Timer?
 - database.py
-- api-response.ts
+- getLast10Digits
 - FastKirana independent backend recheck — 15 October 2026, revision 2
 - FastKirana / FastMinute independent recheck — 19 October 2026, revision 4
 - 🛵 FastMinute Delivery Rider Hiring & Operations Kit
@@ -526,17 +526,17 @@
 - @base-ui/react
 - run_python_recheck_2026_10_19.py
 - run_python_recheck_2026_10_19_r4.py
-- broadcast_kot
-- dart:convert
+- _HomeScreenState
+- banner_repository.dart
 - orders.dart
-- http_exception_handler
-- restaurant_menu_catalog_tab.dart
+- settings/route.ts
+- kot_print_service.dart
 - ANTIGRAVITY_COMBINED_HANDOFF_2026-10-17.md
 - delivery-routing.ts
-- offline_banner.dart
+- offline_zero_signal_screen.dart
 - @auth/prisma-adapter
 - FastKirana payment/cart recheck — 17 October 2026, revision 4
-- AnimationController
+- grocery_delivery_loading_screen.dart
 - app/app/page.tsx
 - cart_security_recheck_2026_10_19.py
 - PaytmChecksum
@@ -544,7 +544,7 @@
 - tracking_map_view.dart
 - 📋 FastMinute - ऑफलाइन राइडर ऑनबोर्डिंग एवं वेरिफिकेशन फॉर्म
 - Payment/cart recheck — 19 October 2026, revision 2
-- xlsx
+- address_repository.dart
 - about/page.tsx
 - FastKirana / FastMinute independent recheck — 19 October 2026, revision 2
 - Antigravity handoff: real-world release verification
@@ -553,49 +553,66 @@
 - app_connectivity.dart
 - FastKirana independent recheck — 17 October 2026, revision 4
 - finalize_recheck_2026_10_19_r4.py
-- zepto_connectivity_pill.dart
+- darkstore_switch_dialog.dart
 - campaign_config.py
-- package.json
+- guest_device_service.dart
 - navratri.spec.ts
 - zustand
-- storefront-client.tsx
-- StoreSetting
+- Diagnostic Scan
+- profile_operations_suite.dart
+- middleware/auth.py
 - campaign-blocks.ts
 - supabase-storage.ts
 - order_event_bus.dart
 - app_flavor.dart
 - update_featured_categories
 - order-inventory-manager.ts
-- @prisma/client
-- seasonal_switch_up_card.dart
+- health.py
+- AnimationController
 - orders/[id]/page.tsx
-- resend
+- campaign_artwork.dart
 - campaign-studio.tsx
-- @sentry/nextjs
+- _verify_ws_ticket
 - date-fns
-- List
+- subscription_screen.dart
 - @types/web-push
+- breakfast_club_card.dart
 - logger_service.dart
 - geo_math_utils.dart
 - DrawerErrorBoundary
 - curated_brand_offer_card.dart
 - auth_repository.dart
 - models.dart
+- class-variance-authority
+- order_item_helper.dart
+- react
+- shadcn
+- @types/react-dom
+- web-push
 - @types/papaparse
-- breakfast_club_card.dart
+- admin_stat_card.dart
+- movie_night_card.dart
+- cart_bill_summary_card.dart
+- create_ws_ticket
+- brand_logo.dart
+- biometric_service.dart
+- cafe.dart
+- firebase_options.dart
 - restaurant-report.service.ts
+- fuzzy_matcher.dart
+- AdminFilterHeader
 
 ## God Nodes (most connected - your core abstractions)
 1. `apiUrl()` - 206 edges
 2. `cn()` - 167 edges
 3. `dioProvider` - 127 edges
 4. `User` - 121 edges
-5. `Order` - 101 edges
+5. `Order` - 102 edges
 6. `formatPrice()` - 100 edges
 7. `Product` - 98 edges
 8. `triggerHaptic()` - 90 edges
 9. `useUIStore` - 71 edges
-10. `OrderStatus` - 68 edges
+10. `OrderStatus` - 69 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `get_daily_finance_reconciliation()` --indirect_call--> `value()`  [INFERRED]
@@ -606,13 +623,13 @@
   fastapi-backend/routers/orders_mutations.py → docs/verification/backend_recheck_2026_10_16_r2_probes.py
 - `update_order()` --indirect_call--> `value()`  [INFERRED]
   fastapi-backend/routers/orders_mutations.py → docs/verification/backend_recheck_2026_10_16_r2_probes.py
-- `setup()` --indirect_call--> `set_cache()`  [INFERRED]
-  docs/verification/backend_recheck_2026_10_16_r2_probes.py → fastapi-backend/utils/cache.py
+- `sse_single_order_stream()` --indirect_call--> `value()`  [INFERRED]
+  fastapi-backend/routers/websockets.py → docs/verification/backend_recheck_2026_10_16_r2_probes.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (608 total, 112 thin omitted)
+## Communities (625 total, 114 thin omitted)
 
 ### Community 0 - "picker_dashboard.dart"
 Cohesion: 0.05
@@ -620,23 +637,23 @@ Nodes (39): ../common/order_edit_modal.dart, ../../core/services/offline_sync_se
 
 ### Community 1 - "User"
 Cohesion: 0.03
-Nodes (172): Coupon, PromoBanner, RestaurantPayout, Review, User, admin_batch_patch_products(), admin_block_user(), admin_bulk_import_products() (+164 more)
+Nodes (191): Coupon, PriceHistory, PromoBanner, RestaurantPayout, RestaurantReview, Review, User, admin_batch_patch_products() (+183 more)
 
 ### Community 2 - "Product"
-Cohesion: 0.03
-Nodes (169): Base, Address, Banner, Cart, Category, DarkStore, DishVariant, FoodDish (+161 more)
+Cohesion: 0.02
+Nodes (193): Base, Address, Banner, Cart, Category, DarkStore, DishVariant, FoodDish (+185 more)
 
 ### Community 3 - "navratri_shopping_section.dart"
 Cohesion: 0.03
 Nodes (76): campaign_block_section.dart, NavratriPromotion, _appearance, build, _CampaignStyle, catalog, catalogFailed, catalogLoading (+68 more)
 
-### Community 4 - "home_sticky_search_toggle.dart"
-Cohesion: 0.08
-Nodes (24): _StickyAdminFilterHeaderDelegate, _VendorTabBarHeaderDelegate, _CategoryChipsDelegate, build, createState, dispose, _dynamicPlaceholders, height (+16 more)
+### Community 4 - "SliverPersistentHeaderDelegate"
+Cohesion: 0.33
+Nodes (6): _StickyAdminFilterHeaderDelegate, _VendorTabBarHeaderDelegate, _CategoryChipsDelegate, HomeStickyHeaderDelegate, NavratriPinnedHeader, SliverPersistentHeaderDelegate
 
 ### Community 5 - "dioProvider"
 Cohesion: 0.03
-Nodes (133): AutomaticKeepAliveClientMixin, ConsumerState, ConsumerStatefulWidget, DeliveryLoginScreen, dioProvider, _handleBackPress, _handleLogout, AdminOrdersScreen (+125 more)
+Nodes (76): AutomaticKeepAliveClientMixin, DeliveryLoginScreen, dioProvider, _handleBackPress, _handleLogout, AdminOrdersScreen, _AdminOrdersScreenState, _assignRider (+68 more)
 
 ### Community 6 - "kitchen_order.dart"
 Cohesion: 0.05
@@ -647,24 +664,24 @@ Cohesion: 0.57
 Nodes (3): loadCampaignProductDetails(), missingCampaignProductIds(), usePromotionProducts()
 
 ### Community 8 - "cn"
-Cohesion: 0.04
-Nodes (70): RootLayout(), iconMap, ProductPage(), ProductPageProps, revalidate, AccountDashboardProps, WishlistClient(), WishlistItem (+62 more)
+Cohesion: 0.02
+Nodes (117): Error(), GlobalError(), RootLayout(), AccountDashboardProps, WishlistClient(), WishlistItem, RestaurantManager(), RestaurantManagerProps (+109 more)
 
 ### Community 9 - "backend_recheck_2026_10_16_r2_probes.py"
 Cohesion: 0.06
-Nodes (41): FakeDB, item(), main(), matches(), quote_and_recover(), Independent review probes: fake ORM/cache only; no live SQL or services., Result, setup() (+33 more)
+Nodes (42): FakeDB, item(), main(), matches(), quote_and_recover(), Independent review probes: fake ORM/cache only; no live SQL or services., Result, setup() (+34 more)
 
-### Community 10 - "restaurant_provider.dart"
-Cohesion: 0.06
-Nodes (43): build, _centerCategoryInHorizontalBar, build, _buildFilterPill, createState, _cuisineCategories, dispose, RestaurantsListScreen (+35 more)
+### Community 10 - "home_screen.dart"
+Cohesion: 0.01
+Nodes (188): admin_products.dart, admin_riders_screen.dart, app_cached_image.dart, ../bakery/bakery_store_screen.dart, ../campaign_bento/campaign_bento_zone.dart, ../../categories/category_products_screen.dart, ../core/utils/category_transition_helper.dart, ../../core/utils/fuzzy_matcher.dart (+180 more)
 
 ### Community 11 - "design_system.dart"
 Cohesion: 0.01
 Nodes (226): accent, accentDark, accentGradient, accentLight, amber200, amber300, amber400, amber50 (+218 more)
 
-### Community 12 - "../data/models/product.dart"
-Cohesion: 0.04
-Nodes (46): ../data/models/product.dart, accentColor, bgTop, _BloomPanoramicHeader, borderColor, card, createState, _defaultProduceCategory (+38 more)
+### Community 12 - "admin_order_card.dart"
+Cohesion: 0.02
+Nodes (136): address_book_screen.dart, ../cart/cart_screen.dart, ../cart/widgets/cart_upsell_carousel.dart, FadeSlideRoute, _loadSettings, availableRiders, build, _buildRiderGpsFreshnessPill (+128 more)
 
 ### Community 13 - "order_tracking_screen.dart"
 Cohesion: 0.02
@@ -675,20 +692,20 @@ Cohesion: 0.04
 Nodes (58): bool loading,, campaign_block.dart, CampaignBlock, CampaignBlock get, appearance, art, _ArtworkMotionState, assetKey (+50 more)
 
 ### Community 15 - "package:flutter/services.dart"
-Cohesion: 0.02
-Nodes (123): address_book_screen.dart, ../../auth/login_screen.dart, ../core/config/app_config.dart, ../core/utils/app_url_launcher.dart, alertPulse, AppHaptics, smoothAdd, smoothTick (+115 more)
-
-### Community 16 - "dart:async"
 Cohesion: 0.03
-Nodes (82): dart:async, FailSecondWrite, FailSecondWrite, BlockCartWrites, blockCart, BlockCartWrites, blockJournal, captured (+74 more)
+Nodes (68): ../../auth/login_screen.dart, alertPulse, AppHaptics, smoothAdd, smoothTick, subtleTap, CartCelebrationModal, show (+60 more)
+
+### Community 16 - "flutter_recheck_2026_10_19_r3_test.dart"
+Cohesion: 0.04
+Nodes (61): FailSecondWrite, FailSecondWrite, BlockCartWrites, blockCart, BlockCartWrites, blockJournal, captured, cartDio (+53 more)
 
 ### Community 17 - "store-config.ts"
 Cohesion: 0.12
 Nodes (9): CAFE_FREE_DELIVERY_THRESHOLD, COMBINED_FREE_DELIVERY_THRESHOLD, DELIVERY_FEE, DELIVERY_RADIUS_KM, GROCERY_FREE_DELIVERY_THRESHOLD, MIN_ORDER_VALUE, SHOP_NAME, STORE_LAT (+1 more)
 
 ### Community 18 - "wallet.py"
-Cohesion: 0.04
-Nodes (78): BaseSettings, Decimal, Settings, CustomerWallet, Referral, ReferralStatus, WalletTransaction, WalletTxStatus (+70 more)
+Cohesion: 0.05
+Nodes (77): Decimal, CustomerWallet, Referral, ReferralStatus, WalletTransaction, WalletTxStatus, WalletTxType, _check_razorpay_order_paid() (+69 more)
 
 ### Community 19 - "schemas.py"
 Cohesion: 0.11
@@ -696,7 +713,7 @@ Nodes (29): AddressCreate, AddressUpdate, CashDepositRequest, CategoryCreate, Ca
 
 ### Community 20 - "value_picks_card.dart"
 Cohesion: 0.03
-Nodes (57): accent, _animating, artIndex, _cachedPairs, _canPlay, card, _clock, createState (+49 more)
+Nodes (58): accent, _animating, artIndex, build, _cachedPairs, _canPlay, card, _clock (+50 more)
 
 ### Community 21 - "order.dart"
 Cohesion: 0.03
@@ -712,44 +729,44 @@ Cohesion: 0.02
 Nodes (96): aCreated, AddonGroup, AddonItem, addons, address, aName, aSort, availableEndTime (+88 more)
 
 ### Community 23 - "edit_picker_product_modal.dart"
-Cohesion: 0.03
-Nodes (71): CachedMapTileProvider, customHeaders, getImage, brandGreen, brandOrange, build, _calculateDiscount, createState (+63 more)
+Cohesion: 0.08
+Nodes (26): brandGreen, brandOrange, build, _calculateDiscount, createState, dispose, EditPickerProductModal, _EditPickerProductModalState (+18 more)
 
 ### Community 24 - "order_edit_modal.dart"
-Cohesion: 0.03
-Nodes (78): ../../core/services/admin_authorization.dart, ../../core/services/admin_notification_service.dart, ../core/utils/app_toast.dart, ../data/models/order.dart, assignedStoreId, build, _buildRiderCard, _buildSummaryCard (+70 more)
+Cohesion: 0.02
+Nodes (103): ../../core/services/admin_authorization.dart, ../../core/services/admin_notification_service.dart, ../../../../core/services/kot_print_service.dart, ../core/utils/app_toast.dart, ../../core/utils/order_item_helper.dart, ../data/models/order.dart, ../../delivery/widgets/rider_cart_modal.dart, AdminRidersScreen (+95 more)
 
 ### Community 25 - "index.ts"
 Cohesion: 0.03
-Nodes (109): metadata, dynamic, revalidate, CategoryPage(), CategoryPageProps, revalidate, getCachedAllGroceryProducts, getCachedBanners (+101 more)
+Nodes (108): metadata, dynamic, revalidate, CategoryPage(), CategoryPageProps, revalidate, CheckoutOrderSummary(), OrderSummaryProps (+100 more)
 
-### Community 26 - "create_order"
-Cohesion: 0.05
-Nodes (65): clear_banners_cache(), clear_cache(), get_banners(), AsyncSession, get, post, Response, Get active promotional banners with high-speed Redis & in-memory multi-tier… (+57 more)
+### Community 26 - "cache.py"
+Cohesion: 0.04
+Nodes (91): clear_banners_cache(), clear_cache(), get_banners(), AsyncSession, get, post, Response, Get active promotional banners with high-speed Redis & in-memory multi-tier… (+83 more)
 
-### Community 27 - "utils.ts"
-Cohesion: 0.03
-Nodes (105): CheckoutCouponInput(), CouponInputProps, CheckoutOrderSummary(), OrderSummaryProps, ActiveDeliveryCard(), ActiveDeliveryCardProps, itemVariants, CodPaymentModal() (+97 more)
+### Community 27 - "formatPrice"
+Cohesion: 0.04
+Nodes (74): CheckoutCouponInput(), CouponInputProps, ActiveDeliveryCard(), ActiveDeliveryCardProps, itemVariants, CodPaymentModal(), CodPaymentModalProps, ModalStep (+66 more)
 
 ### Community 28 - "admin_products.dart"
 Cohesion: 0.04
-Nodes (57): _updateMart, _addPresetVariants, _addVariant, AdminProductsScreen, _AdminProductsScreenState, build, _buildCategoryChip, _buildGroceryCategoryChips (+49 more)
+Nodes (45): _addPresetVariants, _addVariant, _buildCategoryChip, _buildGroceryCategoryChips, _buildMiniInput, _buildPresetChip, _buildRestaurantOutletChips, _buildSectionTitle (+37 more)
 
 ### Community 29 - "location_service.dart"
-Cohesion: 0.03
-Nodes (97): CheckoutState, CheckoutController, applyLocationDetails, area, baseFee, bootstrapUserLocation, _cachedAddress, calculateDynamicEta (+89 more)
+Cohesion: 0.04
+Nodes (55): area, baseFee, _cachedAddress, calculateDynamicEta, cart, city, deliveryFee, detectAndApplyGpsLocation (+47 more)
 
 ### Community 30 - "app_router.dart"
-Cohesion: 0.05
-Nodes (37): AppRouteObserver, AppRouter, currentRoute, didPop, didPush, didReplace, generateRoute, navigatorKey (+29 more)
+Cohesion: 0.04
+Nodes (44): AppRouteObserver, AppRouter, currentRoute, didPop, didPush, didReplace, generateRoute, navigatorKey (+36 more)
 
 ### Community 31 - "product_card.dart"
-Cohesion: 0.04
-Nodes (46): cart_conflict_dialog.dart, ../core/utils/app_haptics.dart, createState, didChangeDependencies, _effectiveWidth, heroTag, isCompact, _isPressed (+38 more)
+Cohesion: 0.02
+Nodes (110): cart_conflict_dialog.dart, CartItem, ../core/utils/app_haptics.dart, ../core/utils/restaurant_utils.dart, ../core/utils/stock_notice_helper.dart, ../core/widgets/app_cached_image.dart, ../data/models/cart.dart, build (+102 more)
 
-### Community 32 - "triggerHaptic"
-Cohesion: 0.03
-Nodes (98): DeliveryHeader(), DeliveryHeaderProps, LiveClock(), UpiQrModal(), loadQrData(), UpiQrModalProps, DeliveryDashboard(), Error() (+90 more)
+### Community 32 - "restaurant-orders-console.tsx"
+Cohesion: 0.04
+Nodes (69): UpiQrModal(), loadQrData(), UpiQrModalProps, RestaurantKitchenPage(), StoreControlBar(), StoreControlBarProps, KdsActivePrepView(), KdsActivePrepViewProps (+61 more)
 
 ### Community 33 - "compilerOptions"
 Cohesion: 0.06
@@ -757,15 +774,15 @@ Nodes (35): check_all_products.ts, dom, dom.iterable, esnext, fastkirana_flutter
 
 ### Community 34 - "vendor_console_screen.dart"
 Cohesion: 0.03
-Nodes (68): _audioPlayer, brandGreen, brandOrange, build, _buildDateWiseSalesList, _buildEmptyVendorsView, _buildFinancialKPIBanner, _buildKPITile (+60 more)
+Nodes (64): _audioPlayer, brandGreen, brandOrange, _buildDateWiseSalesList, _buildEmptyVendorsView, _buildFinancialKPIBanner, _buildKPITile, _buildLiveOrdersTab (+56 more)
 
 ### Community 35 - "campaign-config.ts"
-Cohesion: 0.11
-Nodes (19): NavratriData, bundledCampaign, disabledCampaign, getStoredCampaign(), memoryCampaignCache, saveCampaignToCache(), campaignAppearance, campaignBlockSchema (+11 more)
+Cohesion: 0.16
+Nodes (12): NavratriData, campaignAppearance, campaignBlockSchema, campaignLabels, CampaignMotion, campaignMotionSchema, campaignSchema, colour (+4 more)
 
-### Community 36 - "apiUrl"
+### Community 36 - "admin-dashboard.tsx"
 Cohesion: 0.02
-Nodes (165): validateCartOnCheckout(), CheckoutVerifyContent(), DoorstepPayPage(), loadCashfreeScript(), EditableGroceryProduct, EditProductPriceModal(), EditProductPriceModalProps, PickerPriceManagerModalProps (+157 more)
+Nodes (83): AdminDashboard(), AdminDashboardProps, BannersTab, BlockCustomerModal, CategoryEditModal, FinancialSummary, FlashDealsTab, MediaLibraryModal (+75 more)
 
 ### Community 37 - "admin_orders_list.dart"
 Cohesion: 0.02
@@ -777,23 +794,23 @@ Nodes (26): 1. Generate Release Keystore, 2. Configure Signing, 3. Verify Fireba
 
 ### Community 39 - "dependencies"
 Cohesion: 0.03
-Nodes (65): class-variance-authority, clsx, framer-motion, @google/genai, libphonenumber-js, lru-cache, lucide-react, next (+57 more)
+Nodes (66): bcryptjs, clsx, framer-motion, @google/genai, libphonenumber-js, lru-cache, lucide-react, next (+58 more)
 
 ### Community 40 - "delivery_dashboard.dart"
-Cohesion: 0.02
-Nodes (83): ../admin/widgets/admin_console_skeletons.dart, ../common/widgets/battery_optimization_dialog.dart, ../../core/services/rider_location_service.dart, delivery_dashboard.dart, _activeTab, _applyDeliveredGuard, _assignedStoreId, _assignedStoreName (+75 more)
+Cohesion: 0.03
+Nodes (75): ../admin/widgets/admin_console_skeletons.dart, ../common/widgets/battery_optimization_dialog.dart, ../../core/services/rider_location_service.dart, delivery_dashboard.dart, _activeTab, _applyDeliveredGuard, _assignedStoreId, _assignedStoreName (+67 more)
 
 ### Community 41 - "cartProvider"
 Cohesion: 0.02
-Nodes (149): ../checkout/checkout_screen.dart, ../checkout/controllers/checkout_controller.dart, checkoutControllerProvider, ConsumerWidget, ../data/models/cart.dart, ../data/models/gifting_store_config.dart, checkPendingPaymentStatus, _onCashfreeError (+141 more)
+Nodes (142): ../checkout/checkout_screen.dart, ../checkout/controllers/checkout_controller.dart, ConsumerWidget, checkPendingPaymentStatus, _onCashfreeError, _onCashfreeSuccess, deliveryTierProvider, AdminOrderCard (+134 more)
 
 ### Community 42 - "models/cart.dart"
 Cohesion: 0.08
 Nodes (25): appliedCouponCode, Cart, cartId, CartItem, copyWith, couponDiscount, createdAt, empty (+17 more)
 
-### Community 43 - "String?"
-Cohesion: 0.02
-Nodes (92): Color, _generate_referral_code(), Generate a unique referral code like FAST1234, upgrade(), AdminStatCard, bgColor, borderColor, build (+84 more)
+### Community 43 - "tracking_status_stepper.dart"
+Cohesion: 0.09
+Nodes (22): activeColor, AnimatedStepNode, _AnimatedStepNodeState, build, cleanDisplayId, completedColor, createState, didUpdateWidget (+14 more)
 
 ### Community 44 - "pool_health"
 Cohesion: 0.20
@@ -812,8 +829,8 @@ Cohesion: 0.04
 Nodes (45): address, _byKey, catId, catSlug, darkstoreLocation, _ensureInitialized, false, find (+37 more)
 
 ### Community 48 - "picker/page.tsx"
-Cohesion: 0.10
-Nodes (30): BinPlacementAlert(), BinPlacementAlertProps, CameraScannerOverlay(), CameraScannerOverlayProps, MultiOrderConsole(), MultiOrderConsoleProps, PickerPriceManagerModal(), PickerQueueList() (+22 more)
+Cohesion: 0.09
+Nodes (33): BinPlacementAlert(), BinPlacementAlertProps, CameraScannerOverlay(), CameraScannerOverlayProps, EditableGroceryProduct, EditProductPriceModal(), EditProductPriceModalProps, MultiOrderConsole() (+25 more)
 
 ### Community 49 - "checkout_controller.dart"
 Cohesion: 0.04
@@ -832,12 +849,12 @@ Cohesion: 0.02
 Nodes (84): ../../core/network/network_retry_helper.dart, ../delivery/widgets/connectivity_banner.dart, _activeTab, _assignedRestaurantId, _audioPlayer, _autoRefreshTimer, bgMain, brandAmber (+76 more)
 
 ### Community 53 - "doorstep_details_screen.dart"
-Cohesion: 0.05
-Nodes (38): _addedItems, build, _buildSnackCard, card, createState, _defaultSnackItems, MovieNightCard, _MovieNightCardState (+30 more)
+Cohesion: 0.07
+Nodes (29): areaName, _buildCategoryPill, _buildInputField, _buildInstructionChip, createState, _customLabelController, _customLabelFocusNode, dispose (+21 more)
 
 ### Community 54 - "validation.ts"
 Cohesion: 0.08
-Nodes (25): POST(), addToCartSchema, adminCouponPostSchema, createAddressSchema, createCategorySchema, createCouponSchema, createOnBehalfOrderSchema, createOrderSchema (+17 more)
+Nodes (26): POST(), addToCartSchema, adminCouponPostSchema, createAddressSchema, createCategorySchema, createCouponSchema, createOnBehalfOrderSchema, createOrderSchema (+18 more)
 
 ### Community 55 - "user.dart"
 Cohesion: 0.07
@@ -853,7 +870,7 @@ Nodes (43): 1. Logo Cover, 1. Monogram + Meaning, 2 × 3 REFERENCE-STYLE LAYOUT,
 
 ### Community 58 - "firebase.py"
 Cohesion: 0.06
-Nodes (58): FcmToken, generate_id(), get_user_id(), Any, AsyncSession, post, Register or update an FCM device token for authenticated or guest mobile users., Send a test or targeted push notification to a user or specific token. (+50 more)
+Nodes (61): FcmToken, PushNotification, PushSubscription, cleanup_abandoned_guests_lifecycle(), Enterprise Guest & Abandoned Device Token Cleanup. Identifies and purges…, generate_id(), get_user_id(), Any (+53 more)
 
 ### Community 59 - "skeletons.tsx"
 Cohesion: 0.22
@@ -863,17 +880,17 @@ Nodes (11): AccountSkeleton(), AdminSkeleton(), CafeSkeleton(), CartSkeleton(), 
 Cohesion: 0.06
 Nodes (32): accent, accentDark, accentLight, bezelHighlight, capsuleBorder, capsuleIconBg, CardColorPalette, ctaShadow (+24 more)
 
-### Community 61 - "address_selector_sheet.dart"
-Cohesion: 0.04
-Nodes (54): address_selector_sheet.dart, city, defaultAkbarpur, defaultGhatampur, defaultHubs, defaultPakur, deliveryRadiusKm, fromJson (+46 more)
+### Community 61 - "package:flutter_bounceable/flutter_bounceable.dart"
+Cohesion: 0.02
+Nodes (144): Address?, address_selector_sheet.dart, ../core/services/location_service.dart, ../data/models/address.dart, double?, DeliveryTierInfo, LocationDetails, _Address (+136 more)
 
 ### Community 62 - "product_repository.dart"
 Cohesion: 0.04
-Nodes (45): _cachedCategories, _cacheKey, _cacheTTLMinutes, _categoryCachedProducts, _categoryLastFetchTime, checkAndRevalidateCatalog, dio, _diskCategoriesKey (+37 more)
+Nodes (49): design_system.dart, AppTheme, _pageTransitionsTheme, _cachedCategories, _cacheKey, _cacheTTLMinutes, _categoryCachedProducts, _categoryLastFetchTime (+41 more)
 
 ### Community 63 - "delivery_mode_header.dart"
-Cohesion: 0.07
-Nodes (27): activeLocationSubtitle, activeLocationTitle, build, _buildSegmentedModeToggle, cafeSvg, currentSearchPlaceholder, d, DeliveryModeHeader (+19 more)
+Cohesion: 0.09
+Nodes (21): activeLocationSubtitle, activeLocationTitle, build, _buildSegmentedModeToggle, cafeSvg, currentSearchPlaceholder, d, DeliveryModeHeader (+13 more)
 
 ### Community 64 - "notification_service.dart"
 Cohesion: 0.03
@@ -884,8 +901,8 @@ Cohesion: 0.12
 Nodes (15): clean, description, emoji, getCategoryAssetImage, id, imageUrl, mapping, matchTags (+7 more)
 
 ### Community 66 - "test_order_calculations.py"
-Cohesion: 0.09
-Nodes (33): calculate_coupon_discount(), calculate_delivery_fee(), calculate_surge_fee(), Enforce state transitions so orders cannot make illogical jumps or revive from…, Calculate effective coupon discount based on cart subtotal and limits., Calculate final delivery fee with free delivery threshold and surge charge., Calculate effective surge fee under AUTO, MANUAL_ON, or MANUAL_OFF modes., validate_status_transition() (+25 more)
+Cohesion: 0.06
+Nodes (44): calculate_coupon_discount(), calculate_delivery_fee(), calculate_item_addons(), calculate_surge_fee(), evaluate_surge_fee(), fetch_live_weather(), get_product_limit(), get_product_type() (+36 more)
 
 ### Community 67 - "Generate Report"
 Cohesion: 0.29
@@ -904,12 +921,12 @@ Cohesion: 0.25
 Nodes (7): Extract Flow, Step 1: Discover the Design System, Step 2: Identify Patterns, Step 3: Plan Extraction, Step 4: Extract & Enrich, Step 5: Migrate, Step 6: Document
 
 ### Community 71 - "scripts"
-Cohesion: 0.11
-Nodes (19): scripts, build, db:verify, dev, flutter, flutter:aab, flutter:apk, flutter:apk:customer (+11 more)
+Cohesion: 0.08
+Nodes (24): name, prisma, seed, private, scripts, build, db:verify, dev (+16 more)
 
 ### Community 72 - "category_recovery_test.dart"
-Cohesion: 0.02
-Nodes (92): AnimatedScale, AssetManifest, ByteData, Completer, CustomScrollView, CartNotifier, main, main (+84 more)
+Cohesion: 0.03
+Nodes (87): AnimatedScale, AssetManifest, ByteData, Completer, CustomScrollView, WishlistNotifier, main, _gate (+79 more)
 
 ### Community 73 - "devDependencies"
 Cohesion: 0.12
@@ -939,13 +956,13 @@ Nodes (59): ../core/theme/card_color_palette.dart, backgroundColor, build, _buil
 Cohesion: 0.04
 Nodes (48): ../../core/services/tracer_service.dart, _acknowledgedOrderIds, _activeOrderCompletions, cancelPendingPaymentSession, checkoutControllerProvider, CheckoutState, completeOrderPlacement, _cookingInstruction (+40 more)
 
-### Community 80 - "StoreInventory"
-Cohesion: 0.06
-Nodes (68): StoreInventory, admin_create_product(), admin_update_product(), Product, Create a new product., serialize_product(), api_clear_categories_cache(), clear_categories_cache() (+60 more)
+### Community 80 - "products_helper.py"
+Cohesion: 0.17
+Nodes (15): get_buy_again_products(), get_live_stock(), Any, AsyncSession, get, post, Products Helper Routes Migrated from Next.js API routes to FastAPI., Get live stock for a single product (used by product page). (+7 more)
 
 ### Community 81 - "admin_filter_header.dart"
 Cohesion: 0.04
-Nodes (51): AdminFilterHeader, _AdminFilterHeaderState, build, _buildMainTabButton, _buildOutletDropdownPill, _buildRiderDropdownPill, _buildRoadCorridorPill, _buildSearchInputRow (+43 more)
+Nodes (49): build, _buildMainTabButton, _buildOutletDropdownPill, _buildRiderDropdownPill, _buildRoadCorridorPill, _buildSearchInputRow, _buildStatusDropdownPill, _buildTabsWithSearchButtonRow (+41 more)
 
 ### Community 82 - "FastKirana — Phase-wise Execution Plan"
 Cohesion: 0.05
@@ -953,7 +970,7 @@ Nodes (38): 1.1 — Delete `_test.js` from root, 1.2 — Delete unused type stub
 
 ### Community 83 - "layout.md"
 Cohesion: 0.05
-Nodes (41): Adaptation Strategies, Assess Adaptation Challenge, Implement & Verify, Orientation & foldables, Phone → Tablet (iPad / large screens), Platform → platform (iOS ↔ Android), Web → native (porting a website or web app), Android platform (+33 more)
+Nodes (35): Adaptation Strategies, Assess Adaptation Challenge, Implement & Verify, Orientation & foldables, Phone → Tablet (iPad / large screens), Platform → platform (iOS ↔ Android), Web → native (porting a website or web app), Android platform (+27 more)
 
 ### Community 84 - "CORE DIRECTIVE: IMAGE-FIRST WEBSITE DESIGN TO CODE"
 Cohesion: 0.06
@@ -964,8 +981,8 @@ Cohesion: 0.18
 Nodes (10): background_color, description, display, icons, name, orientation, prefer_related_applications, short_name (+2 more)
 
 ### Community 86 - "dynamic_hero_banner_carousel.dart"
-Cohesion: 0.04
-Nodes (50): card_media_widget.dart, ../data/models/category.dart, ../data/models/restaurant.dart, pushCategoryWithTransition, resolveContext, build, _buildNetworkFallback, categories (+42 more)
+Cohesion: 0.06
+Nodes (35): card_media_widget.dart, ../data/models/banner.dart, ../data/models/brand_offer_card_data.dart, ../data/repositories/banner_repository.dart, BannerRepository, bannerRepositoryProvider, banners, brandOfferCardsProvider (+27 more)
 
 ### Community 87 - "Changelog"
 Cohesion: 0.10
@@ -979,13 +996,13 @@ Nodes (34): 10. DEVICE MOCKUP FRAME RULE, 11. ONBOARDING FLOW RULE, 12. FIRST SC
 Cohesion: 0.14
 Nodes (12): CampaignManager, CampaignManager(), Collection, colourLabels, timingLabels, CampaignConfig, campaignLayouts, CampaignTemplate (+4 more)
 
-### Community 90 - "add_restaurant_product_modal.dart"
-Cohesion: 0.02
-Nodes (90): class, build, _buildFoodTypeOption, createState, _descriptionController, dispose, _fetchRestaurantSections, _formKey (+82 more)
+### Community 90 - "add_picker_product_modal.dart"
+Cohesion: 0.03
+Nodes (62): class, build, createState, _deleteDish, _descriptionController, dispose, EditRestaurantProductModal, _EditRestaurantProductModalState (+54 more)
 
-### Community 91 - "product_image_with_badge.dart"
+### Community 91 - "utils.ts"
 Cohesion: 0.04
-Nodes (44): ../core/utils/dish_timing.dart, DishTimingStatus, build, ProductDishTimingBadge, s, timingStatus, bestseller, bogo (+36 more)
+Nodes (110): CartPage(), CheckoutPage(), findRestaurantBySlug(), FoodRestaurantPage(), generateMetadata(), revalidate, revalidate, SearchPageProps (+102 more)
 
 ### Community 92 - "public/manifest.json"
 Cohesion: 0.12
@@ -999,25 +1016,25 @@ Nodes (34): 1.1 Custom Debounce → `use-debounce`, 1.2 CSV Parsing → `papapar
 Cohesion: 0.08
 Nodes (24): createdAt, customerAddress, customerName, customerPhone, elapsedMinutes, fromJson, id, imageUrl (+16 more)
 
-### Community 95 - "offline_experience_test.dart"
-Cohesion: 0.10
-Nodes (21): ChangeNotifier, AppConnectivityObserver, checkConnection, fail, getLocalCart, isMobileData, isOnline, isWifi (+13 more)
+### Community 95 - "Order"
+Cohesion: 0.04
+Nodes (142): BogoType, CashDepositTransaction, DiscountType, Order, OrderStatus, OrderType, PaymentMethod, PaymentStatus (+134 more)
 
 ### Community 96 - "date-helpers.ts"
-Cohesion: 0.04
-Nodes (53): CheckoutDeliverySelector(), DeliverySelectorProps, HandoverConfirmModal(), HandoverConfirmModalProps, PriceHistoryTab, RiderDispatchPanel, AdminRiderCash(), AdminRiderCashProps (+45 more)
+Cohesion: 0.03
+Nodes (68): CheckoutDeliverySelector(), DeliverySelectorProps, DeliveryHeader(), DeliveryHeaderProps, LiveClock(), HandoverConfirmModal(), HandoverConfirmModalProps, OrderConfirmPage() (+60 more)
 
 ### Community 97 - "package:dio/dio.dart"
 Cohesion: 0.05
 Nodes (38): arm, _armed, cartRepo, _failed, main, makeTestProduct, mockDio, OneShotCombinedFailStore (+30 more)
 
 ### Community 98 - "cart_screen.dart"
-Cohesion: 0.05
-Nodes (43): cart_screen.dart, ConfettiController, _appliedCoupon, _applyCoupon, _bogoBadgeText, _buildEmptyState, _buildPremiumAppBar, CartScreen (+35 more)
+Cohesion: 0.06
+Nodes (32): ConfettiController, ../data/repositories/cart_repository.dart, _appliedCoupon, _applyCoupon, _bogoBadgeText, _buildEmptyState, _buildPremiumAppBar, CartScreen (+24 more)
 
-### Community 99 - "product-search.service.ts"
-Cohesion: 0.13
-Nodes (18): GET(), SearchPage(), getGeminiQueryEmbedding(), queryEmbeddingCache, CONVERSATIONAL_MARKERS, intentCache, ParsedSearchIntent, parseQueryIntentWithGemini() (+10 more)
+### Community 99 - "products/route.ts"
+Cohesion: 0.06
+Nodes (37): GET(), getFuzzyScore(), getLevenshteinDistance(), SEARCH_STOP_WORDS, dynamic, ErrorReportBody, GET(), SearchPage() (+29 more)
 
 ### Community 100 - "order_recipient_helper.dart"
 Cohesion: 0.18
@@ -1040,12 +1057,12 @@ Cohesion: 0.03
 Nodes (79): bool enabled,, Color underline,, double originalPrice,, Duration header, product, search,, any, appearance, autoplay, available (+71 more)
 
 ### Community 105 - "test_campaign_config.py"
-Cohesion: 0.10
-Nodes (36): CustomClipper, CampaignValidationError, config(), current_account(), endpoint_app(), asyncio, fixture, parametrize (+28 more)
+Cohesion: 0.11
+Nodes (38): CustomClipper, CampaignValidationError, parse_stored_campaign(), validate_campaign(), config(), current_account(), endpoint_app(), asyncio (+30 more)
 
 ### Community 106 - "doorstep_cashfree_qr_sheet.dart"
 Cohesion: 0.05
-Nodes (40): _autoCompleteTimer, build, _buildEqualizerBars, _checkPaymentStatusOnce, _combinedTotal, _completeDelivery, createState, _displayId (+32 more)
+Nodes (42): _autoCompleteTimer, build, _buildEqualizerBars, _checkPaymentStatusOnce, _combinedTotal, _completeDelivery, createState, _displayId (+34 more)
 
 ### Community 107 - "functions"
 Cohesion: 0.10
@@ -1060,24 +1077,24 @@ Cohesion: 0.22
 Nodes (13): ImageBase64Payload, optimize_base64_image(), optimize_image_bytes(), BaseModel, post, Request, Upload an image file (PNG, JPG, HEIC, WEBP) and automatically compress to WebP…, Receives base64 string image, converts to WebP (<= 80 KB) and returns optimized… (+5 more)
 
 ### Community 110 - "prisma.ts"
-Cohesion: 0.06
-Nodes (50): AccountPage(), dynamic, revalidate, WishlistPage(), AdminPage(), revalidate, EditRestaurantPage(), NewRestaurantPage() (+42 more)
+Cohesion: 0.05
+Nodes (55): AccountPage(), dynamic, revalidate, WishlistPage(), AdminPage(), revalidate, EditRestaurantPage(), NewRestaurantPage() (+47 more)
 
 ### Community 111 - "StatelessWidget"
 Cohesion: 0.02
-Nodes (112): BoxShape, ../../../core/utils/address_formatter.dart, AppShimmer, build, CategoryCardShimmer, CategoryGridShimmer, child, childAspectRatio (+104 more)
+Nodes (104): ../core/theme/responsive.dart, ../../../core/utils/address_formatter.dart, ../core/utils/dish_timing.dart, DishTimingStatus, AppShimmer, build, CategoryCardShimmer, CategoryGridShimmer (+96 more)
 
 ### Community 112 - "seed.ts"
 Cohesion: 0.33
 Nodes (4): adapter, pool, prisma, NOTE: We do NOT delete any products, categories, or orders.
 
-### Community 113 - "main_shell.dart"
-Cohesion: 0.09
-Nodes (22): ../categories/categories_screen.dart, children, _controller, createState, didChangeAppLifecycleState, didUpdateWidget, _displayIndex, dispose (+14 more)
+### Community 113 - "bool get"
+Cohesion: 0.07
+Nodes (26): bool get, email, fromMap, id, isAdmin, isValid, isWorker, name (+18 more)
 
 ### Community 114 - "checkout.ts"
-Cohesion: 0.05
-Nodes (56): FinanceSettingsSection(), FinanceSettingsSectionProps, CheckoutAddressFormProps, CheckoutAddressSection(), CheckoutAddressSectionProps, LocationPicker, FreeMapPicker(), FreeMapPickerProps (+48 more)
+Cohesion: 0.04
+Nodes (74): CreateOrderModal, Address, CreateOrderModalProps, CustomerUser, Product, SelectedItem, FinanceSettingsSection(), FinanceSettingsSectionProps (+66 more)
 
 ### Community 115 - "3. Custom Code That Deserves a Library"
 Cohesion: 0.08
@@ -1089,7 +1106,7 @@ Nodes (26): Craft (deprecated alias), Impeccable Documenter, Input Contract, Out
 
 ### Community 117 - "order-notification-dispatcher.ts"
 Cohesion: 0.09
-Nodes (34): sendFast2Sms(), SendSmsOptions, buildOrderFcmPayload(), getUniversalOrderCollapseId(), sendTopicWithRetry(), getFcmMessaging(), OptimizedFcmPayloadOptions, sendTopicWithRetry() (+26 more)
+Nodes (36): sendFast2Sms(), SendSmsOptions, buildOrderFcmPayload(), getUniversalOrderCollapseId(), sendTopicWithRetry(), getFcmMessaging(), OptimizedFcmPayloadOptions, sendTopicWithRetry() (+28 more)
 
 ### Community 119 - "next-auth.d.ts"
 Cohesion: 0.29
@@ -1099,17 +1116,17 @@ Nodes (6): JWT, next-auth, next-auth/jwt, Session, User, UserRole
 Cohesion: 0.04
 Nodes (45): _animController, _autoRedirectTimer, build, _checkDrawController, _checkScaleAnim, color, _confettiController, _contentFadeAnim (+37 more)
 
-### Community 121 - "app_update_dialog.dart"
-Cohesion: 0.15
-Nodes (12): build, checkAndShow, createState, dispose, initState, isForced, launchUpdateUrl, message (+4 more)
+### Community 121 - "vendor_login.dart"
+Cohesion: 0.08
+Nodes (27): build, createState, dispose, _errorMessage, _handleSendOtp, initialPasswordMode, initialPhone, initState (+19 more)
 
 ### Community 122 - "live.md"
 Cohesion: 0.06
 Nodes (29): Apply at system scale, Audit before choosing, Choose a strategy, Contrast and perception, Live-mode signature params, Verify, Visitor mode, Cleanup (+21 more)
 
-### Community 123 - "admin_dashboard.dart"
-Cohesion: 0.05
-Nodes (44): admin_products.dart, admin_riders_screen.dart, AdminDashboard, _AdminDashboardState, _bindAssignedHubIfStoreManager, build, _buildDockItem, _buildOutletTile (+36 more)
+### Community 123 - "ConsumerState"
+Cohesion: 0.06
+Nodes (63): CategoriesScreen, ConsumerState, ConsumerStatefulWidget, _ConnectionLifecycleObserver, AdminProductsScreen, _AdminProductsScreenState, VendorConsoleScreen, _VendorConsoleScreenState (+55 more)
 
 ### Community 124 - "onboard.md"
 Cohesion: 0.09
@@ -1124,28 +1141,28 @@ Cohesion: 0.13
 Nodes (9): Bundle, ByteArray, MainActivity, RecognitionListener, FlutterEngine, FlutterFragmentActivity, Intent, MethodChannel (+1 more)
 
 ### Community 133 - "cafe_menu_screen.dart"
-Cohesion: 0.03
-Nodes (63): cafe_menu_screen.dart, _activeCategoryTag, _buildBannerPlaceholder, _buildCategories, _buildCategoryThumbnail, _buildDarkstoreRecommendationsSection, _buildFallbackBanner, _buildFallbackLogo (+55 more)
+Cohesion: 0.04
+Nodes (54): _activeCategoryTag, _buildBannerPlaceholder, _buildCategories, _buildCategoryThumbnail, _buildFallbackBanner, _buildFallbackLogo, _buildLocalAssetOrEmoji, _buildLogoPlaceholder (+46 more)
 
 ### Community 134 - "cart_provider.dart"
 Cohesion: 0.05
-Nodes (40): Cart? get, ../data/repositories/cart_repository.dart, addItem, addProduct, _buildCart, _cart, _cartVersion, checkHubConflict (+32 more)
+Nodes (39): Cart? get, addItem, addProduct, _buildCart, _cart, _cartVersion, checkHubConflict, checkRestaurantConflict (+31 more)
 
 ### Community 135 - "Handle `generate`"
 Cohesion: 0.12
 Nodes (16): 1. Read the screenshot (if present), 2. Wrap the element, 3. Load the action's reference, 4. Plan three variants: identity first, then mode, then axes, 5. Apply the freeform prompt (if present), 6. Deliver variants, 7. Parameters (composition-sized, 0-4 per variant), 8. Signal done (+8 more)
 
 ### Community 136 - "cart_coupon_card.dart"
-Cohesion: 0.03
-Nodes (72): ../cafe/cafe_menu_screen.dart, ../coupons_screen.dart, ../data/models/coupon.dart, ../data/repositories/coupon_repository.dart, CouponRepository, AdminCouponsScreen, build, build (+64 more)
+Cohesion: 0.04
+Nodes (55): ../data/models/coupon.dart, AdminCouponsScreen, build, build, _buildFallbackOfferTicket, _buildOfferTicketCard, CafeOffersStrip, currentRestaurant (+47 more)
 
-### Community 137 - "websockets.py"
-Cohesion: 0.06
-Nodes (50): value(), create_ws_ticket(), http_broadcast(), order_tracking_websocket(), AsyncSession, get, post, Request (+42 more)
+### Community 137 - "jwt.py"
+Cohesion: 0.14
+Nodes (25): HTTPAuthorizationCredentials, Signed mobile/API Bearer identity, then fresh database permissions. This…, require_campaign_admin(), Dedicated real-time Server-Sent Events (SSE) stream for single-order tracking.…, sse_single_order_stream(), Verify that validate_auth_secret strictly rejects placeholder or weak keys in…, test_production_mode_rejects_insecure_placeholder_auth_secret(), base64url_decode() (+17 more)
 
 ### Community 140 - "map_picker_screen.dart"
-Cohesion: 0.03
-Nodes (81): ../data/models/address.dart, doorstep_details_screen.dart, build, createState, _handleGpsLocation, _isLocating, SelectDeliveryLocationView, _SelectDeliveryLocationViewState (+73 more)
+Cohesion: 0.04
+Nodes (51): ../data/models/store_hub.dart, doorstep_details_screen.dart, build, _buildFeatureChip, hub, HubComingSoonView, build, distanceKm (+43 more)
 
 ### Community 141 - "cart.py"
 Cohesion: 0.20
@@ -1175,13 +1192,13 @@ Nodes (19): 11.1 Accessibility - Remove userScalable: false, 11.2 Security - Res
 Cohesion: 0.11
 Nodes (18): Color get, bgMain, borderCol, brandGreen, cardBg, cardSubtle, DeliveryTheme, emeraldDark (+10 more)
 
-### Community 149 - "getLast10Digits"
-Cohesion: 0.09
-Nodes (31): POST(), POST(), POST(), POST(), POST(), POST(), verifyStandardWebhook(), dynamic (+23 more)
-
-### Community 150 - "settings.py"
+### Community 149 - "restaurant_provider.dart"
 Cohesion: 0.06
-Nodes (57): api_clear_settings_cache(), calculate_distance_km(), check_is_store_open(), check_nearest_store(), clear_settings_cache(), get_ist_time(), get_public_settings(), is_point_in_polygon() (+49 more)
+Nodes (43): build, build, build, _buildDarkstoreRecommendationsSection, CafeMenuScreen, _CafeMenuScreenState, _centerCategoryInHorizontalBar, build (+35 more)
+
+### Community 150 - "Restaurant"
+Cohesion: 0.05
+Nodes (77): Restaurant, RestaurantMenu, api_route, Request, Update administrative store configuration settings (run database writes only…, save_admin_settings(), clear_restaurants_cache(), create_restaurant() (+69 more)
 
 ### Community 151 - "campaign_block.dart"
 Cohesion: 0.10
@@ -1201,19 +1218,19 @@ Nodes (23): build, _buildCodContent, _buildPrepaidContent, cashInHand, cashLimit
 
 ### Community 155 - "hub_availability_provider.dart"
 Cohesion: 0.06
-Nodes (37): ../data/models/store_hub.dart, build, _buildFeatureChip, hub, HubComingSoonView, build, distanceKm, nearestHub (+29 more)
+Nodes (29): ../data/models/store_settings.dart, catalogAsync, distanceKm, groceryCount, hasGrocery, hasRestaurants, hub, HubAvailabilityInfo (+21 more)
 
 ### Community 157 - "checkout_draft.dart"
 Cohesion: 0.06
 Nodes (33): activePaymentSessionId, cfOrderId, CheckoutDraft, clearAcceptedDraft, cookingInstruction, copyWith, couponCode, customDeliveryNotes (+25 more)
 
-### Community 158 - "package:shared_preferences/shared_preferences.dart"
+### Community 158 - "package:flutter_test/flutter_test.dart"
 Cohesion: 0.04
-Nodes (58): main, main, main, main, main, main, main, main (+50 more)
+Nodes (52): binding, main, main, main, main, main, main, main (+44 more)
 
-### Community 161 - "VoidCallback?"
-Cohesion: 0.03
-Nodes (58): AddressCard, build, fullAddress, isSelected, label, onTap, actionLabel, build (+50 more)
+### Community 161 - "String?"
+Cohesion: 0.02
+Nodes (109): ../cafe/cafe_menu_screen.dart, ../coupons_screen.dart, _generate_referral_code(), Generate a unique referral code like FAST1234, upgrade(), AddressCard, build, fullAddress (+101 more)
 
 ### Community 167 - "route_detector.dart"
 Cohesion: 0.08
@@ -1248,8 +1265,8 @@ Cohesion: 0.12
 Nodes (14): Accessibility and control, Choose material by meaning, Find the job, Implement to the runtime, Set the motion thesis, Timing and easing, Verify, Visitor mode (+6 more)
 
 ### Community 190 - "restaurant_repository.dart"
-Cohesion: 0.05
-Nodes (35): _cachedMenus, _cachedRestaurantsByStore, _cacheTTLMinutes, _dio, _diskRestaurantsKey, _diskRestaurantsTsKey, _fetchRestaurants, getDarkstoreAddonRecommendations (+27 more)
+Cohesion: 0.04
+Nodes (47): ../data/repositories/wishlist_repository.dart, Dio, Fake, _cachedMenus, _cachedRestaurantsByStore, _cacheTTLMinutes, _dio, _diskRestaurantsKey (+39 more)
 
 ### Community 191 - "Appendix B - Canonical Sources (read these before reinventing)"
 Cohesion: 0.13
@@ -1272,8 +1289,8 @@ Cohesion: 0.14
 Nodes (14): 2. THE COMBINATORIAL VARIATION ENGINE, Background Character, Background Mode (per-section), Composition Anchor (per-section), CTA Variation, Hero Architecture, Hero Scale (per-page), Motion-Implied Language (+6 more)
 
 ### Community 196 - "bakery_store_screen.dart"
-Cohesion: 0.05
-Nodes (39): design_system.dart, AppTheme, _pageTransitionsTheme, BakeryStoreScreen, _BakeryStoreScreenState, BlinkitGlassTheme, blueDiscount, build (+31 more)
+Cohesion: 0.03
+Nodes (65): ../data/models/bakery_store_config.dart, defaultSections, description, enabled, fromJson, HomeSectionModel, id, label (+57 more)
 
 ### Community 197 - "optimize.md"
 Cohesion: 0.14
@@ -1395,9 +1412,9 @@ Nodes (8): 12. THE COMBINATORIAL VARIATION ENGINE, Background Character, Hero Ar
 Cohesion: 0.25
 Nodes (8): 8. ANTI-AI-SLOP RULES, Carousel / marquee slop (layout), Content slop, Data / KPI slop, Density slop, Layout slop, Typography slop, Visual slop
 
-### Community 228 - "search_screen.dart"
+### Community 228 - "product_provider.dart"
 Cohesion: 0.05
-Nodes (46): ../../core/utils/fuzzy_matcher.dart, build, HomeFoodStorefront, _activeFilter, build, _buildContentShimmerList, _buildFilterChip, _buildHighlightedText (+38 more)
+Nodes (40): build, HomeFoodStorefront, build, _buildSearchResults, activeOutlet, activeRestaurantId, activeRestaurants, all (+32 more)
 
 ### Community 229 - "Persona-Based Design Testing"
 Cohesion: 0.25
@@ -1411,9 +1428,9 @@ Nodes (36): backgroundColorHex, brandLogos, BrandOfferCardData, cardType, cashba
 Cohesion: 0.25
 Nodes (8): 3.1 Audit admin API routes, 3.2 Create reusable auth middleware, 3.3 Apply auth guards to all admin routes, 3.4 Eliminate dev bypass mechanisms, 3.5 Add rate limiting, 3.6 Input validation, Acceptance Criteria, Phase 3: Security Hardening
 
-### Community 233 - "tracking_status_stepper.dart"
-Cohesion: 0.05
-Nodes (33): ../core/theme/responsive.dart, build, EmptyCartScreen, build, TrackingCancelCard, build, isProcessingPayment, onPayOnline (+25 more)
+### Community 233 - "package:shared_preferences/shared_preferences.dart"
+Cohesion: 0.07
+Nodes (30): ../data/models/home_layout_config.dart, HomeLayoutConfigModel, dio, fetchAndCache, _kHomeLayoutCacheKey, _preloadedHomeLayout, preloadedHomeLayoutConfig, preloadHomeLayoutDiskCache (+22 more)
 
 ### Community 234 - "APPENDICES - Real Source-Backed Reference Material"
 Cohesion: 0.29
@@ -1456,8 +1473,8 @@ Cohesion: 0.29
 Nodes (6): Checks, Entry Atomicity, Impeccable Manual Edit Applier, Input Contract, Output Contract, Workflow
 
 ### Community 244 - "verify_razorpay_payment"
-Cohesion: 0.12
-Nodes (25): create_unified_payment_order(), get_active_gateway_endpoint(), get_active_payment_gateway(), get_payment_methods(), Any, AsyncSession, get, post (+17 more)
+Cohesion: 0.11
+Nodes (28): create_unified_payment_order(), get_active_gateway_endpoint(), get_active_payment_gateway(), get_payment_methods(), Any, AsyncSession, get, post (+20 more)
 
 ### Community 245 - "FastKirana Feature Ticket List (Jira / Linear Backlog)"
 Cohesion: 0.29
@@ -1527,17 +1544,17 @@ Nodes (5): 2.1 Audit remaining `any` types, 2.2 Create shared type files, 2.3 Re
 Cohesion: 0.40
 Nodes (4): 1. Role-Based Access Control (RBAC) Matrix, 2. Authentication Architecture & Token Inspection, 3. Financial & Anti-Fraud Controls, FastKirana Security & Access Control Document
 
-### Community 262 - "delivery_success_celebration_dialog.dart"
-Cohesion: 0.10
-Nodes (20): ../../../core/services/customer_sound_service.dart, amount, _AnimatedCheckPainter, _animController, build, _checkProgress, createState, DeliverySuccessCelebrationDialog (+12 more)
+### Community 262 - "restaurant-form.tsx"
+Cohesion: 0.08
+Nodes (26): RestaurantConsoleTab, AdminRestaurantConsole(), AdminRestaurantConsoleProps, Product, Category, Product, RestaurantCatalogManager(), RestaurantCatalogManagerProps (+18 more)
 
 ### Community 263 - "Context7 Deep Context & Memory Engine"
 Cohesion: 0.50
 Nodes (3): Context7 Deep Context & Memory Engine, Operational Directives, The 7 Context Layers
 
 ### Community 264 - "cashfree.ts"
-Cohesion: 0.12
-Nodes (20): dynamic, getOrderDetails(), OrderTrackingPage(), OrderTrackingPageProps, CashfreeOrderResponse, CashfreePaymentRecord, CashfreeRefundResponse, CashfreeUpiQrResult (+12 more)
+Cohesion: 0.18
+Nodes (15): CashfreeOrderResponse, CashfreePaymentRecord, CashfreeRefundResponse, CashfreeUpiQrResult, checkCashfreeOrderPaid(), createCashfreeOrder(), CreateCashfreeOrderParams, createCashfreePaymentLink() (+7 more)
 
 ### Community 265 - "7. DIAL DEFINITIONS (Technical Reference)"
 Cohesion: 0.50
@@ -1584,8 +1601,8 @@ Cohesion: 0.67
 Nodes (3): compressImage(), PhotoCapture(), PhotoCaptureProps
 
 ### Community 284 - "referral_provider.dart"
-Cohesion: 0.04
-Nodes (52): build, ProfileScreen, build, WishlistScreen, _applyErrorMessage, _applySuccessMessage, build, _buildArrow (+44 more)
+Cohesion: 0.08
+Nodes (25): appliedCode, canApplyReferral, codeUsed, completedReferrals, dio, discountAmount, fromJson, hasAppliedReferral (+17 more)
 
 ### Community 285 - "FastMinute Production Database & Execution Rules"
 Cohesion: 0.33
@@ -1595,37 +1612,37 @@ Nodes (5): 1. Supabase & Prisma Connection Pool Safeguards (STRICT), 2. Multi-Hu
 Cohesion: 0.33
 Nodes (5): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat
 
-### Community 294 - "admin_order_card.dart"
+### Community 294 - "home_product_sections.dart"
+Cohesion: 0.06
+Nodes (34): _AisleConnectedTabPainter, borderColor, _buildHorizontalProductSection, _buildLiquidSubcatTab, _buildProductSectionSkeleton, createState, fill, _formatSubcatTitle (+26 more)
+
+### Community 295 - "add_restaurant_product_modal.dart"
+Cohesion: 0.06
+Nodes (32): AddRestaurantProductModal, _AddRestaurantProductModalState, build, _buildFoodTypeOption, createState, _descriptionController, dispose, _fetchRestaurantSections (+24 more)
+
+### Community 296 - "blinkit_animated_bag.dart"
+Cohesion: 0.06
+Nodes (31): _AppleGraphic, _ApplePainter, _bagBounce, _bagSquashX, _bagSquashY, _BananaGraphic, _BananaPainter, BlinkitAnimatedBag (+23 more)
+
+### Community 297 - "delivery.py"
+Cohesion: 0.09
+Nodes (39): accept_batch_orders(), auto_dispatch_endpoint(), _broadcast_doorstep_payment_received(), _check_razorpay_qr_paid_fast(), confirm_doorstep_qr_payment(), _crop_razorpay_qr_to_data_url(), dispatch_nearest_rider_for_order(), _dispatch_nearest_rider_internal() (+31 more)
+
+### Community 298 - "package:flutter_riverpod/flutter_riverpod.dart"
 Cohesion: 0.02
-Nodes (109): ../cart/cart_screen.dart, ../cart/widgets/cart_upsell_carousel.dart, FadeSlideRoute, _loadSettings, availableRiders, build, _buildRiderGpsFreshnessPill, color (+101 more)
-
-### Community 295 - "cart_items_section.dart"
-Cohesion: 0.05
-Nodes (41): CartItem, ../core/utils/stock_notice_helper.dart, ../core/widgets/app_cached_image.dart, build, CartItemCard, item, onDecrement, onIncrement (+33 more)
-
-### Community 296 - "bool get"
-Cohesion: 0.07
-Nodes (26): bool get, email, fromMap, id, isAdmin, isValid, isWorker, name (+18 more)
-
-### Community 297 - "Order"
-Cohesion: 0.03
-Nodes (149): BogoType, DiscountType, Order, OrderStatus, OrderType, PaymentMethod, PaymentStatus, RiderWallet (+141 more)
-
-### Community 298 - "otp_screen.dart"
-Cohesion: 0.02
-Nodes (136): ../../admin/admin_dashboard.dart, ../../admin/vendor_console_screen.dart, ../../cafe/restaurant_dashboard.dart, ../core/services/secure_storage_service.dart, ../data/models/user.dart, ../../../data/repositories/auth_repository.dart, ../../delivery/delivery_dashboard.dart, ../../delivery/picker_dashboard.dart (+128 more)
+Nodes (130): ../../admin/admin_dashboard.dart, category_products_screen.dart, ../core/network/api_client.dart, ../core/routes/page_transitions.dart, ../../core/services/logger_service.dart, ../core/services/secure_storage_service.dart, ../data/models/gifting_store_config.dart, ../data/models/user.dart (+122 more)
 
 ### Community 299 - "data.ts"
 Cohesion: 0.16
 Nodes (26): BentoImageInput(), ImageField(), Artwork(), Banner(), CampaignBlockCanvas(), Collection(), Spotlight(), destinationHref() (+18 more)
 
-### Community 300 - "Coupon"
-Cohesion: 0.16
-Nodes (20): Coupon, filter_items_by_menu_section(), get_active_coupons(), get_variant_tokens(), item_matches_variant(), Any, AsyncSession, get (+12 more)
+### Community 300 - "public.py"
+Cohesion: 0.12
+Nodes (26): geocode_address(), get_directions(), get_geocode_key(), get_gifting_store(), get_home_layout(), get_public_settings_alias(), get_system_diagnostics(), Any (+18 more)
 
 ### Community 301 - "admin_notification_service.dart"
-Cohesion: 0.11
-Nodes (16): AdminNotificationService, fireAdminWhatsAppAlert, formatCombinedOrderMessage, formatGroceryPackingMessage, formatOrderWhatsAppMessage, formatRestaurantKOTMessage, sendSubstitutionWhatsApp, _auth (+8 more)
+Cohesion: 0.22
+Nodes (8): AdminNotificationService, fireAdminWhatsAppAlert, formatCombinedOrderMessage, formatGroceryPackingMessage, formatOrderWhatsAppMessage, formatRestaurantKOTMessage, sendSubstitutionWhatsApp, ../utils/restaurant_utils.dart
 
 ### Community 302 - "app_toast.dart"
 Cohesion: 0.07
@@ -1639,41 +1656,41 @@ Nodes (24): 1. High-Level Architecture Overview, 2. Tech Stack Summary, 3. Direc
 Cohesion: 0.04
 Nodes (74): captured, DelayedKey, DelayedLocal, item, main, messenger, product, throws (+66 more)
 
-### Community 309 - "product_provider.dart"
-Cohesion: 0.06
-Nodes (33): activeOutlet, activeRestaurantId, activeRestaurants, all, candidateList, cart, cartItems, catalogRecoveryEpochProvider (+25 more)
+### Community 309 - "offline_experience_test.dart"
+Cohesion: 0.07
+Nodes (28): dart:ui, _cache, createCustomMarkerBitmap, createHomeMarkerBitmap, createKitchenMarkerBitmap, createRiderMarkerBitmap, createStoreMarkerBitmap, initCustomMarkers (+20 more)
 
-### Community 310 - "StatefulWidget"
-Cohesion: 0.06
-Nodes (48): ContextualBrandTransitionScreen, _ContextualBrandTransitionScreenState, AdminCouponsDetailScreen, _AdminCouponsDetailScreenState, build, couponId, createState, _infoRow (+40 more)
+### Community 310 - "otp_screen.dart"
+Cohesion: 0.04
+Nodes (49): _addressCtrl, _addressError, _addressFocusNode, addressLine, build, _buildStep1, _buildStep2, _checkClipboard (+41 more)
 
 ### Community 311 - "TracerService"
 Cohesion: 0.10
 Nodes (13): Any, Exports span to OpenTelemetry Collector over standard OTLP JSON format. Fails…, W3C TraceContext & OpenTelemetry compliant Distributed Tracer. Connects:…, Returns configured OTLP HTTP traces endpoint, if any., Generates a compliant 32-char hex (128-bit) trace ID., Generates a compliant 16-char hex (64-bit) span ID., Parses incoming HTTP/WebSocket headers for W3C traceparent or X-Trace-Id.…, Formats W3C compliant traceparent header. (+5 more)
 
-### Community 312 - "home_screen.dart"
-Cohesion: 0.05
-Nodes (37): ../campaign_bento/campaign_bento_zone.dart, ../../categories/category_products_screen.dart, ../core/utils/category_transition_helper.dart, _buildDynamicHomeSections, createState, dispose, _hasPromptedLocationOffInSession, _homeScrollController (+29 more)
+### Community 312 - "seasonal_switch_up_card.dart"
+Cohesion: 0.06
+Nodes (30): _AvatarCircle, _BeautyTab, _buildTabItem, card, color, createState, dispose, fallbackIcon (+22 more)
 
 ### Community 313 - "customer_sound_service.dart"
-Cohesion: 0.09
-Nodes (20): AudioPlayer, AlertEngine, _audioPlayer, handle, _isAudioBusy, playAssetSound, CustomerSoundService, dispose (+12 more)
+Cohesion: 0.10
+Nodes (19): AudioPlayer, AlertEngine, _audioPlayer, handle, _isAudioBusy, playAssetSound, CustomerSoundService, dispose (+11 more)
 
-### Community 314 - "products/route.ts"
-Cohesion: 0.07
-Nodes (33): DELETE(), PATCH(), getFuzzyScore(), getLevenshteinDistance(), POST(), SEARCH_STOP_WORDS, POST(), GET() (+25 more)
+### Community 314 - "[id]/route.ts"
+Cohesion: 0.08
+Nodes (25): POST(), verifyStandardWebhook(), DELETE(), PATCH(), POST(), POST(), formatError(), log() (+17 more)
 
-### Community 315 - "constants.ts"
-Cohesion: 0.03
-Nodes (66): findRestaurantBySlug(), FoodRestaurantPage(), generateMetadata(), revalidate, AdminBulkUpdate(), AdminBulkUpdateProps, BatchHistory, Category (+58 more)
+### Community 315 - "apiUrl"
+Cohesion: 0.02
+Nodes (114): validateCartOnCheckout(), CheckoutVerifyContent(), DoorstepPayPage(), loadCashfreeScript(), RestaurantLoginPage(), AccountDashboard(), syncOrders(), AdminAlerts() (+106 more)
 
 ### Community 316 - "main.dart"
-Cohesion: 0.10
-Nodes (20): core/routes/app_router.dart, core/services/deep_link_service.dart, core/theme/app_theme.dart, ../data/repositories/restaurant_repository.dart, build, FastKiranaApp, init, _initializeBackgroundServices (+12 more)
+Cohesion: 0.11
+Nodes (19): core/routes/app_router.dart, core/services/deep_link_service.dart, core/theme/app_theme.dart, ../data/repositories/restaurant_repository.dart, build, FastKiranaApp, init, _initializeBackgroundServices (+11 more)
 
 ### Community 317 - "api_client.dart"
-Cohesion: 0.05
-Nodes (40): ../../data/models/user_session.dart, ApiException, dio, _isRefreshingToken, kNetworkRetryDelays, message, null, _refreshCompleter (+32 more)
+Cohesion: 0.07
+Nodes (25): ../../data/models/user_session.dart, ApiException, dio, _isRefreshingToken, kNetworkRetryDelays, message, null, _refreshCompleter (+17 more)
 
 ### Community 318 - "secure_storage_service.dart"
 Cohesion: 0.06
@@ -1687,25 +1704,25 @@ Nodes (27): CupertinoRouteTransitionMixin, Duration?, Duration get, buildContent
 Cohesion: 0.33
 Nodes (7): campaignContrast(), campaignHeaderSecondary(), luminance(), metadata, nativeRoot, sourceRoot, TemplateMetadata
 
-### Community 326 - "package:flutter_bounceable/flutter_bounceable.dart"
+### Community 326 - "rider_active_delivery_card.dart"
 Cohesion: 0.02
-Nodes (122): ../../../../core/services/kot_print_service.dart, ../../../core/utils/route_detector.dart, dart:math, donut_capacity_painter.dart, NetworkRetryHelper, bestTokenFuzzyDistance, damerauLevenshtein, FuzzyMatcher (+114 more)
+Nodes (120): ../core/config/app_config.dart, ../core/utils/app_url_launcher.dart, ../../../core/utils/route_detector.dart, dart:math, edit_picker_product_modal.dart, NetworkRetryHelper, CachedMapTileProvider, customHeaders (+112 more)
 
-### Community 327 - "home_top_categories_grid.dart"
-Cohesion: 0.06
-Nodes (35): double labelHeight, badgeHeight, width,, FeaturedCategorySelection, _buildLiquidBottomNav, selectedTabProvider, build, _buildBentoBody, _buildBentoShimmer, _buildCompactCard (+27 more)
+### Community 327 - "main_shell.dart"
+Cohesion: 0.04
+Nodes (55): ../categories/categories_screen.dart, double labelHeight, badgeHeight, width,, build, _buildLiquidBottomNav, children, _controller, createState, didChangeAppLifecycleState (+47 more)
 
 ### Community 328 - "useUIStore"
 Cohesion: 0.03
-Nodes (130): CartPage(), CheckoutPage(), jakarta, metadata, viewport, BogoCartGiftCard(), BogoCartGiftCardProps, CartConflictDialog() (+122 more)
+Nodes (79): jakarta, metadata, viewport, CartStickyBar(), BuyAgainItem, BuyAgainSection(), fetchItems(), CafeSection() (+71 more)
 
 ### Community 329 - "gifting-store-tab.tsx"
 Cohesion: 0.21
 Nodes (10): GiftingStoreTab, GiftingStoreTab(), ProductSimple, DEFAULT_GIFTING_CONFIG, GiftingHamper, giftingHamperSchema, GiftingOccasion, giftingOccasionSchema (+2 more)
 
 ### Community 330 - "admin-reports.tsx"
-Cohesion: 0.07
-Nodes (28): AdminAnalytics(), AdminAnalyticsProps, Category, Order, Product, AdminReportsTab, AdminReports(), AdminReportsProps (+20 more)
+Cohesion: 0.06
+Nodes (31): AdminAnalytics(), AdminAnalyticsProps, Category, Order, Product, AdminReportsTab, AdminForecast(), AdminForecastProps (+23 more)
 
 ### Community 331 - "Core Capabilities"
 Cohesion: 0.29
@@ -1723,9 +1740,9 @@ Nodes (15): Fix suggestion, Source, What happened, Skill Feedback, Steps, Core P
 Cohesion: 0.15
 Nodes (10): FastKiranaCustomerUser, FastKirana & FastMinute Locust Load & Capacity Testing Suite. Simulates…, Simulate geofence, fee and surge calculation., Simulate checkout write with idempotency key., Simulate customer polling order tracking status., Initialize verified staging user session and enforce origin guard., High frequency: Browse products catalog with pagination., Inspect and mutate cart using correct /api/cart endpoints. (+2 more)
 
-### Community 335 - "categoriesProvider"
-Cohesion: 0.11
-Nodes (33): CategoryTransitionHelper, build, build, build, build, _CategoryProductsScreenState, build, category (+25 more)
+### Community 335 - "dart:async"
+Cohesion: 0.09
+Nodes (22): dart:async, blockCart, blockJournal, captured, cartDio, dio, item, main (+14 more)
 
 ### Community 336 - "tracer_service.dart"
 Cohesion: 0.08
@@ -1749,15 +1766,15 @@ Nodes (15): 1. Concrete Transformation Patterns, 2. Error-First Structure, 3. Qu
 
 ### Community 341 - "vendors.py"
 Cohesion: 0.11
-Nodes (41): Vendor, VendorPayout, bulk_map_vendor_hub_products(), BulkMapVendorHubRequest, _canonicalize_unit(), check_vendor_or_admin_access(), create_or_update_vendor(), create_vendor_payout() (+33 more)
+Nodes (43): Vendor, VendorPayout, bulk_map_vendor_hub_products(), BulkMapVendorHubRequest, _canonicalize_unit(), check_vendor_or_admin_access(), create_or_update_vendor(), create_vendor_payout() (+35 more)
 
 ### Community 343 - "idempotency.ts"
 Cohesion: 0.29
 Nodes (8): acquireIdempotencyLock(), getRedis(), getScopedIdempotencyKey(), IdempotencyResult, localMemoryLocks, MemoryIdempotencyEntry, releaseIdempotencyLock(), saveIdempotencyResponse()
 
-### Community 344 - "navratri_shopping_section_test.dart"
-Cohesion: 0.10
-Nodes (20): catalogue, fresh, index, main, manifests, _templateIds, configuration, data (+12 more)
+### Community 344 - "navratri_linked_products_test.dart"
+Cohesion: 0.06
+Nodes (33): catalogue, fresh, index, main, manifests, _templateIds, close, containerFor (+25 more)
 
 ### Community 346 - "routers/auth.py"
 Cohesion: 0.05
@@ -1767,9 +1784,9 @@ Nodes (85): OtpToken, bridge_session(), check_email(), direct_login(), DirectLog
 Cohesion: 0.04
 Nodes (51): accentColor, availableStock, backgroundColor, badge, borderColor, CampaignBentoConfig, CampaignBentoItemConfig, CampaignBentoTabConfig (+43 more)
 
-### Community 348 - "../core/utils/restaurant_utils.dart"
-Cohesion: 0.05
-Nodes (33): ../core/utils/restaurant_utils.dart, _applyPreset, build, _buildPresetChip, closeTime, createState, _currentClose, _currentOpen (+25 more)
+### Community 348 - "restaurant_settings_tab.dart"
+Cohesion: 0.12
+Nodes (17): _applyPreset, build, _buildPresetChip, closeTime, createState, _currentClose, _currentOpen, didUpdateWidget (+9 more)
 
 ### Community 349 - "swiggy_cancel_bottom_sheet.dart"
 Cohesion: 0.07
@@ -1779,9 +1796,9 @@ Nodes (29): build, _cancelReasonItems, createState, displayId, dispose, _dragPos
 Cohesion: 0.04
 Nodes (49): ../../../core/services/order_alarm_service.dart, DeliveryRouteKey, activeOrders, build, _buildLiveClock, _buildMetricItem, isPlayingAlarm, onMuteAlarm (+41 more)
 
-### Community 351 - "category_products_screen.dart"
-Cohesion: 0.08
-Nodes (25): ../bakery/bakery_store_screen.dart, ../../core/widgets/loading_widgets.dart, ../data/repositories/product_repository.dart, category, CategoryProductsScreen, createState, dispose, emoji (+17 more)
+### Community 351 - "currentStoreHubProvider"
+Cohesion: 0.05
+Nodes (66): checkoutControllerProvider, CheckoutState, CheckoutController, applyLocationDetails, bootstrapUserLocation, checkLocationDriftAndPrompt, LocationService, AdminDashboard (+58 more)
 
 ### Community 352 - "Payment/cart verification — 19 October 2026"
 Cohesion: 0.22
@@ -1793,7 +1810,7 @@ Nodes (14): 1. [P1] Complete credential-purpose, expiry and failure handling, 2.
 
 ### Community 355 - "package:flutter/material.dart"
 Cohesion: 0.02
-Nodes (106): app_haptics.dart, ../../../core/services/battery_optimization_service.dart, ../core/theme/design_system.dart, ../../core/utils/order_item_helper.dart, ../../delivery/widgets/rider_cart_modal.dart, showStockLimit, StockNoticeHelper, AboutScreen (+98 more)
+Nodes (113): app_haptics.dart, ../../../core/services/battery_optimization_service.dart, ../core/theme/design_system.dart, donut_capacity_painter.dart, showStockLimit, StockNoticeHelper, AboutScreen, build (+105 more)
 
 ### Community 356 - "wallet_provider.dart"
 Cohesion: 0.08
@@ -1813,11 +1830,11 @@ Nodes (5): Verify x-user-* headers cannot grant admin without INTERNAL_API_SECRE
 
 ### Community 361 - "auth-guard.ts"
 Cohesion: 0.13
-Nodes (19): requireOrderAccess(), requireRole(), resolveDbUserFromJwt(), VerifiedGuardUser, VerifiedRoleDependencies, verifyCampaignBearer(), extractSupabasePayload(), FastKiranaJWTPayload (+11 more)
+Nodes (18): requireOrderAccess(), resolveDbUserFromJwt(), VerifiedGuardUser, VerifiedRoleDependencies, verifyCampaignBearer(), extractSupabasePayload(), FastKiranaJWTPayload, getSecretKey() (+10 more)
 
-### Community 362 - "deep_link_service.dart"
-Cohesion: 0.12
-Nodes (16): AppLinks, _appLinks, DeepLinkService, dispose, init, instance, _isInitialized, _linkSubscription (+8 more)
+### Community 362 - "payment_failed_cod_sheet.dart"
+Cohesion: 0.11
+Nodes (18): build, _buildRadioRow, createState, dispose, grandTotal, _handleDismiss, _handlePrimaryCta, initState (+10 more)
 
 ### Community 363 - "test_websocket_concurrency.py"
 Cohesion: 0.22
@@ -1832,24 +1849,24 @@ Cohesion: 0.25
 Nodes (10): generate_slug(), get_product_limit(), get_product_type(), Any, Product Service for FastKirana FastAPI Backend Handles Product serialization,…, Determines if a product is GROCERY, CAFE, or RESTAURANT., Calculates maximum order limit for a product., Generates a URL-friendly slug from a product name. (+2 more)
 
 ### Community 366 - "campaign/route.ts"
-Cohesion: 0.09
-Nodes (31): CampaignRequestError, campaignScope(), draftKey(), dynamic, failure(), GET(), headers, publishedKey() (+23 more)
+Cohesion: 0.11
+Nodes (27): CampaignRequestError, campaignScope(), draftKey(), dynamic, failure(), GET(), headers, publishedKey() (+19 more)
 
-### Community 367 - "home_top_header.dart"
-Cohesion: 0.05
-Nodes (36): CategoriesScreen, defaultSections, description, enabled, fromJson, HomeSectionModel, id, label (+28 more)
+### Community 367 - "app_cached_image.dart"
+Cohesion: 0.08
+Nodes (23): AppCachedImage, borderRadius, build, _buildFallback, buildShimmerPlaceholder, errorWidget, FastKiranaImageCacheManager, fit (+15 more)
 
 ### Community 368 - "checkout_screen.dart"
 Cohesion: 0.07
 Nodes (32): checkout_screen.dart, controllers/checkout_controller.dart, _buildGiftOrderPreviewCard, _calculateProximity, cookingInstruction, couponCode, createState, _deliveryNotesController (+24 more)
 
-### Community 369 - "gifting_celebration_bento_box.dart"
-Cohesion: 0.04
-Nodes (42): AdminAutoApproveBanner, build, isAutoApprove, onToggleAutoApprove, _buildOccasionTab, cartItems, color, fill (+34 more)
+### Community 369 - "List"
+Cohesion: 0.02
+Nodes (82): ../data/models/product.dart, ../data/repositories/product_repository.dart, addons, _animController, build, createState, dispose, initState (+74 more)
 
 ### Community 371 - "add_address_screen.dart"
 Cohesion: 0.05
-Nodes (40): AddAddressScreen, _AddAddressScreenState, _addressTypes, _areaController, brandGreen, build, _buildAddressTypeSelector, _buildInputField (+32 more)
+Nodes (39): _addressTypes, _areaController, brandGreen, build, _buildAddressTypeSelector, _buildInputField, _buildInteractiveMapPinboard, _buildStickyBottomBar (+31 more)
 
 ### Community 372 - "FastKirana independent Python backend recheck — 16 October 2026, revision 2"
 Cohesion: 0.15
@@ -1867,9 +1884,9 @@ Nodes (9): 1. Query Performance (query), 2. Connection Management (conn), 3. Sec
 Cohesion: 0.10
 Nodes (20): addresses, ApiEndpoints, banners, baseUrl, cart, categories, createOrder, emailCheck (+12 more)
 
-### Community 376 - "cart_bill_summary_card.dart"
-Cohesion: 0.18
-Nodes (10): build, _buildRow, CartBillSummaryCard, couponDiscount, deliveryFee, grandTotal, handlingFee, itemTotal (+2 more)
+### Community 376 - "orders_helper.py"
+Cohesion: 0.20
+Nodes (13): edit_order(), get_order_items(), get_order_live_status(), get_recent_orders(), Any, AsyncSession, get, patch (+5 more)
 
 ### Community 377 - "order_alarm_service.dart"
 Cohesion: 0.08
@@ -1883,17 +1900,17 @@ Nodes (13): 10. R8 — Integrate, validate, and release, 11. Reviewable implemen
 Cohesion: 0.17
 Nodes (12): 1. [P1] Derive fees and validate coupon eligibility on the server, 2. [P1] Preserve accepted line prices after payment, 3. [P1] Do not fulfill the current cart when the paid intent is missing, 4. [P1] Preserve a committed draft if a redundant post-launch save fails, 5. [P2] Acknowledge cart cleanup once per durable order, 6. [P2] Replay edits made during cart hydration against the saved base, Antigravity execution order, Concurrency validation still needed (+4 more)
 
-### Community 380 - "featured-categories/route.ts"
-Cohesion: 0.07
-Nodes (38): categories, initial(), openCategories(), prepare(), ContentError, dynamic, failure(), GET() (+30 more)
+### Community 380 - "featured-categories-manager.tsx"
+Cohesion: 0.09
+Nodes (29): categories, initial(), openCategories(), prepare(), FeaturedCategoriesManager, categoryArtwork(), categoryTint(), previewTints (+21 more)
 
 ### Community 381 - "Current outcome"
 Cohesion: 0.20
 Nodes (9): 1. [P1] First checkout is rejected when Redis is healthy, 2. [P1] A shared explicit key can replay another buyer's order, 3. [P1] Durable order and result are not committed atomically, 4. [P1] Refresh-token and distributed socket-replay gaps remain, 5. [P1] Payment binding and mobile recovery still need completion, Checks for this follow-up, Current outcome, FastKirana latest saved-code recheck — 14 October 2026 (+1 more)
 
-### Community 382 - "navratri_linked_products_test.dart"
+### Community 382 - "Widget"
 Cohesion: 0.09
-Nodes (19): binding, main, main, close, containerFor, fetch, main, manifest (+11 more)
+Nodes (21): EdgeInsets, BrandCard, build, child, elevated, margin, onTap, padding (+13 more)
 
 ### Community 383 - "Campaign Manager"
 Cohesion: 0.08
@@ -1903,33 +1920,29 @@ Nodes (21): Campaign design references, API contracts, Build your own compositio
 Cohesion: 0.04
 Nodes (53): CFPaymentGatewayService, _activeRazorpayOrderId, _cfService, clearPendingPaymentRecovery, dio, dispose, getPendingCfAmount, getPendingCfOrderId (+45 more)
 
-### Community 388 - "order.ts"
-Cohesion: 0.24
-Nodes (8): CreateOrderInput, CreateOrderInputSchema, DeliveryAddressInput, DeliveryAddressInputSchema, OrderItemInput, OrderItemSchema, UpdateOrderStatusInput, UpdateOrderStatusSchema
-
-### Community 389 - "home_category_toggle.dart"
+### Community 388 - "Animation"
 Cohesion: 0.10
-Nodes (20): , EdgeInsetsGeometry, build, _burgerSvg, createState, dispose, filter, _grocerySvg (+12 more)
+Nodes (20): Animation, build, createState, _currentPage, dispose, _navigateToLogin, OnboardingScreen, _OnboardingScreenState (+12 more)
 
-### Community 390 - "store-status-pill.tsx"
-Cohesion: 0.15
-Nodes (10): StoreControlBar(), StoreControlBarProps, PRESET_REASONS, StoreStatusPill(), StoreStatusPillProps, fastApi, FastApiClient, FastApiOptions (+2 more)
+### Community 389 - "lib/widgets/empty_state.dart"
+Cohesion: 0.09
+Nodes (21): bgTint, build, ctaColor, ctaLabel, emoji, emptyCart, EmptyState, icon (+13 more)
 
-### Community 391 - "app_cached_image.dart"
-Cohesion: 0.03
-Nodes (70): BorderRadius?, BoxFit, double?, EdgeInsets, AppCachedImage, borderRadius, build, _buildFallback (+62 more)
+### Community 391 - "brand_button.dart"
+Cohesion: 0.12
+Nodes (16): BorderRadius?, backgroundColor, borderRadius, BrandButton, build, fontSize, fullWidth, gradientEnd (+8 more)
 
 ### Community 392 - "doctor.md"
 Cohesion: 0.25
 Nodes (7): Monorepo notes, Opting out of the boot check, Step 1: Run the pass, Step 2: Act by severity, Step 3: Deprecated fields are binding, Step 4: Do not overclaim on truth drift, What this owns, and what it does not
 
-### Community 394 - "products_helper.py"
-Cohesion: 0.16
-Nodes (17): get_buy_again_products(), get_live_stock(), get_upsell_products(), Any, AsyncSession, get, post, Products Helper Routes Migrated from Next.js API routes to FastAPI. (+9 more)
+### Community 394 - "StatefulWidget"
+Cohesion: 0.07
+Nodes (42): ContextualBrandTransitionScreen, _ContextualBrandTransitionScreenState, AdminCouponsDetailScreen, _AdminCouponsDetailScreenState, build, couponId, createState, _infoRow (+34 more)
 
-### Community 396 - "public.py"
-Cohesion: 0.12
-Nodes (26): geocode_address(), get_directions(), get_geocode_key(), get_gifting_store(), get_home_layout(), get_public_settings_alias(), get_system_diagnostics(), Any (+18 more)
+### Community 396 - "Coupon"
+Cohesion: 0.10
+Nodes (26): Coupon, filter_items_by_menu_section(), get_active_coupons(), get_variant_tokens(), item_matches_variant(), Any, AsyncSession, get (+18 more)
 
 ### Community 397 - "sync-navratri-assets.mjs"
 Cohesion: 0.20
@@ -1939,33 +1952,33 @@ Nodes (8): files, ids, manifests, root, source, target, templates, types
 Cohesion: 0.25
 Nodes (5): FastKirana / FastMinute independent recheck — 19 October 2026, revision 3, Fresh verification, Previous findings: verified closed, Remaining P2 — Test-environment gate disables connectivity subscription and hangs teardown, Scope
 
-### Community 399 - "order_item_helper.dart"
-Cohesion: 0.18
-Nodes (10): buildWeightBadge, _canonicalizeUnit, isVernacularOrDuplicateName, OrderItemHelper, resolveCostPrice, resolveFallbackEmoji, resolveImageUrl, resolveWeightOrVariant (+2 more)
+### Community 399 - "home_aisle_spotlight_banner.dart"
+Cohesion: 0.10
+Nodes (20): accentColor, _BannerConfig, build, createState, ctaText, dispose, _floatAnimation, _floatController (+12 more)
 
 ### Community 400 - "FastKirana / FastMinute independent recheck — 19 October 2026"
 Cohesion: 0.29
 Nodes (7): 1. P1 — An unverified phone selects and modifies another user's cart, 2. P2 — Cart sync truncates canonical product IDs and can select another SKU, Background checkout control, Existing Flutter suite failure, FastKirana / FastMinute independent recheck — 19 October 2026, Retained closures and scope, Verified results
 
 ### Community 401 - "ConnectionManager"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (7): ConnectionManager, Background listener task receiving cross-worker messages from Redis Pub/Sub., Deliver message directly to local sockets attached to this worker process., Broadcast to the general channel., High-Performance Multi-Worker WebSocket Connection Manager. - Manages local in-…, Connects to Redis Pub/Sub for horizontal multi-worker/multi-container scaling., Gracefully terminates Redis Pub/Sub listener and connection pool.
 
-### Community 403 - "add_review_screen.dart"
-Cohesion: 0.12
-Nodes (17): _buildBlinkitProductCard, _buildPickerOrderCard, _buildPayOnlineCard, _navigateToReview, build, createState, dispose, _isSubmitting (+9 more)
+### Community 403 - "restaurant_sales_report_tab.dart"
+Cohesion: 0.11
+Nodes (19): brandGreen, build, _buildSummaryRow, commissionRate, createState, _customEndDate, _customStartDate, isLoading (+11 more)
 
-### Community 404 - "address_provider.dart"
-Cohesion: 0.04
-Nodes (59): Address?, AsyncValue, CampaignBentoConfig, ../data/repositories/wishlist_repository.dart, _Address, addItemToCart, CampaignBentoNotifier, dispose (+51 more)
+### Community 404 - "store_hub_provider.dart"
+Cohesion: 0.09
+Nodes (22): address_provider.dart, auth_provider.dart, address, customerLat, customerLng, distanceKm, hasSelectedLocation, hub (+14 more)
 
 ### Community 405 - "checkout_draft_provider.dart"
 Cohesion: 0.11
 Nodes (17): ../data/models/checkout_draft.dart, applyCoupon, checkoutDraftProvider, freezeForPayment, removeCoupon, resetAfterOrderPlaced, setDeliveryInstructions, setTipAmount (+9 more)
 
 ### Community 406 - "rider_location_service.dart"
-Cohesion: 0.03
-Nodes (74): ../config/app_config.dart, extractRestaurantItems, formatKOTDate, generateKOTPdfDocument, KotPrintService, printKOTReceipt, _recentPrintTimestamps, sendRemoteKOTToKitchen (+66 more)
+Cohesion: 0.06
+Nodes (35): _activeChannels, _activeHeartbeatTimer, _activeOrderId, _activeReadableId, _activeRelatedOrderIds, _cancelPositionSubscriptionOnly, _clearActiveChannels, _dio (+27 more)
 
 ### Community 407 - "Thermal POS & Kitchen Order Ticket (KOT) Expert Guide"
 Cohesion: 0.22
@@ -1983,9 +1996,9 @@ Nodes (5): How to Use, References, Rule Categories by Priority, Supabase Postgre
 Cohesion: 0.20
 Nodes (10): Accepted financial lines, Antigravity execution order, Coupon price inflation, FastKirana payment/cart recheck — 17 October 2026, revision 2, Previous Flutter controls that remain correct, Remaining 1. [P2] Completion cleanup still races and is not resumable after cart-save failure, Remaining 2. [P2] Hydration still resurrects cleared items, overwrites revisions and duplicates additions, Retained evidence (+2 more)
 
-### Community 416 - "checkout_delivery_address_card.dart"
-Cohesion: 0.04
-Nodes (44): ../core/services/location_service.dart, DeliveryTierInfo, build, CartFreeDeliveryBar, subtotal, tier, build, _buildRow (+36 more)
+### Community 416 - "home_category_toggle.dart"
+Cohesion: 0.10
+Nodes (20): , EdgeInsetsGeometry, build, _burgerSvg, createState, dispose, filter, _grocerySvg (+12 more)
 
 ### Community 418 - "TestHardcodedChecksRemoved"
 Cohesion: 0.29
@@ -1995,25 +2008,29 @@ Nodes (5): parametrize, Verify hardcoded phone/email admin checks are removed fr
 Cohesion: 0.12
 Nodes (20): AdminCsvImport(), AdminCsvImportProps, CAFE_TEMPLATE_HEADERS, CAFE_TEMPLATE_ROWS, GROCERY_TEMPLATE_HEADERS, GROCERY_TEMPLATE_ROWS, ImportResult, parseCSV() (+12 more)
 
-### Community 421 - "picker.py"
+### Community 421 - "get_picker_orders"
 Cohesion: 0.15
-Nodes (18): create_picker_product(), format_picker_product(), get_current_picker_or_admin(), get_picker_products(), Any, AsyncSession, get, patch (+10 more)
+Nodes (20): create_picker_product(), format_picker_product(), get_current_picker_or_admin(), get_picker_orders(), get_picker_products(), Any, AsyncSession, get (+12 more)
 
 ### Community 427 - "campaigns.py"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (29): admin_scope(), get_admin_campaign(), get_admin_campaign_bento(), get_campaign_bento(), get_homepage_campaign(), invalidate_campaign_caches(), no_cache(), AsyncSession (+21 more)
 
-### Community 430 - "live_gps_route_card.dart"
+### Community 430 - "deep_link_service.dart"
 Cohesion: 0.10
-Nodes (20): build, _countdownTimer, createState, destinationAddress, dispose, _formatCountdown, _GpsRoutePainter, initState (+12 more)
+Nodes (20): AppLinks, _appLinks, DeepLinkService, dispose, _handleDeepLink, init, instance, _isInitialized (+12 more)
+
+### Community 431 - "dotenv"
+Cohesion: 0.18
+Nodes (4): Offline backend-suite runner for the 17 October independent recheck., Results, dotenv, dotenv
 
 ### Community 432 - "FastKirana payment/cart recheck — 17 October 2026"
 Cohesion: 0.20
 Nodes (10): 1. [P1] Scoped coupon discount is computed from a forged client price, 2. [P2] Accepted order lines are raw client values or current catalog values, 3. [P2] Durable cart acknowledgement is neither replayed nor committed with cart changes, 4. [P2] Hydration union loses add intent and resurrects clear intent, Antigravity implementation order, Broader backend findings are tracked separately, Evidence and source stability, FastKirana payment/cart recheck — 17 October 2026 (+2 more)
 
-### Community 433 - "restaurant_delivery_loading_screen.dart"
+### Community 433 - "delivery_success_celebration_dialog.dart"
 Cohesion: 0.10
-Nodes (19): autoDismissDuration, build, _buildFoodIllustration, createState, _CuteFoodVectorPainter, dispose, _fadeAnim, _fadeController (+11 more)
+Nodes (20): ../../../core/services/customer_sound_service.dart, amount, _AnimatedCheckPainter, _animController, build, _checkProgress, createState, DeliverySuccessCelebrationDialog (+12 more)
 
 ### Community 434 - "FastKirana independent combined recheck — 17 October 2026, revision 2"
 Cohesion: 0.20
@@ -2021,35 +2038,35 @@ Nodes (10): 1. P1 — Encoded variant IDs still accept client price, 2. P1 — R
 
 ### Community 435 - "featured_categories.dart"
 Cohesion: 0.10
-Nodes (19): category, defaults, enabled, featuredBadges, FeaturedCategoriesConfig, featuredCategoriesKey, FeaturedCategoryItem, featuredTints (+11 more)
+Nodes (20): category, defaults, enabled, featuredBadges, FeaturedCategoriesConfig, featuredCategoriesKey, FeaturedCategoryItem, FeaturedCategorySelection (+12 more)
 
 ### Community 436 - "home_infinite_feed.dart"
 Cohesion: 0.08
-Nodes (24): borderColor, build, _buildInfiniteFeedFooter, _buildInfiniteFeedHeader, _buildLiquidFilterTab, buildSlivers, createState, _ctrl (+16 more)
+Nodes (26): borderColor, build, _buildInfiniteFeedFooter, _buildInfiniteFeedHeader, _buildLiquidFilterTab, buildSlivers, createState, _ctrl (+18 more)
 
 ### Community 437 - "address_formatter.dart"
 Cohesion: 0.33
 Nodes (5): AddressFormatter, extractAreaName, formatCleanSingleLine, isPlusCode, titleCase
 
-### Community 438 - "deals-curation-hub.tsx"
-Cohesion: 0.18
-Nodes (13): DealsCurationHub(), DealsCurationHubProps, HomeCategoryFolderShelf(), PremiumBreakfastIcon(), PremiumEssentialsIcon(), PremiumLateNightIcon(), PremiumLightningDealsIcon(), PremiumLunchIcon() (+5 more)
+### Community 438 - "notifications_screen.dart"
+Cohesion: 0.10
+Nodes (20): ../data/repositories/order_repository.dart, _buildBlinkitProductCard, _buildPickerOrderCard, _buildPayOnlineCard, _navigateToReview, build, _submitReview, build (+12 more)
 
-### Community 440 - "address_repository.dart"
-Cohesion: 0.12
-Nodes (15): AddressRepository, clearCache, createAddress, defaultAddressWithPhone, defaultGhatampurAddress, deleteAddress, dio, getAddresses (+7 more)
+### Community 440 - "store_hub.dart"
+Cohesion: 0.10
+Nodes (20): city, defaultAkbarpur, defaultGhatampur, defaultHubs, defaultPakur, deliveryRadiusKm, fromJson, groceryOpen (+12 more)
 
-### Community 441 - "darkstore_switch_dialog.dart"
-Cohesion: 0.13
-Nodes (15): _animCtrl, _bounceAnim, build, _buildCompactBag, cityName, createState, DarkstoreSwitchDialog, _DarkstoreSwitchDialogState (+7 more)
+### Community 441 - "cart_bill_details_card.dart"
+Cohesion: 0.11
+Nodes (18): build, CartBillDetailsCard, CartBillRow, couponDiscount, deliveryFee, freeGiftDetails, grandTotal, isBold (+10 more)
 
 ### Community 443 - "TestNoSensitiveLogging"
 Cohesion: 0.50
 Nodes (3): Verify OTP codes and tokens are not printed in logs., OTP values must not be printed to stdout., TestNoSensitiveLogging
 
 ### Community 444 - "main.py"
-Cohesion: 0.15
-Nodes (14): assetlinks_json(), enterprise_security_and_tracing_middleware(), health_check(), lifespan(), liveness_probe(), AsyncSession, get, Return (bucket_name, max_requests_per_minute) for tiered endpoint protection. (+6 more)
+Cohesion: 0.11
+Nodes (22): exception_handler, assetlinks_json(), enterprise_security_and_tracing_middleware(), global_exception_handler(), health_check(), http_exception_handler(), lifespan(), liveness_probe() (+14 more)
 
 ### Community 446 - "FastKirana independent combined recheck — 17 October 2026, revision 3"
 Cohesion: 0.22
@@ -2059,13 +2076,13 @@ Nodes (7): 1. P1 — Every valid admin status update evaluates a missing enum me
 Cohesion: 0.50
 Nodes (4): CacheEntry, decodeGooglePolyline(), GET(), routeCache
 
-### Community 448 - "middleware/auth.py"
-Cohesion: 0.16
-Nodes (14): Any, JWT authentication middleware for FastAPI. Validates NextAuth.js JWT tokens and…, Require access to a specific order (owner or staff). Usage: await…, Require authenticated user. Raises: HTTPException 401 if not authenticated, Require admin role. Raises: HTTPException 403 if not admin, Require delivery role (ADMIN or DELIVERY)., Require staff role (ADMIN, CHEF, PICKER, DELIVERY, RESTAURANT_OWNER). Raises:…, Create a dependency that requires specific role(s). Usage:… (+6 more)
+### Community 448 - "live_gps_route_card.dart"
+Cohesion: 0.10
+Nodes (20): build, _countdownTimer, createState, destinationAddress, dispose, _formatCountdown, _GpsRoutePainter, initState (+12 more)
 
-### Community 449 - "health.py"
-Cohesion: 0.20
-Nodes (14): deep_health_check(), health_check(), liveness_check(), AsyncSession, get, FastAPI Health Check Endpoint Used by container orchestrators and uptime…, Comprehensive deep-health diagnostic check. Monitors DB latency, Redis status,…, Kubernetes / Docker Liveness Probe. Fast 200 OK verifying the Python process… (+6 more)
+### Community 449 - "address_provider.dart"
+Cohesion: 0.03
+Nodes (63): AsyncValue, CampaignBentoConfig, addItemToCart, CampaignBentoNotifier, dispose, _disposed, _init, _mapWebSlot (+55 more)
 
 ### Community 450 - "TestRateLimiter"
 Cohesion: 0.33
@@ -2075,10 +2092,6 @@ Nodes (4): Verify slowapi rate limiter is configured., main.py must configure sl
 Cohesion: 0.29
 Nodes (6): Evidence, Pending-payment recheck — 19 October 2026, revision 3, Remaining P2 — disk-only pending-ID lookup precedes the busy lock, Results, Test coverage and lint follow-ups, Verified P1 closure
 
-### Community 457 - "dotenv"
-Cohesion: 0.18
-Nodes (4): Offline backend-suite runner for the 17 October independent recheck., Results, dotenv, dotenv
-
 ### Community 459 - "bakery_store_config.dart"
 Cohesion: 0.08
 Nodes (24): backgroundColor, backgroundColorHex, BakeryStoreConfigModel, BakeryTabModel, bannerBadge, bannerImageUrl, bannerSubtitle, bannerTitle (+16 more)
@@ -2086,6 +2099,10 @@ Nodes (24): backgroundColor, backgroundColorHex, BakeryStoreConfigModel, BakeryT
 ### Community 461 - "deploy"
 Cohesion: 0.22
 Nodes (8): build, builder, dockerfilePath, deploy, restartPolicyMaxRetries, restartPolicyType, startCommand, $schema
+
+### Community 462 - "picker_scan_screen.dart"
+Cohesion: 0.14
+Nodes (14): _barcodeInputController, build, _corner, createState, dispose, _errorMessage, expectedItems, _handleBarcodeSubmitted (+6 more)
 
 ### Community 464 - "gifting_store_config.dart"
 Cohesion: 0.06
@@ -2095,9 +2112,9 @@ Nodes (31): badge, bannerImageUrl, bannerSubtitle, bannerTitle, bundledProductId
 Cohesion: 0.33
 Nodes (4): Verify master OTP 261300 is restricted to review test phone only., _REVIEW_ACCOUNTS must exist and map only test phones., 261300 must NOT be accepted for any arbitrary phone., TestMasterOTPBypass
 
-### Community 467 - "proximity_delivery_guard_sheet.dart"
-Cohesion: 0.14
-Nodes (13): address, build, distanceMeters, _formatDistance, onContinue, onOrderForSomeoneElse, onSwitchLocation, paint (+5 more)
+### Community 467 - "restaurant_delivery_loading_screen.dart"
+Cohesion: 0.10
+Nodes (19): autoDismissDuration, build, _buildFoodIllustration, createState, _CuteFoodVectorPainter, dispose, _fadeAnim, _fadeController (+11 more)
 
 ### Community 468 - "TestDBPoolConfig"
 Cohesion: 0.33
@@ -2119,9 +2136,9 @@ Nodes (9): 1. Executive Summary & Rationale, 2. Target Schema Specifications, 3.
 Cohesion: 0.14
 Nodes (14): 1. Fresh verification, 2. Consolidated status of previous findings, 3. Open work for Antigravity, 4. External and integration verification still required, 5. Execution order and completion contract, 6. Evidence and scope, A03 — P1: use database-backed identity and correct scope for SSE, A04 — P1: calculate coupons and fees entirely from server data (+6 more)
 
-### Community 475 - "blinkit_animated_bag.dart"
-Cohesion: 0.07
-Nodes (30): _AppleGraphic, _bagBounce, _bagSquashX, _bagSquashY, _BananaGraphic, _BananaPainter, BlinkitAnimatedBag, _BlinkitAnimatedBagState (+22 more)
+### Community 475 - "app_confirmation_dialog.dart"
+Cohesion: 0.10
+Nodes (19): AppConfirmationDialog, build, cancelLabel, ConfirmationDialogType, confirmIcon, confirmLabel, contentWidget, icon (+11 more)
 
 ### Community 476 - "luxury_ui_components.dart"
 Cohesion: 0.07
@@ -2135,9 +2152,9 @@ Nodes (4): createDishSchema, CreateDishSchemaInput, UpdateOrderActionInput, upda
 Cohesion: 0.18
 Nodes (11): Connection, do_run_migrations(), Run migrations in 'offline' mode., In this scenario we create an Engine and associate a connection with context., Run migrations in 'online' mode., run_async_migrations(), run_migrations_offline(), run_migrations_online() (+3 more)
 
-### Community 480 - "orders_helper.py"
-Cohesion: 0.20
-Nodes (13): edit_order(), get_order_items(), get_order_live_status(), get_recent_orders(), Any, AsyncSession, get, patch (+5 more)
+### Community 480 - "navratri_animation.dart"
+Cohesion: 0.14
+Nodes (13): autoplayAllowed, didChangeAppLifecycleState, didChangeDependencies, dispose, initState, manuallyPaused, navratriSwitcherLayout, periodic (+5 more)
 
 ### Community 481 - "paytm_callback"
 Cohesion: 0.22
@@ -2163,17 +2180,17 @@ Nodes (12): admin_stat_card.dart, AdminStatsGrid, _AdminStatsGridState, build, c
 Cohesion: 0.12
 Nodes (17): build, _controller, createState, dispose, _DiwaliLadiPainter, _drawDiamondStar, FestiveFairyLights, _FestiveFairyLightsState (+9 more)
 
-### Community 513 - "package:flutter_riverpod/flutter_riverpod.dart"
-Cohesion: 0.02
-Nodes (91): address_provider.dart, auth_provider.dart, cart_provider.dart, ../core/network/api_client.dart, ../../core/services/logger_service.dart, ../core/services/notification_service.dart, ../core/services/supabase_service.dart, ../data/models/bakery_store_config.dart (+83 more)
+### Community 513 - "floating_order_tracking_bar.dart"
+Cohesion: 0.04
+Nodes (45): cart_provider.dart, ../core/services/notification_service.dart, ../core/services/supabase_service.dart, ../data/repositories/address_repository.dart, _cacheKey, cancelOrder, clearCache, dio (+37 more)
 
-### Community 514 - "widgets.dart"
-Cohesion: 0.07
-Nodes (27): app_cached_image.dart, ../data/models/banner.dart, ../data/models/brand_offer_card_data.dart, ../data/models/store_settings.dart, ../data/repositories/banner_repository.dart, empty_state.dart, widgets, BannerRepository (+19 more)
+### Community 514 - "shimmer_box.dart"
+Cohesion: 0.11
+Nodes (18): BoxShape, BannerSkeleton, borderRadius, build, CategorySkeleton, _controller, createState, dispose (+10 more)
 
-### Community 515 - "onboarding_screen.dart"
-Cohesion: 0.18
-Nodes (11): build, createState, _currentPage, dispose, _navigateToLogin, OnboardingScreen, _OnboardingScreenState, _pageController (+3 more)
+### Community 515 - "cart/cart.dart"
+Cohesion: 0.15
+Nodes (12): cart_screen.dart, widgets/cart_bill_details_card.dart, widgets/cart_bill_summary_card.dart, widgets/cart_bogo_widgets.dart, widgets/cart_bottom_checkout_bar.dart, widgets/cart_coupon_card.dart, widgets/cart_free_delivery_bar.dart, widgets/cart_item_card.dart (+4 more)
 
 ### Community 516 - "FastKirana verification and Antigravity handoff — 15 October 2026"
 Cohesion: 0.17
@@ -2199,13 +2216,13 @@ Nodes (18): 10. [P2] Secure migration improved, but failed new-login persistence
 Cohesion: 0.20
 Nodes (9): Additional environment handling gap, Confirmed improvements, Coverage and readiness, Independent FastKirana backend verification — 15 October 2026, P1/P2 — Recovery can spoof grocery-to-restaurant routing, P1 — Payment-reference aliases bypass consumption uniqueness, P1 — Recovery can confirm an underpaid order without stock enforcement, Remaining release blockers (+1 more)
 
-### Community 523 - "cart_repository.dart"
+### Community 523 - "dart:convert"
 Cohesion: 0.04
-Nodes (43): ../../core/services/guest_device_service.dart, ../../core/utils/safe_json.dart, dart:io, BatteryOptimizationService, markDismissed, _prefKeyDismissed, requestExemption, shouldShowPrompt (+35 more)
+Nodes (49): ../../core/services/guest_device_service.dart, ../../core/utils/safe_json.dart, dart:convert, dart:io, BatteryOptimizationService, markDismissed, _prefKeyDismissed, requestExemption (+41 more)
 
-### Community 524 - "home_layout_provider.dart"
-Cohesion: 0.20
-Nodes (9): ../data/models/home_layout_config.dart, HomeLayoutConfigModel, dio, fetchAndCache, _kHomeLayoutCacheKey, _preloadedHomeLayout, preloadedHomeLayoutConfig, preloadHomeLayoutDiskCache (+1 more)
+### Community 524 - "fresh_market_card.dart"
+Cohesion: 0.11
+Nodes (18): accentColor, bgTop, _BloomPanoramicHeader, borderColor, card, createState, _defaultProduceCategory, FreshMarketCard (+10 more)
 
 ### Community 525 - "push-notifications/route.ts"
 Cohesion: 0.11
@@ -2231,9 +2248,9 @@ Nodes (5): FastKirana / FastMinute — 19 October 2026, revision 5, Fresh verifi
 Cohesion: 0.25
 Nodes (7): Baseline and gaps found in this repository, FastKirana Python backend — evidence plan for a 9/10 reassessment, Phase 1 — Build an isolated, representative validation environment, Phase 2 — PostgreSQL concurrency and inventory correctness, Phase 3 — Payment/webhook recovery and failure injection, Phase 4 — Load, spike and soak testing, Phase 5 — CI gates and the evidence package
 
-### Community 531 - "offline_zero_signal_screen.dart"
-Cohesion: 0.10
-Nodes (22): _handleDeepLink, actual, build, createState, current, customMessage, customTitle, _didRecover (+14 more)
+### Community 531 - "Color"
+Cohesion: 0.11
+Nodes (16): Color, DonutCapacityPainter, paint, percent, progressColor, shouldRepaint, strokeWidth, trackColor (+8 more)
 
 ### Community 532 - "Q: take help from graphify"
 Cohesion: 0.40
@@ -2247,25 +2264,25 @@ Nodes (10): 1. Independently Observed Results, 2. Comprehensive Resolution of Pr
 Cohesion: 0.18
 Nodes (10): 1. WebSocket Ticket Fail-Closed Across All Production Environments (Resolved), 2. Unified Atomic Payment Consumption Lock Across Ordinary Checkout & Recovery (Resolved), 3. Full Web Caller Contract Alignment & Durable Intent Persistence (Resolved), 4. High-Fidelity Auto-Recovery with Authoritative Pricing & Store Routing (Resolved), 5. Supabase Realtime Channel Isolation for Kitchen KOT (Resolved), Architectural Hardening Summary, Latest FastKirana Python backend recheck — 14 October 2026, Production-Readiness Rating: 10/10 (Ready for Live Production Deployment) (+2 more)
 
-### Community 535 - "payment_failed_cod_sheet.dart"
-Cohesion: 0.11
-Nodes (18): build, _buildRadioRow, createState, dispose, grandTotal, _handleDismiss, _handlePrimaryCta, initState (+10 more)
+### Community 535 - "wishlist.py"
+Cohesion: 0.24
+Nodes (10): add_to_wishlist(), get_wishlist(), Any, AsyncSession, get, post, Remove a product from user's wishlist., List current user's wishlist items with category & product details. (+2 more)
 
 ### Community 536 - "banner.dart"
 Cohesion: 0.11
 Nodes (17): Banner, code, description, extraData, fromJson, gradient, id, imageUrl (+9 more)
 
 ### Community 537 - "Timer?"
-Cohesion: 0.12
-Nodes (16): backgroundColor, borderColor, build, createState, dispose, fontSize, _formatTime, iconColor (+8 more)
+Cohesion: 0.07
+Nodes (26): email, formatDate, formatPrice, getImageUrl, Helpers, otp, phone, pincode (+18 more)
 
 ### Community 538 - "database.py"
-Cohesion: 0.02
-Nodes (84): main(), Actual ASGI cart requests and isolated SQLite; external networking disabled., record(), main(), Actual ASGI cart requests and isolated SQLite; external networking disabled., record(), main(), Actual ASGI cart requests and isolated SQLite; external networking disabled. (+76 more)
+Cohesion: 0.03
+Nodes (74): BaseSettings, main(), Actual ASGI cart requests and isolated SQLite; external networking disabled., record(), main(), Actual ASGI cart requests and isolated SQLite; external networking disabled., record(), main() (+66 more)
 
-### Community 539 - "api-response.ts"
-Cohesion: 0.27
-Nodes (7): ApiErrorCode, ApiMeta, ApiResponder, ApiResponse, resolveRequestId(), RouteHandler, withErrorHandler()
+### Community 539 - "getLast10Digits"
+Cohesion: 0.11
+Nodes (26): POST(), POST(), POST(), POST(), POST(), getRoleRedirect(), LoginForm(), ProfileSetupForm() (+18 more)
 
 ### Community 540 - "FastKirana independent backend recheck — 15 October 2026, revision 2"
 Cohesion: 0.29
@@ -2287,25 +2304,25 @@ Nodes (4): Security Smoke Tests for FastKirana FastAPI Backend. Verifies that al
 Cohesion: 0.12
 Nodes (17): build, createState, dispose, _finishWithResult, _initAndStartSpeech, initState, _isListening, _liveTranscript (+9 more)
 
-### Community 548 - "broadcast_kot"
-Cohesion: 0.27
-Nodes (9): broadcast_kot(), generate_standard_kot_text(), KotBroadcastRequest, AsyncSession, BaseModel, post, Request, Direct WebSocket connection to Supabase Realtime (Phoenix channel protocol).… (+1 more)
+### Community 548 - "_HomeScreenState"
+Cohesion: 0.16
+Nodes (18): _SplashScreenState, build, HomeScreen, _HomeScreenState, build, HomeTopHeader, _HomeTopHeaderState, navratriDataProvider (+10 more)
 
-### Community 549 - "dart:convert"
+### Community 549 - "banner_repository.dart"
 Cohesion: 0.04
-Nodes (49): dart:convert, dart:ui, checkDishTimeAvailability, DishTimingStatus, formattedTimeSlot, formatTime12h, isAvailableNow, nextAvailableTimeStr (+41 more)
+Nodes (46): ../config/app_config.dart, _activeBroadcastChannels, broadcastRiderLocation, _client, initialize, _isInitialized, reconnectRealtime, subscribeToAllOrdersRealtime (+38 more)
 
 ### Community 550 - "orders.dart"
 Cohesion: 0.20
 Nodes (9): order_tracking_screen.dart, widgets/tracking_cancel_card.dart, widgets/tracking_map_view.dart, widgets/tracking_payment_card.dart, widgets/tracking_preparing_card.dart, widgets/tracking_receipt_card.dart, widgets/tracking_review_card.dart, widgets/tracking_rider_card.dart (+1 more)
 
-### Community 551 - "http_exception_handler"
-Cohesion: 0.28
-Nodes (8): exception_handler, global_exception_handler(), http_exception_handler(), Exception, Request, validation_exception_handler(), RequestValidationError, StarletteHTTPException
+### Community 551 - "settings/route.ts"
+Cohesion: 0.18
+Nodes (14): buildSettingsMap(), checkIsStoreOpen(), DEFAULT_SETTINGS, dynamic, GET(), dynamic, FAQPage(), metadata (+6 more)
 
-### Community 552 - "restaurant_menu_catalog_tab.dart"
-Cohesion: 0.05
-Nodes (40): bgMain, brandGreen, build, _buildMenuFilterChip, createState, dispose, menuItems, _menuSearchController (+32 more)
+### Community 552 - "kot_print_service.dart"
+Cohesion: 0.12
+Nodes (15): extractRestaurantItems, formatKOTDate, generateKOTPdfDocument, KotPrintService, printKOTReceipt, _recentPrintTimestamps, sendRemoteKOTToKitchen, shareKOTReceipt (+7 more)
 
 ### Community 553 - "ANTIGRAVITY_COMBINED_HANDOFF_2026-10-17.md"
 Cohesion: 0.24
@@ -2315,17 +2332,17 @@ Nodes (4): Broader baseline, FastKirana / FastMinute — 19 October 2026, revisi
 Cohesion: 0.43
 Nodes (7): applyTwoOptLocalSearch(), calculateTotalTourDistance(), haversineDistance(), optimizeRoute(), STORE_ORIGIN_LAT, STORE_ORIGIN_LNG, twoOptSwap()
 
-### Community 555 - "offline_banner.dart"
-Cohesion: 0.12
-Nodes (19): ../core/utils/app_connectivity.dart, connectivityProvider, _handleRetry, build, createState, dispose, _handleRetry, _isRetrying (+11 more)
+### Community 555 - "offline_zero_signal_screen.dart"
+Cohesion: 0.04
+Nodes (52): bool?, ../core/utils/app_connectivity.dart, connectivityProvider, actual, build, createState, current, customMessage (+44 more)
 
 ### Community 557 - "FastKirana payment/cart recheck — 17 October 2026, revision 4"
 Cohesion: 0.14
 Nodes (12): Evidence, Exact Antigravity plan, FastKirana payment/cart recheck — 17 October 2026, revision 4, Fresh results, Remaining [P2] Cart can commit before every applied-order marker fails, Verified fixes, Evidence, Exact Antigravity fix (+4 more)
 
-### Community 558 - "AnimationController"
-Cohesion: 0.05
-Nodes (39): Animation, AnimationController, build, _controller, createState, dispose, _fadeAnimation, initState (+31 more)
+### Community 558 - "grocery_delivery_loading_screen.dart"
+Cohesion: 0.11
+Nodes (17): autoDismissDuration, build, _buildGroceryIllustration, createState, _CuteGroceryVectorPainter, dispose, _fadeAnim, _fadeController (+9 more)
 
 ### Community 559 - "app/app/page.tsx"
 Cohesion: 0.53
@@ -2351,6 +2368,10 @@ Nodes (8): 📋 FastMinute - ऑफलाइन राइडर ऑनबोर�
 Cohesion: 0.29
 Nodes (7): Closed during review — mixed invalid cart replacement, Closed during review — mobile canonical IDs beginning with `item_`, Current results, Evidence, P1 — Dismissing pending payment deletes recovery before verification, Payment/cart recheck — 19 October 2026, revision 2, Verified closures and boundaries
 
+### Community 566 - "address_repository.dart"
+Cohesion: 0.12
+Nodes (15): AddressRepository, clearCache, createAddress, defaultAddressWithPhone, defaultGhatampurAddress, deleteAddress, dio, getAddresses (+7 more)
+
 ### Community 568 - "FastKirana / FastMinute independent recheck — 19 October 2026, revision 2"
 Cohesion: 0.33
 Nodes (6): 1. P2 — Mixed invalid replacement still silently commits a partial cart, 2. P2 — `item_` is still stripped from a valid canonical catalog ID, FastKirana / FastMinute independent recheck — 19 October 2026, revision 2, Fresh verification, Verification boundaries, Verified closures
@@ -2364,44 +2385,48 @@ Cohesion: 0.53
 Nodes (5): asyncio, test_auth_refresh_no_token(), test_auth_refresh_valid_token(), test_health_endpoint(), test_root_endpoint()
 
 ### Community 572 - "app_connectivity.dart"
-Cohesion: 0.07
-Nodes (30): Dio, Fake, _check, checkConnection, _ConnectionLifecycleObserver, didChangeAppLifecycleState, dispose, _disposed (+22 more)
+Cohesion: 0.08
+Nodes (26): ChangeNotifier, AppConnectivityObserver, _check, checkConnection, didChangeAppLifecycleState, dispose, _disposed, _epoch (+18 more)
 
 ### Community 573 - "FastKirana independent recheck — 17 October 2026, revision 4"
 Cohesion: 0.40
 Nodes (5): Evidence limits carried forward, FastKirana independent recheck — 17 October 2026, revision 4, Fresh verification, R3 findings: current status, Remaining P1 — Missing variant permits approval without product deduction
 
-### Community 575 - "zepto_connectivity_pill.dart"
+### Community 575 - "darkstore_switch_dialog.dart"
 Cohesion: 0.13
-Nodes (15): bool?, build, createState, _dismissTimer, dispose, initState, _isChecking, onRetry (+7 more)
+Nodes (15): _animCtrl, _bounceAnim, build, _buildCompactBag, cityName, createState, DarkstoreSwitchDialog, _DarkstoreSwitchDialogState (+7 more)
 
 ### Community 576 - "campaign_config.py"
-Cohesion: 0.29
-Nodes (19): _entries(), _error(), _id(), _keywords(), normalize_store_id(), _object(), parse_stored_campaign(), Any (+11 more)
+Cohesion: 0.32
+Nodes (14): _entries(), _error(), _id(), _keywords(), normalize_store_id(), _object(), Any, Validated, store-scoped homepage campaigns stored in existing settings rows. (+6 more)
 
-### Community 577 - "package.json"
-Cohesion: 0.33
-Nodes (5): name, prisma, seed, private, version
+### Community 577 - "guest_device_service.dart"
+Cohesion: 0.29
+Nodes (6): _cachedGuestId, getGuestId, GuestDeviceService, resetForTesting, secure_storage_service.dart, static String?
 
 ### Community 578 - "navratri.spec.ts"
-Cohesion: 0.18
-Nodes (7): assertCardGeometryUnchanged(), CampaignMutation, cardGeometry(), freezeAndRestartRotations(), prepareCampaignManager(), products, visibility()
+Cohesion: 0.16
+Nodes (9): assertCardGeometryUnchanged(), CampaignMutation, cardGeometry(), freezeAndRestartRotations(), prepareCampaignManager(), products, visibility(), parseCampaignConfig() (+1 more)
 
-### Community 581 - "storefront-client.tsx"
-Cohesion: 0.05
-Nodes (43): CartDrawerItem(), CartDrawerItemProps, CUISINES, FoodMarketplace(), FoodMarketplaceProps, SortOption, CafeSection(), CafeSectionProps (+35 more)
+### Community 580 - "Diagnostic Scan"
+Cohesion: 0.33
+Nodes (6): 1. Accessibility (VoiceOver / TalkBack), 2. Performance, 3. Appearance & Theming, 4. Platform Conformance (CRITICAL), 5. Adaptivity, Diagnostic Scan
 
-### Community 582 - "StoreSetting"
-Cohesion: 0.09
-Nodes (54): CashDepositTransaction, Role, StoreSetting, admin_get_home_layout(), admin_save_home_layout(), admin_set_user_password(), admin_sync_cashfree_order(), admin_toggle_serviceability_alias() (+46 more)
+### Community 581 - "profile_operations_suite.dart"
+Cohesion: 0.13
+Nodes (14): ../../admin/vendor_console_screen.dart, ../../cafe/restaurant_dashboard.dart, ../../delivery/delivery_dashboard.dart, ../../delivery/picker_dashboard.dart, assignedRestaurantId, assignedVendorId, build, _buildOperationBentoTile (+6 more)
+
+### Community 582 - "middleware/auth.py"
+Cohesion: 0.16
+Nodes (14): Any, JWT authentication middleware for FastAPI. Validates NextAuth.js JWT tokens and…, Require access to a specific order (owner or staff). Usage: await…, Require authenticated user. Raises: HTTPException 401 if not authenticated, Require admin role. Raises: HTTPException 403 if not admin, Require delivery role (ADMIN or DELIVERY)., Require staff role (ADMIN, CHEF, PICKER, DELIVERY, RESTAURANT_OWNER). Raises:…, Create a dependency that requires specific role(s). Usage:… (+6 more)
 
 ### Community 583 - "campaign-blocks.ts"
 Cohesion: 0.38
 Nodes (7): CampaignBlockEditor(), blockPresentations, campaignBlockTypes, campaignMotionPresets, createCampaignBlock(), defaultCampaignBlocks(), CampaignBlock
 
 ### Community 585 - "order_event_bus.dart"
-Cohesion: 0.13
-Nodes (14): _controller, forOrder, forRole, forStore, ingest, ingestFromFCMData, ingestFromSupabasePayload, instance (+6 more)
+Cohesion: 0.12
+Nodes (15): _controller, forOrder, forRole, forStore, ingest, ingestFromFCMData, ingestFromSupabasePayload, instance (+7 more)
 
 ### Community 586 - "app_flavor.dart"
 Cohesion: 0.15
@@ -2411,61 +2436,113 @@ Nodes (12): AppFlavor, appTitle, baseUrl, flavor, FlavorConfig, initialize, _ins
 Cohesion: 0.15
 Nodes (20): get_featured_categories(), AsyncSession, get, put, Request, Response, update_featured_categories(), is_grocery_parent() (+12 more)
 
-### Community 590 - "seasonal_switch_up_card.dart"
-Cohesion: 0.05
-Nodes (40): category_products_screen.dart, ../core/routes/page_transitions.dart, _AvatarCircle, _BeautyTab, _buildTabItem, card, color, createState (+32 more)
+### Community 589 - "health.py"
+Cohesion: 0.20
+Nodes (14): deep_health_check(), health_check(), liveness_check(), AsyncSession, get, FastAPI Health Check Endpoint Used by container orchestrators and uptime…, Comprehensive deep-health diagnostic check. Monitors DB latency, Redis status,…, Kubernetes / Docker Liveness Probe. Fast 200 OK verifying the Python process… (+6 more)
+
+### Community 590 - "AnimationController"
+Cohesion: 0.14
+Nodes (13): AnimationController, build, checkAndShow, createState, dispose, initState, isForced, launchUpdateUrl (+5 more)
+
+### Community 592 - "campaign_artwork.dart"
+Cohesion: 0.15
+Nodes (12): BoxFit, build, CampaignArtwork, fallbackIcon, fit, height, image, _isNetwork (+4 more)
 
 ### Community 593 - "campaign-studio.tsx"
 Cohesion: 0.22
 Nodes (7): metadata, CampaignStudio(), money(), ShoppingPreview(), ShowcaseProduct, ShowcaseTheme, showcaseThemes
 
-### Community 597 - "List"
-Cohesion: 0.05
-Nodes (40): edit_picker_product_modal.dart, brandOrange, build, createState, dispose, _fetchProducts, initState, _isLoading (+32 more)
+### Community 594 - "_verify_ws_ticket"
+Cohesion: 0.21
+Nodes (11): order_tracking_websocket(), Verifies a short-lived single-use channel ticket. Enforces expiry claim, scope…, General WebSocket connection endpoint for real-time broadcasts, Live real-time order tracking WebSocket for customers & delivery riders.…, Real-time rider GPS stream for admin live operations tracking, Real-time restaurant kitchen & order stream strictly isolated for this…, restaurant_console_websocket(), rider_location_websocket() (+3 more)
+
+### Community 597 - "subscription_screen.dart"
+Cohesion: 0.15
+Nodes (13): _availableCatalog, brandGreen, build, createState, primaryRed, _showNewSubscriptionModal, _skipTomorrow, slateDark (+5 more)
+
+### Community 599 - "breakfast_club_card.dart"
+Cohesion: 0.18
+Nodes (11): BreakfastClubCard, _BreakfastClubCardState, build, card, _checkedMap, createState, didUpdateWidget, initState (+3 more)
 
 ### Community 600 - "logger_service.dart"
 Cohesion: 0.22
 Nodes (8): debug, error, info, _logger, LoggerService, warning, package:logger/logger.dart, static final Logger
 
 ### Community 602 - "geo_math_utils.dart"
-Cohesion: 0.18
-Nodes (10): adaptiveJitterThreshold, calculateBearing, estimateEtaWeightedAverage, GeoMathUtils, getHaversineDistance, _gpsHistory, interpolateHeading, projectOnSegment (+2 more)
+Cohesion: 0.17
+Nodes (11): adaptiveJitterThreshold, calculateBearing, estimateEtaWeightedAverage, GeoMathUtils, getHaversineDistance, _gpsHistory, interpolateHeading, projectOnSegment (+3 more)
 
 ### Community 605 - "auth_repository.dart"
-Cohesion: 0.07
-Nodes (25): _cachedGuestId, getGuestId, GuestDeviceService, resetForTesting, AuthRepository, dio, extractIndianPhoneDigits, getProfile (+17 more)
+Cohesion: 0.10
+Nodes (19): AuthRepository, dio, extractIndianPhoneDigits, getProfile, _handleError, _lastSupabaseOtpPhone, login, _parseSessionResponse (+11 more)
 
 ### Community 606 - "models.dart"
 Cohesion: 0.20
 Nodes (9): address.dart, cart.dart, category.dart, order.dart, product.dart, restaurant.dart, store_hub.dart, store_settings.dart (+1 more)
 
-### Community 615 - "breakfast_club_card.dart"
-Cohesion: 0.08
-Nodes (27): campaign_artwork.dart, ../campaign_bento_models.dart, ../campaign_bento_provider.dart, CampaignBentoCardConfig, BreakfastClubCard, _BreakfastClubCardState, build, card (+19 more)
+### Community 608 - "order_item_helper.dart"
+Cohesion: 0.18
+Nodes (10): buildWeightBadge, _canonicalizeUnit, isVernacularOrDuplicateName, OrderItemHelper, resolveCostPrice, resolveFallbackEmoji, resolveImageUrl, resolveWeightOrVariant (+2 more)
+
+### Community 614 - "admin_stat_card.dart"
+Cohesion: 0.18
+Nodes (10): AdminStatCard, bgColor, borderColor, build, icon, iconColor, subtitle, title (+2 more)
+
+### Community 615 - "movie_night_card.dart"
+Cohesion: 0.09
+Nodes (24): campaign_artwork.dart, ../campaign_bento_models.dart, ../campaign_bento_provider.dart, CampaignBentoCardConfig, build, card, createState, DailyRestockCard (+16 more)
+
+### Community 616 - "cart_bill_summary_card.dart"
+Cohesion: 0.18
+Nodes (10): build, _buildRow, CartBillSummaryCard, couponDiscount, deliveryFee, grandTotal, handlingFee, itemTotal (+2 more)
+
+### Community 617 - "create_ws_ticket"
+Cohesion: 0.22
+Nodes (10): create_ws_ticket(), http_broadcast(), AsyncSession, get, post, Request, Issue short-lived single-use channel ticket for browser/mobile WebSocket…, HTTP POST trigger to broadcast events to any authorized WebSocket channel.… (+2 more)
+
+### Community 618 - "brand_logo.dart"
+Cohesion: 0.20
+Nodes (9): BrandLogo, build, FastKiranaLogoPainter, FastKiranaLogoWidget, paint, shouldRepaint, size, textColor (+1 more)
+
+### Community 619 - "biometric_service.dart"
+Cohesion: 0.22
+Nodes (8): _auth, authenticate, BiometricService, getAvailableBiometrics, isBiometricAvailable, logger_service.dart, package:local_auth/local_auth.dart, static final LocalAuthentication
+
+### Community 620 - "cafe.dart"
+Cohesion: 0.25
+Nodes (7): cafe_menu_screen.dart, models/cafe_menu_section.dart, restaurant_dashboard.dart, widgets/cafe_offers_strip.dart, widgets/cafe_reviews_tab.dart, widgets/restaurant_metrics_bar.dart, widgets/restaurant_order_card_view.dart
+
+### Community 621 - "firebase_options.dart"
+Cohesion: 0.29
+Nodes (6): android, DefaultFirebaseOptions, ios, web, package:firebase_core/firebase_core.dart, static const FirebaseOptions
 
 ### Community 622 - "restaurant-report.service.ts"
 Cohesion: 0.22
 Nodes (7): DailySalesTrend, ItemRow, OrderRow, RestaurantReportData, RestaurantReportService, RestaurantReportSummary, TopProductMetric
 
+### Community 623 - "fuzzy_matcher.dart"
+Cohesion: 0.33
+Nodes (5): bestTokenFuzzyDistance, damerauLevenshtein, FuzzyMatcher, isFuzzyMatch, similarityScore
+
 ## Knowledge Gaps
 - **8271 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+8266 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **112 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **114 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `dotenv` connect `dotenv` to `run_python_recheck_2026_10_19.py`, `run_python_recheck_2026_10_19_r4.py`, `backend_recheck_2026_10_16_r2_probes.py`, `run_python_recheck_2026_10_17_r3.py`, `run_python_recheck_2026_10_17_r4.py`, `run_python_recheck_2026_10_17.py`, `run_python_recheck_2026_10_19_r3.py`, `wallet.py`, `run_python_recheck_2026_10_17_r5.py`, `run_python_recheck_2026_10_19_r2.py`?**
+- **Why does `dotenv` connect `dotenv` to `run_python_recheck_2026_10_19.py`, `run_python_recheck_2026_10_19_r4.py`, `backend_recheck_2026_10_16_r2_probes.py`, `run_python_recheck_2026_10_17_r2.py`, `run_python_recheck_2026_10_17_r3.py`, `run_python_recheck_2026_10_17_r4.py`, `run_python_recheck_2026_10_19_r3.py`, `run_python_recheck_2026_10_17_r5.py`, `database.py`, `run_python_recheck_2026_10_19_r2.py`?**
   _High betweenness centrality (0.019) - this node is a cross-community bridge._
-- **Why does `User` connect `User` to `Product`, `create_order`, `firebase.py`, `StoreSetting`, `Order`, `websockets.py`, `campaigns.py`, `public.py`, `cart.py`, `StoreInventory`, `wallet.py`, `database.py`, `routers/auth.py`, `test_auth_refresh_valid_token`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
-- **Why does `delete` connect `User` to `Product`, `firebase.py`, `StoreSetting`, `Order`, `cart.py`, `StoreInventory`, `addresses.py`, `database.py`, `vendors.py`, `routers/auth.py`, `secure_storage_service.dart`?**
+- **Why does `delete` connect `User` to `Product`, `firebase.py`, `cart.py`, `routers/auth.py`, `addresses.py`, `vendors.py`, `Restaurant`, `wishlist.py`, `cache.py`, `secure_storage_service.dart`, `Order`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `User` connect `User` to `Product`, `firebase.py`, `get_picker_orders`, `jwt.py`, `delivery.py`, `public.py`, `cart.py`, `Coupon`, `wallet.py`, `database.py`, `Restaurant`, `routers/auth.py`, `test_auth_refresh_valid_token`, `Order`?**
   _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **What connects `$schema`, `style`, `rsc` to the rest of the system?**
   _8271 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `picker_dashboard.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.05 - nodes in this community are weakly interconnected._
 - **Should `User` be split into smaller, more focused modules?**
-  _Cohesion score 0.030894957145704605 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.029058276801452915 - nodes in this community are weakly interconnected._
 - **Should `Product` be split into smaller, more focused modules?**
-  _Cohesion score 0.025608280682887483 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.022435409370082735 - nodes in this community are weakly interconnected._

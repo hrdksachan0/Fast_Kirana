@@ -26,6 +26,7 @@ interface CheckoutProcessingOverlayProps {
   orderReadableId?: string
   totalAmount?: number
   isCod?: boolean
+  trackingUrl?: string | null
 }
 
 const SPEED_LINES = [
@@ -40,8 +41,10 @@ export function CheckoutProcessingOverlay({
   orderReadableId,
   totalAmount,
   isCod = false,
+  trackingUrl = null,
 }: CheckoutProcessingOverlayProps) {
   const [isTakingLonger, setIsTakingLonger] = useState(false)
+  const [showManualTrack, setShowManualTrack] = useState(false)
 
   // Adaptive reassurance message if creating-order takes > 5 seconds (matches Flutter)
   useEffect(() => {
@@ -50,6 +53,16 @@ export function CheckoutProcessingOverlay({
       return
     }
     const timer = setTimeout(() => setIsTakingLonger(true), 5000)
+    return () => clearTimeout(timer)
+  }, [state])
+
+  // Fallback manual link if redirect takes > 3 seconds on slow mobile connections
+  useEffect(() => {
+    if (state !== 'success') {
+      setShowManualTrack(false)
+      return
+    }
+    const timer = setTimeout(() => setShowManualTrack(true), 3000)
     return () => clearTimeout(timer)
   }, [state])
 
@@ -426,6 +439,14 @@ export function CheckoutProcessingOverlay({
                     className="h-full bg-[#0C831F] rounded-full"
                   />
                 </div>
+                {showManualTrack && trackingUrl && (
+                  <a
+                    href={trackingUrl}
+                    className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-[#0C831F] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#0A6E1A] transition-colors"
+                  >
+                    Open Live Tracking →
+                  </a>
+                )}
               </motion.div>
             </div>
           )}

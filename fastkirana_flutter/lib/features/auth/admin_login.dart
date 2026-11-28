@@ -23,8 +23,11 @@ class AdminLoginScreen extends ConsumerStatefulWidget {
 class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _otpController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
+  bool _requires2fa = false;
+  String? _twoFaHint;
   String? _errorMessage;
 
   static const Color primaryRed = AppDesignSystem.primary;
@@ -46,12 +49,35 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     try {
       final dio = ref.read(dioProvider);
       final email = input.trim();
-      final response = await dio.post('/api/auth/login', data: {
+      final payload = <String, dynamic>{
         'email': email,
         'password': password,
-      });
+      };
+      if (_requires2fa) {
+        final otp = _otpController.text.trim();
+        if (otp.length != 6) {
+          setState(() {
+            _isLoading = false;
+            _errorMessage = 'Please enter the 6-digit 2FA verification code';
+          });
+          return;
+        }
+        payload['twoFactorOtp'] = otp;
+      }
+
+      final response = await dio.post('/api/auth/login', data: payload);
 
       final data = response.data;
+      if (response.statusCode == 202 || (data is Map && data['requires2FA'] == true)) {
+        setState(() {
+          _isLoading = false;
+          _requires2fa = true;
+          _twoFaHint = (data is Map ? data['channelLabel']?.toString() : null) ?? 'your registered WhatsApp';
+          _errorMessage = null;
+        });
+        return;
+      }
+
       final userData = data['user'] is Map<String, dynamic> ? data['user'] as Map<String, dynamic> : (data is Map<String, dynamic> ? data : <String, dynamic>{});
       final role = (userData['role'] ?? data['role'] ?? '').toString().toUpperCase();
       if (role != 'ADMIN') {
@@ -105,6 +131,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _otpController.dispose();
     super.dispose();
   }
 
@@ -301,7 +328,60 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
+
+                  if (_requires2fa) ...[
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.amber.withValues(alpha: 0.4)),
+                      ),
+                      child: Text(
+                        '2FA Security: Enter the 6-digit code sent to ${_twoFaHint ?? 'WhatsApp'}.',
+                        style: GoogleFonts.inter(
+                          fontSize: Responsive.scaledFontSize(context, 12),
+                          fontWeight: FontWeight.w600,
+                          color: AppDesignSystem.gray900,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '6-Digit 2FA Code',
+                      style: GoogleFonts.inter(
+                        fontSize: Responsive.scaledFontSize(context, 12),
+                        fontWeight: FontWeight.w700,
+                        color: AppDesignSystem.gray700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      height: 48,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.gray50,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppDesignSystem.border),
+                      ),
+                      child: TextField(
+                        controller: _otpController,
+                        keyboardType: TextInputType.number,
+                        maxLength: 6,
+                        style: GoogleFonts.inter(fontSize: Responsive.scaledFontSize(context, 15), fontWeight: FontWeight.w700, letterSpacing: 4),
+                        decoration: const InputDecoration(
+                          counterText: '',
+                          icon: Icon(Icons.security_rounded, size: 18, color: AppDesignSystem.textTertiary),
+                          border: InputBorder.none,
+                          hintText: 'Enter 6-digit 2FA OTP',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+
+                  const SizedBox(height: 8),
 
                   // 5. Login Button
                   GestureDetector(

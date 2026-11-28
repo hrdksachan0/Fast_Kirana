@@ -98,8 +98,8 @@ export function Navbar() {
     if (
       (role as string) === 'ADMIN' ||
       (role as string) === 'SUPER_ADMIN' ||
-      email === 'admin@fastkirana.com' ||
-      email === 'superadmin@fastkirana.com'
+      email === 'yuviyadav277@gmail.com' ||
+      email === 'yuvrajyadavgtm26@gmail.com'
     ) {
       return '/admin'
     }
@@ -319,7 +319,8 @@ export function Navbar() {
         setIsListening(false)
         if (transcript) {
           toast.dismiss('voice-search')
-          router.push(`/search?q=${encodeURIComponent(transcript)}`)
+          const storeId = useUIStore.getState().activeStoreId || 'hub-209206'
+          router.push(`/search?q=${encodeURIComponent(transcript)}&storeId=${encodeURIComponent(storeId)}`)
         }
       }
       recognition.onerror = () => {
@@ -362,8 +363,8 @@ export function Navbar() {
           "fixed top-0 left-0 right-0 z-50 transition-colors duration-200 border-b bg-white dark:bg-zinc-950",
           isCategoryDetail && "hidden md:block",
           isScrolled
-            ? "border-slate-200/90 dark:border-zinc-800/90 shadow-[0_4px_16px_rgba(15,23,42,0.06)] py-2"
-            : "border-slate-100 dark:border-zinc-900 py-2"
+            ? "border-zinc-200/80 dark:border-zinc-800/90 shadow-[0_2px_10px_rgba(15,23,42,0.04)] py-2"
+            : "border-zinc-100 dark:border-zinc-900 py-2"
         )}
       >
         <div className="mx-auto max-w-7xl px-3.5 sm:px-4">
@@ -455,7 +456,7 @@ export function Navbar() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') setSearchOpen(true)
                   }}
-                  className="w-full h-[44px] px-2.5 rounded-[26px] bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-4px_rgba(15,23,42,0.07)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] flex items-center gap-2.5 cursor-pointer active:scale-[0.99] transition-transform"
+                  className="w-full h-[44px] px-2.5 rounded-[26px] bg-white dark:bg-zinc-900 border border-zinc-200/85 dark:border-zinc-800 shadow-[0_2px_8px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.28)] flex items-center gap-2.5 cursor-pointer active:scale-[0.99] transition-transform"
                 >
                   {/* Circular Ambient Search Lens Badge */}
                   <div className="w-7 h-7 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-900/60 flex items-center justify-center shrink-0">
@@ -538,7 +539,7 @@ export function Navbar() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') setSearchOpen(true)
               }}
-              className="flex-1 max-w-xl h-[44px] px-2.5 rounded-[26px] bg-white dark:bg-zinc-900/90 border border-slate-200/90 dark:border-zinc-800 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_6px_18px_-4px_rgba(15,23,42,0.06)] hover:border-slate-300 dark:hover:border-zinc-700 flex items-center gap-2.5 cursor-pointer group transition-all"
+              className="flex-1 max-w-xl h-[44px] px-2.5 rounded-[26px] bg-white dark:bg-zinc-900/90 border border-zinc-200/85 dark:border-zinc-800 shadow-[0_2px_8px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.28)] hover:border-zinc-300 dark:hover:border-zinc-700 flex items-center gap-2.5 cursor-pointer group transition-all"
             >
               <div className="w-7 h-7 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-900/60 flex items-center justify-center shrink-0">
                 <Search size={14} className="text-[#E20A22] dark:text-rose-400 stroke-[2.5]" />

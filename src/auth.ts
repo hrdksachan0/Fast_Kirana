@@ -174,6 +174,7 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
       credentials: {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
+        twoFactorOtp: { label: '2FA OTP', type: 'text' },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null
@@ -260,6 +261,26 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
         const isValid = await bcrypt.compare(password, user.passwordHash)
         if (!isValid) return null
 
+        // Mandatory 2FA OTP enforcement for ADMIN accounts
+        const roleUpper = String(user.role || 'USER').toUpperCase()
+        if ((roleUpper === 'ADMIN' || roleUpper === 'SUPER_ADMIN') && process.env.ADMIN_2FA_ENABLED !== 'false') {
+          const twoFaCode = String((credentials as any)?.twoFactorOtp || '').trim()
+          if (!twoFaCode || twoFaCode.length !== 6) {
+            throw new Error('ADMIN_2FA_REQUIRED')
+          }
+          const twoFaRecord = await prisma.otpToken.findFirst({
+            where: {
+              email: `2fa:${user.id}`,
+              token: twoFaCode,
+              expiresAt: { gt: new Date() },
+            },
+          })
+          if (!twoFaRecord) {
+            throw new Error('Invalid or expired Admin 2FA OTP')
+          }
+          await prisma.otpToken.delete({ where: { id: twoFaRecord.id } }).catch(() => {})
+        }
+
         return {
           id: user.id,
           name: user.name,
@@ -294,8 +315,8 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
         const cleanDigits = rawPhoneInput ? getLast10Digits(rawPhoneInput) : ''
         const normalizedPhone = cleanDigits ? `+91${cleanDigits}` : ''
 
-        // Security: Shared Store Ops Admin (+917054470303 / admin@fastkirana.com) must use password login, never OTP
-        if (cleanDigits === '7054470303' || email === 'admin@fastkirana.com' || email === 'admin') {
+        // Security: Shared Store Ops Admin (+917054470303 / yuviyadav277@gmail.com) must use password login, never OTP
+        if (cleanDigits === '7054470303' || email === 'yuviyadav277@gmail.com' || email === 'admin') {
           return null
         }
 

@@ -35,33 +35,37 @@ export function SearchResultsClient({ products, query }: SearchResultsClientProp
     return Array.from(map.values()).sort((a, b) => b.count - a.count)
   }, [products])
 
-  // Extract unique restaurants/outlets
+  // Extract unique restaurants/outlets (normalized so Hot Pizza Lovers / kitchen variants stay grouped in 1 outlet)
+  const resolveOutletGroup = (p: Product) => {
+    const rest = (p as any).restaurant
+    const isRest = Boolean(p.restaurantId || rest || p.category?.slug === 'restaurant' || p.tags?.includes('restaurant'))
+    if (!isRest) {
+      return { id: 'kirana-grocery', name: 'FastMinute Store', isRestaurant: false }
+    }
+    const rawName = rest?.name || (p as any).restaurantName || getOutletName(p as any)
+    const normalizedName = getOutletName(p as any)
+    const outletName = normalizedName && normalizedName !== p.restaurantId ? normalizedName : rawName
+    return {
+      id: outletName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      name: outletName,
+      isRestaurant: true,
+    }
+  }
+
   const outlets = useMemo(() => {
     const map = new Map<string, { id: string; name: string; count: number; isRestaurant: boolean }>()
 
     products.forEach(p => {
-      const rest = (p as any).restaurant
-      const isRest = Boolean(p.restaurantId || rest || p.category?.slug === 'restaurant' || p.tags?.includes('restaurant'))
-
-      const outletId = p.restaurantId || (isRest ? 'restaurant-general' : 'kirana-grocery')
-      
-      let outletName = rest?.name || (p as any).restaurantName
-      if (!outletName) {
-        if (outletId === 'kirana-grocery') outletName = 'FastMinute Store'
-        else if (outletId === 'as-restaurant' || outletId === 'as-cafe') outletName = 'A.S Restaurant'
-        else if (outletId === 'wedson' || outletId === 'restaurant-kitchen') outletName = 'Wedson Restaurant'
-        else outletName = isRest ? 'Restaurant Outlets' : 'FastMinute Store'
-      }
-
-      if (!map.has(outletId)) {
-        map.set(outletId, {
-          id: outletId,
-          name: outletName,
+      const grp = resolveOutletGroup(p)
+      if (!map.has(grp.id)) {
+        map.set(grp.id, {
+          id: grp.id,
+          name: grp.name,
           count: 1,
-          isRestaurant: isRest,
+          isRestaurant: grp.isRestaurant,
         })
       } else {
-        map.get(outletId)!.count += 1
+        map.get(grp.id)!.count += 1
       }
     })
 
@@ -74,12 +78,7 @@ export function SearchResultsClient({ products, query }: SearchResultsClientProp
 
     // Filter by outlet
     if (selectedOutlet !== 'all') {
-      result = result.filter(p => {
-        const rest = (p as any).restaurant
-        const isRest = Boolean(p.restaurantId || rest || p.category?.slug === 'restaurant' || p.tags?.includes('restaurant'))
-        const outletId = p.restaurantId || (isRest ? 'restaurant-general' : 'kirana-grocery')
-        return outletId === selectedOutlet
-      })
+      result = result.filter(p => resolveOutletGroup(p).id === selectedOutlet)
     }
 
     // Filter by category

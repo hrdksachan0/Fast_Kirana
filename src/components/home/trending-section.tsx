@@ -93,7 +93,7 @@ export function TrendingSection({ products }: TrendingSectionProps) {
         {products.map((product, index) => (
           <div
             key={`${product.id}-${index}`}
-            className="w-[130px] min-[375px]:w-[140px] sm:w-[150px] md:w-[200px] flex-shrink-0 snap-start relative"
+            className="w-[calc((100%-16px)/2.5)] sm:w-[150px] md:w-[200px] flex-shrink-0 snap-start relative"
           >
             <ProductCard product={product} />
           </div>

@@ -82,7 +82,7 @@ export function MobileBottomNav() {
       style={{
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
       }}
-      className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl border-t border-slate-100 dark:border-zinc-800/80 shadow-[0_-3px_12px_rgba(15,23,42,0.05)] dark:shadow-[0_-4px_16px_rgba(0,0,0,0.4)] md:hidden select-none"
+      className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl border-t border-zinc-200/80 dark:border-zinc-800/90 shadow-[0_-2px_10px_rgba(15,23,42,0.04)] dark:shadow-[0_-4px_14px_rgba(0,0,0,0.35)] md:hidden select-none"
     >
       <div className="relative h-[56px] max-w-[520px] mx-auto flex items-center">
         {/* Sliding Soft-Rose Active Capsule (Matches Flutter MainShell) */}

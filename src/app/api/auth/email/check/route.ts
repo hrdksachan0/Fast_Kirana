@@ -17,8 +17,8 @@ export async function POST(request: NextRequest) {
 
     const trimmed = rawEmail.trim()
     let normalizedEmail = trimmed.toLowerCase()
-    if (normalizedEmail === 'superadmin') normalizedEmail = 'superadmin@fastkirana.com'
-    if (normalizedEmail === 'admin') normalizedEmail = 'admin@fastkirana.com'
+    if (normalizedEmail === 'superadmin') normalizedEmail = 'yuvrajyadavgtm26@gmail.com'
+    if (normalizedEmail === 'admin') normalizedEmail = 'yuviyadav277@gmail.com'
     let isPhone = false
     let normalizedPhone = ''
 
@@ -44,8 +44,8 @@ export async function POST(request: NextRequest) {
 
       // Dynamically prioritize canonical staff and restaurant owner accounts
       const canonicalUser = matchingUsers.find(u => 
-        (phoneDigits === '9170942500' && u.email === 'superadmin@fastkirana.com') ||
-        (phoneDigits === '7054470303' && u.email === 'admin@fastkirana.com') ||
+        (phoneDigits === '9170942500' && u.email === 'yuvrajyadavgtm26@gmail.com') ||
+        (phoneDigits === '7054470303' && u.email === 'yuviyadav277@gmail.com') ||
         u.role === 'RESTAURANT_OWNER' ||
         u.role === 'CHEF' ||
         u.role === 'ADMIN' ||
@@ -57,8 +57,8 @@ export async function POST(request: NextRequest) {
         const isMasterAdmin =
           phoneDigits === '7054470303' ||
           phoneDigits === '9170942500' ||
-          existingUser.email === 'admin@fastkirana.com' ||
-          existingUser.email === 'superadmin@fastkirana.com'
+          existingUser.email === 'yuviyadav277@gmail.com' ||
+          existingUser.email === 'yuvrajyadavgtm26@gmail.com'
         const effectiveRole = isMasterAdmin ? 'ADMIN' : existingUser.role
 
         return ApiResponder.success({
@@ -108,8 +108,8 @@ export async function POST(request: NextRequest) {
     }
 
     const isMasterAdmin =
-      normalizedEmail === 'admin@fastkirana.com' ||
-      normalizedEmail === 'superadmin@fastkirana.com' ||
+      normalizedEmail === 'yuviyadav277@gmail.com' ||
+      normalizedEmail === 'yuvrajyadavgtm26@gmail.com' ||
       user.phone?.includes('7054470303') ||
       user.phone?.includes('9170942500')
     const effectiveRole = isMasterAdmin ? 'ADMIN' : user.role

@@ -21,7 +21,7 @@ export function LazyProductSection({
   containerClassName = '',
   itemClassName = '',
   horizontal = true,
-  gapClassName = 'gap-2.5 md:gap-4',
+  gapClassName = 'gap-2 md:gap-4',
   endCard,
 }: LazyProductSectionProps) {
   const [visibleCount, setVisibleCount] = useState(24)
@@ -78,7 +78,7 @@ export function LazyProductSection({
             key={product.id}
             className={cn(
               horizontal
-                ? 'w-[130px] min-[375px]:w-[140px] sm:w-[150px] md:w-[190px] flex-shrink-0 snap-start'
+                ? 'w-[calc((100%-16px)/2.5)] sm:w-[152px] md:w-[190px] flex-shrink-0 snap-start'
                 : 'min-w-0',
               itemClassName
             )}
@@ -91,7 +91,7 @@ export function LazyProductSection({
         {horizontal && endCard && (
           <div
             className={cn(
-              'w-[130px] min-[375px]:w-[140px] sm:w-[150px] md:w-[190px] flex-shrink-0 snap-start',
+              'w-[calc((100%-16px)/2.5)] sm:w-[152px] md:w-[190px] flex-shrink-0 snap-start',
               itemClassName
             )}
           >
