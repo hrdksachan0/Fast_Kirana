@@ -141,12 +141,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid or expired OTP code' }, { status: 400 })
     }
 
-    // Delete used OTP token only if not preserved for NextAuth sign-in
-    if (!preserveToken) {
-      await prisma.otpToken.delete({
-        where: { id: otpRecord.id }
-      }).catch(() => {})
-    }
+    // Delete used OTP token in background-parallel with vendor lookup
+    const deleteOtpPromise = !preserveToken
+      ? prisma.otpToken.delete({ where: { id: otpRecord.id } }).catch(() => {})
+      : Promise.resolve()
 
     // 2. Check if user exists, create in database if new
     let user = existingUser
@@ -197,24 +195,27 @@ export async function POST(request: NextRequest) {
 
     const isRootAdmin = (
       phoneDigits === '7054470303' || 
-      phoneDigits === '9170942500' || 
+      phoneDigits === '8112849854' || 
       user.email === 'hardiksachan26@gmail.com' || 
       user.email === 'yuvrajyadavgtm26@gmail.com' ||
       user.phone?.includes('7054470303') ||
-      user.phone?.includes('9170942500')
+      user.phone?.includes('8112849854')
     )
 
-    // Check if user is linked to an active supplier / vendor
-    const matchedVendor = await prisma.vendor.findFirst({
-      where: {
-        OR: [
-          ...(phoneDigits ? [{ phone: phoneDigits }, { phone: `+91${phoneDigits}` }, { phone: `91${phoneDigits}` }] : []),
-          ...(user.phone ? [{ phone: user.phone }, { phone: getLast10Digits(user.phone) }] : []),
-        ],
-        isActive: true,
-      },
-      select: { id: true, name: true, vendorCode: true, phone: true }
-    })
+    // Check if user is linked to an active supplier / vendor in parallel with OTP cleanup
+    const [, matchedVendor] = await Promise.all([
+      deleteOtpPromise,
+      prisma.vendor.findFirst({
+        where: {
+          OR: [
+            ...(phoneDigits ? [{ phone: phoneDigits }, { phone: `+91${phoneDigits}` }, { phone: `91${phoneDigits}` }] : []),
+            ...(user.phone ? [{ phone: user.phone }, { phone: getLast10Digits(user.phone) }] : []),
+          ],
+          isActive: true,
+        },
+        select: { id: true, name: true, vendorCode: true, phone: true }
+      }),
+    ])
 
     let effectiveRole = isRootAdmin ? 'ADMIN' : (user.role || 'USER')
     if (effectiveRole === 'USER' && matchedVendor) {

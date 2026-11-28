@@ -1089,8 +1089,8 @@ async def verify_otp(
     Verify OTP and create/login user via WhatsApp / Phone.
     Checks in-memory cache, PostgreSQL otp_tokens table, and backup bypass code.
     """
-    from sqlalchemy import or_, and_, select
-    from models import OtpToken
+    from sqlalchemy import or_, and_, select, delete
+    from models import OtpToken, Vendor
 
     raw_ident = body.phone or body.email or ""
     phone = normalize_phone(raw_ident)
@@ -1105,6 +1105,22 @@ async def verify_otp(
     logger.info(f"[OTP-VERIFY] Verification attempt for phone={phone}")
 
     is_valid = False
+    phone_patterns = [phone, f"+91{phone}", f"91{phone}"]
+    email_patterns = [
+        f"wa-91{phone}@fastkirana.in",
+        f"wa-{phone}@fastkirana.in",
+        f"wa-91{phone}@fastkirana.com",
+        f"wa-{phone}@fastkirana.com",
+    ]
+
+    # Pre-fetch matching users once using indexed exact IN clauses (avoids slow LIKE '%...%' table scan and duplicate query)
+    stmt_u = select(User).where(
+        or_(
+            User.phone.in_(phone_patterns),
+            User.email.in_(email_patterns),
+        )
+    )
+    matching_users = (await db.execute(stmt_u)).scalars().all()
 
     # App Store / Play Store review accounts ONLY - non-existent test number
     _REVIEW_ACCOUNTS: Dict[str, str] = {
@@ -1117,10 +1133,10 @@ async def verify_otp(
     # Designated test review phone only (99999XXXXX bypass removed)
     if phone == "0000000000" and entered_otp == "261300":
         is_valid = True
-        logger.info(f"[OTP-VERIFY] Test account OTP 123456 accepted for phone={phone}")
+        logger.info(f"[OTP-VERIFY] Test account OTP accepted for phone={phone}")
 
     # Check OTP from in-memory cache
-    for p_key in [phone, f"+91{phone}", f"91{phone}"]:
+    for p_key in phone_patterns:
         cached = _otp_cache.get(p_key)
         if cached:
             code, expiry = cached
@@ -1130,45 +1146,23 @@ async def verify_otp(
                 logger.info(f"[OTP-VERIFY] Cache match for phone={phone}")
                 break
 
-    # Check 2: Database otp_tokens table — match OTP AND phone pattern AND not expired
+    # Check 2: Database otp_tokens table — match OTP AND indexed phone/email patterns AND not expired
     if not is_valid:
         try:
-            stmt_users = select(User).where(
-                or_(
-                    User.phone.like(f"%{phone}%"),
-                    User.email.like(f"%{phone}%")
-                )
-            )
-            res_users = await db.execute(stmt_users)
-            existing_users = res_users.scalars().all()
-            user_emails = [u.email for u in existing_users if u.email]
+            user_emails = [u.email for u in matching_users if u.email]
+            otp_identifiers = list(set(phone_patterns + email_patterns + user_emails))
 
-            phone_patterns = list(set([
-                phone,
-                f"+91{phone}",
-                f"91{phone}",
-                f"wa-91{phone}@fastkirana.in",
-                f"wa-{phone}@fastkirana.in",
-                f"wa-91{phone}@fastkirana.com",
-                f"wa-{phone}@fastkirana.com",
-            ] + user_emails))
-
-            stmt = select(OtpToken).where(
+            stmt = select(OtpToken.id).where(
                 OtpToken.token == entered_otp,
-                OtpToken.email.in_(phone_patterns),
+                OtpToken.email.in_(otp_identifiers),
                 OtpToken.expiresAt > datetime.utcnow()
             )
-            res = await db.execute(stmt)
-            db_tokens = res.scalars().all()
+            matched_ids = (await db.execute(stmt)).scalars().all()
 
-            if db_tokens:
+            if matched_ids:
                 is_valid = True
                 logger.info(f"[OTP-VERIFY] DB match found for phone={phone}")
-                for dt in db_tokens:
-                    try:
-                        await db.delete(dt)
-                    except Exception:
-                        pass
+                await db.execute(delete(OtpToken).where(OtpToken.id.in_(matched_ids)))
                 await db.commit()
             else:
                 logger.debug(f"[OTP-VERIFY] No DB match found for phone={phone}")
@@ -1181,20 +1175,7 @@ async def verify_otp(
 
     print(f"[OTP-VERIFY] OTP verified successfully for phone={phone}")
 
-    # Find or create user matching any phone pattern (+91, 10-digits, wa- email)
-    phone_patterns = [phone, f"+91{phone}", f"91{phone}"]
-    email_patterns = [f"wa-{phone}@fastkirana.com", f"wa-91{phone}@fastkirana.com", f"wa-91{phone}@fastkirana.in", f"wa-{phone}@fastkirana.in"]
-
-    stmt_u = select(User).where(
-        or_(
-            User.phone.in_(phone_patterns),
-            User.email.in_(email_patterns)
-        )
-    )
-    result = await db.execute(stmt_u)
-    matching_users = result.scalars().all()
-
-    # Prioritize staff/admin roles over standard USER for multi-account records
+    # Prioritize staff/admin roles over standard USER for multi-account records (reuses pre-fetched matching_users)
     user = None
     role_priority = {"ADMIN": 1, "RESTAURANT_OWNER": 2, "CHEF": 3, "DELIVERY": 4, "PICKER": 5, "USER": 6}
     sorted_users = sorted(
@@ -1244,20 +1225,14 @@ async def verify_otp(
     role_val = user.role.value if hasattr(user.role, "value") else str(user.role)
     clean_email = user.email or ""
 
-    # Check if user phone links to an active Vendor
-    from models import Vendor
+    # Check if user phone links to an active Vendor (indexed exact match)
     matched_vendor = None
     clean_p = phone[-10:] if len(phone) >= 10 else phone
     if clean_p:
         v_stmt = select(Vendor).where(
             and_(
                 Vendor.isActive.is_(True),
-                or_(
-                    Vendor.phone == clean_p,
-                    Vendor.phone == f"+91{clean_p}",
-                    Vendor.phone == f"91{clean_p}",
-                    Vendor.phone.like(f"%{clean_p}%")
-                )
+                Vendor.phone.in_([clean_p, f"+91{clean_p}", f"91{clean_p}"]),
             )
         )
         v_res = await db.execute(v_stmt)
