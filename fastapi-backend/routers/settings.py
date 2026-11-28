@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Body, Response, Header
+from fastapi import APIRouter, Depends, HTTPException, Query, Body, Response, Header, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import or_, func
@@ -15,6 +15,7 @@ from database import get_db
 from models import Store, StoreSetting, DarkStore, StoreInventory, Restaurant
 from routers.auth import require_auth, require_admin
 from routers.stores_service import clear_stores_cache
+from utils.audit import log_admin_action, extract_actor_info, is_super_admin
 import time
 
 router = APIRouter(prefix="/settings", tags=["Settings & Location"])
@@ -278,12 +279,20 @@ async def get_public_settings(
 
 @router.patch("")
 async def update_settings(
+    request: Request,
     data: Dict[str, Any] = Body(...),
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
-    """Update app settings (admin only). Supports storeId scoped overrides."""
-    store_id = data.pop("storeId", None)
+    """Update app settings (admin only, strictly hub-locked for hub admins + audit logged)."""
+    actor = extract_actor_info(current_admin)
+    requested_store = data.pop("storeId", None)
+    if actor["assignedStoreId"]:
+        if requested_store and str(requested_store).lower() != "all" and str(requested_store).strip() != actor["assignedStoreId"]:
+            raise HTTPException(status_code=403, detail="Forbidden: Hub admins can only modify their assigned hub settings")
+        store_id = actor["assignedStoreId"]
+    else:
+        store_id = requested_store
     is_store_scoped = bool(store_id and store_id != "all")
     prefix = f"store:{store_id}:" if is_store_scoped else ""
 
@@ -334,6 +343,13 @@ async def update_settings(
     await db.commit()
     clear_stores_cache()
     clear_settings_cache()
+    await log_admin_action(
+        db, current_admin, "UPDATE", "STORE_SETTINGS",
+        target_id=store_id or "global",
+        store_id=store_id if is_store_scoped else None,
+        details={"keys": list(data.keys())},
+        request=request,
+    )
     return {"success": True}
 
 
@@ -356,6 +372,7 @@ class ServiceabilityToggleRequest(BaseModel):
 
 @router.post("/serviceability/toggle")
 async def toggle_serviceability(
+    request: Request,
     body: ServiceabilityToggleRequest,
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
@@ -420,6 +437,12 @@ async def toggle_serviceability(
         await db.commit()
         clear_stores_cache()
         clear_settings_cache()
+        await log_admin_action(
+            db, current_admin, body.action, "SERVICEABILITY_HUB",
+            target_id=store_id, store_id=store_id,
+            details={"storeName": hub.name, "isOpen": is_open, "reason": final_reason, "pauseMinutes": body.pauseMinutes},
+            request=request,
+        )
 
         status_str = "ONLINE" if is_open else ("PAUSED" if pause_until else "CLOSED")
         if is_open:
@@ -457,6 +480,12 @@ async def toggle_serviceability(
         await db.commit()
         clear_stores_cache()
         clear_settings_cache()
+        await log_admin_action(
+            db, current_admin, body.action, "SERVICEABILITY_RESTAURANT",
+            target_id=body.targetId,
+            details={"restaurantName": rest.name, "isOpen": is_open, "reason": final_reason, "pauseMinutes": body.pauseMinutes},
+            request=request,
+        )
 
         status_str = "ONLINE" if is_open else ("PAUSED" if pause_until else "CLOSED")
         if is_open:
@@ -477,8 +506,11 @@ async def toggle_serviceability(
             "message": msg,
         }
 
-    # ── 3. GLOBAL PLATFORM ──
+    # ── 3. GLOBAL PLATFORM (Super Admin Only) ──
     if body.targetType == "GLOBAL":
+        if not is_super_admin(current_admin):
+            raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can toggle global platform serviceability")
+
         for key_name in ["global_store_open", "grocery_mart_open"]:
             key_res = await db.execute(select(StoreSetting).where(StoreSetting.key == key_name))
             existing = key_res.scalars().first()
@@ -490,6 +522,12 @@ async def toggle_serviceability(
         await db.commit()
         clear_stores_cache()
         clear_settings_cache()
+        await log_admin_action(
+            db, current_admin, body.action, "SERVICEABILITY_GLOBAL",
+            target_id="global",
+            details={"isOpen": is_open, "reason": final_reason},
+            request=request,
+        )
 
         return {
             "success": True,

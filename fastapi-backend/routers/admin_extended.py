@@ -35,6 +35,7 @@ from models import (
 )
 from routers.auth import require_admin
 from routers.cart import get_user_id
+from utils.audit import log_admin_action, extract_actor_info, is_super_admin
 
 router = APIRouter(prefix="/admin", tags=["Admin Extended"])
 
@@ -4150,6 +4151,12 @@ async def create_admin_banner(
         f"[BANNER_AUDIT] CREATED id={banner.id} title={title!r} storeId={effective_store_id} "
         f"by_id={actor['id']} by_name={actor['name']!r} by_phone={actor['phone']!r} ip={client_ip}"
     )
+    await log_admin_action(
+        db, current_admin, "CREATE", "BANNER",
+        target_id=banner.id, store_id=effective_store_id,
+        details={"title": title, "type": banner.type, "imageUrl": banner.imageUrl},
+        request=request,
+    )
     from utils.cache import invalidate_cache_pattern
     await invalidate_cache_pattern("banners:*")
     return {"success": True, "banner": banner}
@@ -4253,6 +4260,12 @@ async def update_admin_banner(
         f"[BANNER_AUDIT] UPDATED id={banner.id} title={banner.title!r} storeId={effective_store_id} "
         f"by_id={actor['id']} by_name={actor['name']!r} by_phone={actor['phone']!r} ip={client_ip}"
     )
+    await log_admin_action(
+        db, current_admin, "UPDATE", "BANNER",
+        target_id=banner.id, store_id=effective_store_id,
+        details={"title": banner.title, "isActive": banner.isActive},
+        request=request,
+    )
     from utils.cache import invalidate_cache_pattern
     await invalidate_cache_pattern("banners:*")
     return {"success": True, "banner": banner}
@@ -4293,9 +4306,155 @@ async def delete_admin_banner(
         f"[BANNER_AUDIT] DELETED id={target_id} title={banner_title!r} storeId={banner_store} "
         f"by_id={actor['id']} by_name={actor['name']!r} by_phone={actor['phone']!r} ip={client_ip}"
     )
+    await log_admin_action(
+        db, current_admin, "DELETE", "BANNER",
+        target_id=target_id, store_id=banner_store,
+        details={"title": banner_title},
+        request=request,
+    )
     from utils.cache import invalidate_cache_pattern
     await invalidate_cache_pattern("banners:*")
     return {"success": True, "message": "Banner deleted successfully"}
+
+
+# ============================================================
+# ADMIN SECURITY: AUDIT LOGS & FORCE LOGOUT ALL ADMINS
+# ============================================================
+
+@router.get("/audit-logs")
+async def get_admin_audit_logs(
+    limit: int = Query(50, ge=1, le=200),
+    resource: Optional[str] = Query(None),
+    current_admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Fetch recent admin activity audit logs (hub-scoped for hub admins, full for Super Admin)."""
+    actor = extract_actor_info(current_admin)
+    where_clauses = []
+    params: Dict[str, Any] = {"limit": limit}
+
+    if actor["assignedStoreId"]:
+        where_clauses.append("store_id = :store_id")
+        params["store_id"] = actor["assignedStoreId"]
+    if resource and resource != "ALL":
+        where_clauses.append("resource = :resource")
+        params["resource"] = resource
+
+    where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+    try:
+        rows = (
+            await db.execute(
+                text(
+                    f"""
+                    SELECT id, actor_id, actor_name, actor_phone, actor_email,
+                           action, resource, target_id, store_id, details,
+                           client_ip, user_agent, created_at
+                    FROM admin_audit_logs
+                    {where_sql}
+                    ORDER BY created_at DESC
+                    LIMIT :limit
+                    """
+                ),
+                params,
+            )
+        ).mappings().all()
+        return {
+            "logs": [
+                {
+                    "id": r["id"],
+                    "actorId": r["actor_id"],
+                    "actorName": r["actor_name"],
+                    "actorPhone": r["actor_phone"],
+                    "actorEmail": r["actor_email"],
+                    "action": r["action"],
+                    "resource": r["resource"],
+                    "targetId": r["target_id"],
+                    "storeId": r["store_id"],
+                    "details": r["details"] or {},
+                    "clientIp": r["client_ip"],
+                    "userAgent": r["user_agent"],
+                    "createdAt": r["created_at"].isoformat() if r["created_at"] else None,
+                }
+                for r in rows
+            ]
+        }
+    except Exception as exc:
+        logger.warning(f"Failed to read admin_audit_logs: {exc}")
+        return {"logs": []}
+
+
+@router.post("/force-logout-admins")
+async def force_logout_all_admins(
+    request: Request,
+    current_admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Super Admin only: Revoke all Supabase Auth sessions for ADMIN accounts (0 customers affected)."""
+    if not is_super_admin(current_admin):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can force-logout admin sessions")
+
+    # Find all ADMIN phone numbers in public.users
+    admin_rows = (
+        await db.execute(
+            select(User.id, User.phone, User.email).where(User.role == Role.ADMIN)
+        )
+    ).all()
+
+    phone_variants = set()
+    email_variants = set()
+    for _, phone, email in admin_rows:
+        if phone:
+            digits = re.sub(r"\D", "", str(phone))[-10:]
+            if len(digits) == 10:
+                phone_variants.update([digits, f"91{digits}", f"+91{digits}"])
+        if email:
+            email_variants.add(str(email).lower().strip())
+
+    revoked_sessions = 0
+    revoked_tokens = 0
+    try:
+        if phone_variants or email_variants:
+            auth_rows = (
+                await db.execute(
+                    text(
+                        """
+                        SELECT id::text AS uid
+                        FROM auth.users
+                        WHERE (phone = ANY(:phones)) OR (LOWER(email) = ANY(:emails))
+                        """
+                    ),
+                    {"phones": list(phone_variants), "emails": list(email_variants)},
+                )
+            ).scalars().all()
+
+            if auth_rows:
+                rt_res = await db.execute(
+                    text("DELETE FROM auth.refresh_tokens WHERE user_id = ANY(:uids)"),
+                    {"uids": list(auth_rows)},
+                )
+                sess_res = await db.execute(
+                    text("DELETE FROM auth.sessions WHERE user_id = ANY(CAST(:uids AS uuid[]))"),
+                    {"uids": list(auth_rows)},
+                )
+                revoked_tokens = rt_res.rowcount or 0
+                revoked_sessions = sess_res.rowcount or 0
+                await db.commit()
+    except Exception as exc:
+        await db.rollback()
+        logger.warning(f"Force-logout Supabase sessions error: {exc}")
+
+    await log_admin_action(
+        db, current_admin, "FORCE_LOGOUT_ADMINS", "SECURITY",
+        target_id="all_admins",
+        details={"revokedSessions": revoked_sessions, "revokedTokens": revoked_tokens},
+        request=request,
+    )
+    return {
+        "success": True,
+        "revokedSessions": revoked_sessions,
+        "revokedTokens": revoked_tokens,
+        "message": f"Revoked {revoked_sessions} admin app sessions (0 customers affected).",
+    }
 
 
 # ============================================================

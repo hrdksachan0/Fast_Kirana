@@ -5,6 +5,7 @@ from typing import Optional
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Request
 from pydantic import BaseModel
 from PIL import Image, ImageOps
+from routers.auth import require_auth
 
 # Guard against decompression bomb attacks
 Image.MAX_IMAGE_PIXELS = 50_000_000
@@ -71,6 +72,7 @@ def optimize_image_bytes(raw_bytes: bytes, max_width: int = 800, quality: int = 
 async def upload_root(
     request: Request,
     file: Optional[UploadFile] = File(None),
+    current_user: dict = Depends(require_auth),
 ):
     """
     Universal upload endpoint matching Next.js /api/upload.
@@ -121,6 +123,7 @@ async def upload_and_optimize_image(
     file: Optional[UploadFile] = File(None),
     max_width: int = Form(800),
     quality: int = Form(78),
+    current_user: dict = Depends(require_auth),
 ):
     """
     Upload an image file (PNG, JPG, HEIC, WEBP) and automatically compress
@@ -161,7 +164,10 @@ async def upload_and_optimize_image(
     }
 
 @router.post("/image-base64")
-async def optimize_base64_image(payload: ImageBase64Payload):
+async def optimize_base64_image(
+    payload: ImageBase64Payload,
+    current_user: dict = Depends(require_auth),
+):
     """
     Receives base64 string image, converts to WebP (<= 80 KB) and returns optimized base64 data URL.
     """
