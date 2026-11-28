@@ -69,7 +69,7 @@ export const authConfig = {
       const authenticatedUserId = (token.id || user?.id) as string
       if (authenticatedUserId) {
         try {
-          const { prisma } = require('@/lib/prisma')
+          const { prisma } = await import('@/lib/prisma')
           const dbUser = await prisma.user.findUnique({
             where: { id: authenticatedUserId },
             select: { id: true, email: true, role: true, assignedRestaurantId: true, assignedStoreId: true, phone: true, isBlocked: true, passwordHash: true }
@@ -120,6 +120,7 @@ export const authConfig = {
         session.user.assignedRestaurantId = token.assignedRestaurantId as string
         session.user.assignedStoreId = token.assignedStoreId as string
         session.user.needsPhoneVerification = Boolean(token.needsPhoneVerification)
+        ;(session.user as any).pwdVer = (token.pwdVer as string | null) ?? null
         if (token.email) {
           session.user.email = token.email as string
         }

@@ -30,8 +30,17 @@ export default async function AdminPage(props: {
 
   const dbUser = session?.user?.id ? await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, role: true, phone: true, email: true, name: true, assignedStoreId: true }
+    select: { id: true, role: true, phone: true, email: true, name: true, assignedStoreId: true, passwordHash: true }
   }) : null
+
+  // Force-logout stale Admin sessions whose passwordHash was rotated
+  if (dbUser?.passwordHash) {
+    const expectedPwdVer = String(dbUser.passwordHash).slice(-10)
+    const sessionPwdVer = (session.user as any)?.pwdVer
+    if (sessionPwdVer !== expectedPwdVer) {
+      redirect('/login?callbackUrl=/admin&reason=password_changed')
+    }
+  }
 
   const userAssignedStoreId = dbUser?.assignedStoreId || (session.user as any)?.assignedStoreId || null
 
