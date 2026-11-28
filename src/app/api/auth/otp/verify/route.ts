@@ -91,7 +91,10 @@ export async function POST(request: NextRequest) {
         candidateEmails.add('superadmin@fastkirana.com')
       }
       if (phoneDigits === '7054470303') {
-        candidateEmails.add('admin@fastkirana.com')
+        return NextResponse.json(
+          { error: 'OTP login is disabled for Store Ops Admin. Please sign in with your admin password.' },
+          { status: 403 }
+        )
       }
       if (phoneDigits === '9696678006') {
         candidateEmails.add('admin.hub-224122@fastkirana.in')

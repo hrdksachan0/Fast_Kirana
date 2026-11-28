@@ -143,11 +143,18 @@ async def get_current_user(
 
             role_str = db_user.role.value if hasattr(db_user.role, "value") else str(db_user.role or "USER")
 
-            # Admin Session Revocation Guard:
-            # For ADMIN / SUPER_ADMIN web/JWT sessions (excluding Supabase OTP tokens),
-            # require pwdVer to match the current passwordHash suffix so rotating an admin
-            # password immediately force-logs-out all stale admin sessions without affecting customers.
+            # Admin Session & OTP Protection Guards:
             is_supabase_otp = user.get("aud") == "authenticated"
+            is_store_ops_admin = (
+                (db_user.email or "").lower().strip() == "admin@fastkirana.com"
+                or re.sub(r"\D", "", db_user.phone or "")[-10:] == "7054470303"
+            )
+            # 1) Shared Store Ops Admin (admin@fastkirana.com / 7054470303) cannot authenticate via Supabase OTP
+            if is_supabase_otp and is_store_ops_admin:
+                logger.warning(f"[AUTH_REVOKED] Supabase OTP blocked for Store Ops Admin user_id={db_user.id}")
+                return None
+            # 2) For ADMIN / SUPER_ADMIN web/JWT sessions (excluding Supabase OTP tokens for personal owner phone),
+            #    require pwdVer to match current passwordHash suffix so rotating an admin password force-logs-out stale sessions.
             if role_str.upper() in ("ADMIN", "SUPER_ADMIN") and db_user.passwordHash and not is_supabase_otp:
                 expected_pwd_ver = str(db_user.passwordHash)[-10:]
                 if user.get("pwdVer") != expected_pwd_ver:
@@ -918,6 +925,12 @@ async def send_otp(
     if not phone or len(phone) != 10 or phone[0] < '6':
         raise HTTPException(status_code=400, detail="Invalid Indian phone number")
 
+    if phone == "7054470303":
+        raise HTTPException(
+            status_code=403,
+            detail="OTP login is disabled for Store Ops Admin. Please sign in with password."
+        )
+
     # Rate limiting guard
     now_ts = datetime.now(timezone.utc).timestamp()
     history = [ts for ts in _otp_rate_limit.get(phone, []) if now_ts - ts < 600]
@@ -1030,6 +1043,12 @@ async def verify_otp(
     raw_ident = body.phone or body.email or ""
     phone = normalize_phone(raw_ident)
     entered_otp = "".join(c for c in (body.otp or "") if c.isdigit())
+
+    if phone == "7054470303":
+        raise HTTPException(
+            status_code=403,
+            detail="OTP login is disabled for Store Ops Admin. Please sign in with password."
+        )
 
     logger.info(f"[OTP-VERIFY] Verification attempt for phone={phone}")
 

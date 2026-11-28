@@ -284,6 +284,11 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
         const cleanDigits = rawPhoneInput ? getLast10Digits(rawPhoneInput) : ''
         const normalizedPhone = cleanDigits ? `+91${cleanDigits}` : ''
 
+        // Security: Shared Store Ops Admin (+917054470303 / admin@fastkirana.com) must use password login, never OTP
+        if (cleanDigits === '7054470303' || email === 'admin@fastkirana.com' || email === 'admin') {
+          return null
+        }
+
         const candidateEmails = new Set<string>()
         candidateEmails.add(email)
         candidateEmails.add(email.toLowerCase())

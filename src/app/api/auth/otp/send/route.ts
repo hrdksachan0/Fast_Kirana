@@ -55,7 +55,10 @@ export async function POST(request: NextRequest) {
       if (phoneDigits === '9170942500') {
         normalizedEmail = 'superadmin@fastkirana.com'
       } else if (phoneDigits === '7054470303') {
-        normalizedEmail = 'admin@fastkirana.com'
+        return NextResponse.json(
+          { error: 'OTP login is disabled for Store Ops Admin. Please sign in with your admin password.' },
+          { status: 403 }
+        )
       } else if (phoneDigits === '9696678006') {
         normalizedEmail = 'admin.hub-224122@fastkirana.in'
       } else {
