@@ -15,6 +15,7 @@ interface UseAdminProductsProps {
   sessionUserRole?: string
   sessionUserEmail?: string
   sessionUserPhone?: string
+  sessionFastToken?: string
   activeTab?: string
 }
 
@@ -27,10 +28,15 @@ export function useAdminProducts({
   sessionUserRole,
   sessionUserEmail,
   sessionUserPhone,
+  sessionFastToken,
   activeTab,
 }: UseAdminProductsProps) {
   const authHeaders = useMemo(() => {
-    const fastToken = typeof window !== 'undefined' ? (localStorage.getItem('fastapi_token') || localStorage.getItem('fastkirana_token')) : null
+    const fastToken =
+      sessionFastToken ||
+      (typeof window !== 'undefined'
+        ? localStorage.getItem('fastapi_token') || localStorage.getItem('fastkirana_token')
+        : null)
     return {
       'Content-Type': 'application/json',
       ...(fastToken ? { 'Authorization': `Bearer ${fastToken}` } : {}),
@@ -39,7 +45,7 @@ export function useAdminProducts({
       ...(sessionUserEmail ? { 'x-user-email': sessionUserEmail } : {}),
       ...(sessionUserPhone ? { 'x-user-phone': sessionUserPhone } : {}),
     }
-  }, [sessionUserId, sessionUserRole, sessionUserEmail, sessionUserPhone])
+  }, [sessionUserId, sessionUserRole, sessionUserEmail, sessionUserPhone, sessionFastToken])
 
   const [products, setProducts] = useState<any[]>(Array.isArray(initialProducts) ? initialProducts : [])
   const [allProducts, setAllProducts] = useState<any[]>(Array.isArray(initialAllProducts) ? initialAllProducts : [])

@@ -379,6 +379,7 @@ export function AdminDashboard({
     sessionUserRole,
     sessionUserEmail,
     sessionUserPhone,
+    sessionFastToken: (session as any)?.fastapiToken || (session?.user as any)?.fastapiToken || '',
     activeTab,
   })
 
