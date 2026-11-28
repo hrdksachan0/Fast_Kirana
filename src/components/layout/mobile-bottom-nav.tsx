@@ -116,7 +116,7 @@ export function MobileBottomNav() {
                 className="flex-1 flex flex-col items-center justify-center h-full outline-none cursor-pointer"
                 aria-label={tab.label}
                 aria-current={isActive ? 'page' : undefined}
-                prefetch={false}
+                prefetch={tab.id === 'home' || tab.id === 'category'}
               >
                 <motion.div
                   animate={{ scale: isActive ? 1.08 : 1 }}

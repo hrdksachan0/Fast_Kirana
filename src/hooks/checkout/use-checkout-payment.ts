@@ -115,13 +115,15 @@ export function useCheckoutPayment({
       try {
         clearCart()
       } catch (_) {}
-      router.replace(url)
+      try {
+        router.replace(url)
+      } catch (_) {}
       setTimeout(() => {
         if (typeof window !== 'undefined' && window.location.pathname.includes('/checkout')) {
-          window.location.assign(url)
+          window.location.replace(url)
         }
-      }, 2000)
-    }, 850)
+      }, 1200)
+    }, 450)
   }
 
   // Preload Payment SDKs
@@ -380,10 +382,7 @@ export function useCheckoutPayment({
           setOrderReadableId(displayReadableId)
           setOverlayState('success')
           toast.success('🎉 Order placed successfully! (100% Free Promo)')
-          setTimeout(() => {
-            clearCart()
-            window.location.replace(`/order/${targetOrderId}/track`)
-          }, 1200)
+          navigateToTracking(targetOrderId)
         } else {
           setOverlayState(null)
           toast.error(getApiErrorMessage(orderData, 'Failed to place order'))
@@ -474,10 +473,7 @@ export function useCheckoutPayment({
                       }
                       setOverlayState('success')
                       toast.success('🎉 Payment Verified & Order Placed!')
-                      setTimeout(() => {
-                        clearCart()
-                        window.location.replace(`/order/${autoOrderId}/track`)
-                      }, 600)
+                      navigateToTracking(autoOrderId)
                       return
                     }
 
@@ -505,10 +501,7 @@ export function useCheckoutPayment({
                       }
                       setOverlayState('success')
                       toast.success('🎉 Payment Verified & Order Placed!')
-                      setTimeout(() => {
-                        clearCart()
-                        window.location.replace(`/order/${finalOrderId}/track`)
-                      }, 600)
+                      navigateToTracking(finalOrderId)
                     } else {
                       toast.error('Order creation failed after payment. Please contact support.')
                       setIsPlacingOrder(false)
@@ -686,11 +679,8 @@ export function useCheckoutPayment({
             setOverlayState('success')
             toast.success('🎉 Payment Verified & Order Placed!')
 
-            // Seamless immediate transition to Order Success Screen
-            setTimeout(() => {
-              clearCart()
-              window.location.replace(`/order/${finalOrderId}/track`)
-            }, 600)
+            // Seamless immediate transition to Order Tracking Screen
+            navigateToTracking(finalOrderId)
             return true
           }
         } catch (_) {

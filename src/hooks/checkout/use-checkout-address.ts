@@ -157,71 +157,85 @@ export function useCheckoutAddress({
           return
         }
 
-        fetch(`${apiUrl()}/api/geocode?lat=${latitude}&lng=${longitude}`)
-          .then((res) => {
-            if (!res.ok) throw new Error('Geocoding failed')
-            return res.json()
-          })
-          .then((resData) => {
-            toast.dismiss(toastId)
-            const results = resData.data?.results
-            if (results && results.length > 0) {
-              const firstResult = results[0]
-              const addressComponents = firstResult.address_components
+        ;(async () => {
+          try {
+            let streetName = ''
+            let city = activeCity || 'Ghatampur'
+            let postcode = activePincode || DEFAULT_STORE_PINCODE
 
-              let route = ''
-              let sublocality = ''
-              let city = activeCity
-              let postcode = activePincode
+            // 1. Try primary /api/geocode
+            try {
+              const res = await fetch(`${apiUrl()}/api/geocode?lat=${latitude}&lng=${longitude}`)
+              if (res.ok) {
+                const resData = await res.json()
+                const results = resData.data?.results
+                if (results && results.length > 0) {
+                  const firstResult = results[0]
+                  const addressComponents = firstResult.address_components || []
+                  let route = ''
+                  let sublocality = ''
+                  addressComponents.forEach((comp: any) => {
+                    if (comp.types.includes('route')) route = comp.long_name
+                    if (
+                      comp.types.includes('sublocality') ||
+                      comp.types.includes('sublocality_level_1') ||
+                      comp.types.includes('sublocality_level_2')
+                    ) {
+                      sublocality = comp.long_name
+                    }
+                    if (comp.types.includes('locality')) city = comp.long_name
+                    if (comp.types.includes('postal_code')) postcode = comp.long_name
+                  })
+                  const streetParts = [sublocality, route].filter(Boolean)
+                  streetName =
+                    streetParts.length > 0
+                      ? streetParts.join(', ')
+                      : (firstResult.formatted_address || '').split(',')[0]
+                }
+              }
+            } catch (_) {}
 
-              addressComponents.forEach((comp: any) => {
-                if (comp.types.includes('route')) {
-                  route = comp.long_name
+            // 2. Fallback to OpenStreetMap Nominatim if primary geocode failed
+            if (!streetName) {
+              try {
+                const nomRes = await fetch(
+                  `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`
+                )
+                if (nomRes.ok) {
+                  const nomData = await nomRes.json()
+                  const addr = nomData?.address || {}
+                  streetName = [addr.road, addr.suburb || addr.neighbourhood || addr.village || addr.town]
+                    .filter(Boolean)
+                    .join(', ') || nomData?.display_name?.split(',')[0] || ''
+                  if (addr.city || addr.town || addr.county) {
+                    city = addr.city || addr.town || addr.county
+                  }
+                  if (addr.postcode) postcode = addr.postcode
                 }
-                if (
-                  comp.types.includes('sublocality') ||
-                  comp.types.includes('sublocality_level_1') ||
-                  comp.types.includes('sublocality_level_2')
-                ) {
-                  sublocality = comp.long_name
-                }
-                if (comp.types.includes('locality')) {
-                  city = comp.long_name
-                }
-                if (comp.types.includes('postal_code')) {
-                  postcode = comp.long_name
-                }
-              })
-
-              const streetParts = [sublocality, route].filter(Boolean)
-              const streetName =
-                streetParts.length > 0
-                  ? streetParts.join(', ')
-                  : firstResult.formatted_address.split(',')[0]
-
-              setAddressForm((prev) => ({
-                ...prev,
-                label: prev.label || 'Home',
-                houseNo: '.',
-                street: streetName || 'Detected Location',
-                area: '.',
-                city: city || 'Ghatampur',
-                pincode: postcode || DEFAULT_STORE_PINCODE,
-                lat: latitude,
-                lng: longitude,
-              }))
-              toast.success('Location detected using Google Maps!')
-            } else {
-              toast.error('Failed to parse Google Maps location details.')
+              } catch (_) {}
             }
-          })
-          .catch(() => {
+
+            // 3. Always populate GPS coords even if reverse-geocode is unavailable
+            setAddressForm((prev) => ({
+              ...prev,
+              label: prev.label || 'Home',
+              houseNo: '.',
+              street: streetName || `${activeCity || 'Ghatampur'} (Current GPS Location)`,
+              area: '.',
+              city: city || 'Ghatampur',
+              pincode: postcode || DEFAULT_STORE_PINCODE,
+              lat: latitude,
+              lng: longitude,
+            }))
             toast.dismiss(toastId)
-            toast.error('Error fetching details from Google Maps geocoding service.')
-          })
-          .finally(() => {
+            toast.success(streetName ? 'Location detected!' : 'GPS coordinates pinned! Please enter your house/street.')
+          } catch (_) {
+            toast.dismiss(toastId)
+            toast.error('Unable to detect location details. Please enter your address manually.')
+          } finally {
             setIsDetectingLocation(false)
-          })
+          }
+        })()
       },
       (error) => {
         toast.dismiss(toastId)

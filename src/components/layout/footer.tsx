@@ -50,7 +50,7 @@ export function Footer() {
               {/* Social Links (Mobile inline right of logo) */}
               <div className="flex md:hidden items-center gap-2">
                 <a
-                  href="https://instagram.com"
+                  href="https://www.instagram.com/fastminute.in?evlk=MThkZnk1a2p6eWNobw=="
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center h-8 w-8 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 hover:text-[#ff4d61] hover:border-white/20 transition-colors"

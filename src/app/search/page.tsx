@@ -6,6 +6,7 @@ import { SearchResultsClient } from '@/components/search/search-results-client'
 import { Product } from '@/types'
 import { Search, Frown } from 'lucide-react'
 import { sortProductsByStock } from '@/lib/utils'
+import { checkStoreOperatingStatus } from '@/lib/restaurant-schedule'
 import { ProductSearchService } from '@/services/product-search.service'
 
 interface SearchPageProps {
@@ -196,7 +197,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         <div className="space-y-3">
           <h3 className="text-xs font-black text-text-secondary uppercase tracking-wider">Matching Outlets</h3>
           <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
-            {restaurants.map((restaurant) => (
+            {restaurants.map((restaurant) => {
+              const opStatus = checkStoreOperatingStatus(restaurant)
+              const isOutletOpen = opStatus.isOpen
+              return (
               <Link
                 key={restaurant.id}
                 href={`/food/${restaurant.id || restaurant.slug}`}
@@ -221,14 +225,15 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                       : 'Delicious Foods'}
                   </p>
                   <div className="flex items-center gap-1.5 mt-1.5">
-                    <span className={`h-1.5 w-1.5 rounded-full ${restaurant.isOpen ? 'bg-[#00b140]' : 'bg-red-500'}`} />
+                    <span className={`h-1.5 w-1.5 rounded-full ${isOutletOpen ? 'bg-[#00b140]' : 'bg-red-500'}`} />
                     <span className="text-[9px] font-extrabold text-text-secondary uppercase">
-                      {restaurant.isOpen ? 'Open Now' : 'Closed'}
+                      {isOutletOpen ? 'Open Now' : 'Closed'}
                     </span>
                   </div>
                 </div>
               </Link>
-            ))}
+              )
+            })}
           </div>
         </div>
       )}

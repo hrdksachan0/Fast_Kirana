@@ -52,37 +52,38 @@ async function getOrderDetails(id: string) {
       }
     }
 
-    // Fetch address
-    const address = await prisma.address.findUnique({
-      where: { id: order.addressId },
-    })
-
-    // Fetch delivery user details
-    let deliveryUser = null
-    if (order.deliveryUserId) {
-      const riders: any[] = await prisma.$queryRaw`
-        SELECT id, name, phone, role::text as role, "liveLat", "liveLng" FROM users WHERE id = ${order.deliveryUserId} LIMIT 1
-      `
-      if (riders.length > 0) {
-        let name = riders[0].name
-        let phone = riders[0].phone
-        if (riders[0].role === 'ADMIN' || name === 'Admin') {
-          const mainRider: any[] = await prisma.$queryRaw`
-            SELECT name, phone FROM users WHERE role::text = 'DELIVERY' LIMIT 1
+    // Fetch address + delivery rider in parallel (reduces server latency without extra DB queries)
+    const [address, riders] = await Promise.all([
+      prisma.address.findUnique({
+        where: { id: order.addressId },
+      }),
+      order.deliveryUserId
+        ? prisma.$queryRaw<any[]>`
+            SELECT id, name, phone, role::text as role, "liveLat", "liveLng" FROM users WHERE id = ${order.deliveryUserId} LIMIT 1
           `
-          if (mainRider.length > 0) {
-            name = mainRider[0].name || 'FastMinute Delivery Executive'
-            phone = mainRider[0].phone || '+919696503759'
-          } else {
-            name = 'FastMinute Delivery Executive'
-            phone = '+919696503759'
-          }
+        : Promise.resolve([] as any[]),
+    ])
+
+    let deliveryUser = null
+    if (riders.length > 0) {
+      let name = riders[0].name
+      let phone = riders[0].phone
+      if (riders[0].role === 'ADMIN' || name === 'Admin') {
+        const mainRider: any[] = await prisma.$queryRaw`
+          SELECT name, phone FROM users WHERE role::text = 'DELIVERY' LIMIT 1
+        `
+        if (mainRider.length > 0) {
+          name = mainRider[0].name || 'FastMinute Delivery Executive'
+          phone = mainRider[0].phone || '+919696503759'
+        } else {
+          name = 'FastMinute Delivery Executive'
+          phone = '+919696503759'
         }
-        deliveryUser = { name, phone }
-        if (riders[0].liveLat !== null && riders[0].liveLng !== null) {
-          order.deliveryLat = riders[0].liveLat
-          order.deliveryLng = riders[0].liveLng
-        }
+      }
+      deliveryUser = { name, phone }
+      if (riders[0].liveLat !== null && riders[0].liveLng !== null) {
+        order.deliveryLat = riders[0].liveLat
+        order.deliveryLng = riders[0].liveLng
       }
     }
 

@@ -232,7 +232,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50/70 dark:bg-zinc-950 pb-32 sm:pb-8">
+    <div className="bg-slate-50/70 dark:bg-zinc-950 pb-28 sm:pb-6">
       {/* Sticky Blinkit-Style Checkout Header */}
       <div className="sticky top-0 z-30 md:static bg-white dark:bg-zinc-950 border-b border-zinc-200/80 dark:border-zinc-800/90 px-3 sm:px-4 py-2.5 md:bg-transparent md:border-b-0 md:pt-4">
         <div className="container mx-auto max-w-5xl flex items-center justify-between gap-3">
