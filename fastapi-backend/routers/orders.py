@@ -36,6 +36,7 @@ from utils.idempotency import (
     publish_idempotency_cache_async,
     release_idempotency_lock_async,
 )
+from services.cod_risk_service import evaluate_cod_risk
 from services.order_calculation_service import (
     get_delivery_rules,
     get_product_type,
@@ -157,15 +158,19 @@ async def test_whatsapp_alert_endpoint(phone: str = "7054470303"):
 async def create_order(
     request: Request,
     payload: Dict[str, Any] = Body(...),
-    current_user: Optional[dict] = Depends(get_current_user),
+    current_user: dict = Depends(require_auth),
     db: AsyncSession = Depends(get_db),
     background_tasks: BackgroundTasks = BackgroundTasks()
 ):
     """
     Place a secure checkout order. Evaluates store timings, geocodes, stocks, and promo codes.
-    Includes H2 idempotency lock to prevent duplicate orders on double-tap or retries.
+    Requires verified authentication (no unauthenticated phone/userId spoofing) and enforces
+    Blinkit-style COD risk limits + H2 idempotency lock.
     """
-    user_id = current_user.get("id") or current_user.get("sub") if current_user else payload.get("userId")
+    caller_role = str(current_user.get("role") or "USER").upper()
+    is_admin_caller = caller_role in ("ADMIN", "SUPER_ADMIN")
+    auth_user_id = current_user.get("id") or current_user.get("sub")
+    user_id = (payload.get("userId") if is_admin_caller and payload.get("userId") else auth_user_id)
     
     from services.tracer_service import TracerService
     trace_id = getattr(request.state, "trace_id", None) or payload.get("traceId") or payload.get("trace_id") or TracerService.generate_trace_id()
@@ -180,19 +185,22 @@ async def create_order(
             detail="Invalid payment reference format: payment ID must contain only alphanumeric characters, underscores, and hyphens."
         )
 
-    # ── RESILIENT USER RESOLUTION (Supports Web, Flutter, Guests) ──
+    # ── RESILIENT USER RESOLUTION (Strict Auth Ownership for Customers; Admin Create-on-Behalf Allowed) ──
     user_obj = None
     if user_id:
         user_stmt = select(User).where(User.id == user_id)
         user_res = await db.execute(user_stmt)
         user_obj = user_res.scalars().first()
 
-    # If user doesn't exist by ID, resolve by phone or auto-create in PostgreSQL
+    # Only ADMIN callers (create-on-behalf) may auto-create or switch to another customer by phone
     if not user_obj:
-        raw_p = payload.get("phone") or payload.get("userPhone") or payload.get("buyerPhone") or "7054470303"
-        clean_phone = "".join(filter(str.isdigit, str(raw_p)))[-10:]
+        if not is_admin_caller:
+            raise HTTPException(status_code=401, detail="Authenticated user account not found.")
+
+        raw_p = payload.get("phone") or payload.get("userPhone") or payload.get("buyerPhone")
+        clean_phone = "".join(filter(str.isdigit, str(raw_p or "")))[-10:]
         if not clean_phone:
-            clean_phone = "7054470303"
+            raise HTTPException(status_code=400, detail="Customer phone number required for create-on-behalf.")
 
         phone_stmt = select(User).where(User.phone == clean_phone)
         phone_res = await db.execute(phone_stmt)
@@ -1366,6 +1374,20 @@ async def create_order(
 
     misc_fee_charge = (resolved_packaging_fee if delivery_method != "PICKUP" else 0.0) + tip_amount
     final_total = max(0.0, round(subtotal - discount + delivery_fee_charge + misc_fee_charge, 2))
+
+    # ── 5b. BLINKIT-STYLE COD & ANTI-FAKE-ORDER RISK SHIELD ──
+    await evaluate_cod_risk(
+        db=db,
+        user_id=user_id,
+        caller_role=caller_role,
+        payment_method=payment_method,
+        final_total=final_total,
+        delivery_method=delivery_method,
+        settings_map=settings_map,
+        target_lat=target_lat,
+        target_lng=target_lng,
+        payload=payload,
+    )
 
     # 6. Create Orders (ID-wise splitting for Combined Orders)
     created_orders = []

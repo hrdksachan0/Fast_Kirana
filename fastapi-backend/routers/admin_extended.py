@@ -285,6 +285,7 @@ async def admin_get_products(
 
 @router.post("/products")
 async def admin_create_product(
+    request: Request,
     data: Dict[str, Any] = Body(...),
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
@@ -366,9 +367,13 @@ async def admin_create_product(
     db.add(product)
     await db.flush()
 
-    # Seed StoreInventory
+    # Seed StoreInventory (hub-locked for hub admins)
     initial_stock_num = 99999 if final_rest_id else int(data.get("stock", 0))
-    target_store_id = data.get("storeId") if data.get("storeId") != "all" else None
+    actor = extract_actor_info(current_admin)
+    if actor["assignedStoreId"]:
+        target_store_id = actor["assignedStoreId"]
+    else:
+        target_store_id = data.get("storeId") if data.get("storeId") != "all" else None
     from models import StoreInventory, DarkStore
     try:
         stores_res = await db.execute(select(DarkStore.id))
@@ -410,11 +415,23 @@ async def admin_create_product(
     except Exception as rev_err:
         logger.warning(f"Failed to trigger revalidation on admin create product: {rev_err}")
 
+    await log_admin_action(
+        db,
+        current_admin,
+        "CREATE",
+        "PRODUCT",
+        target_id=product.id,
+        store_id=target_store_id,
+        details={"name": product.name, "price": product.price, "stock": product.stock},
+        request=request,
+    )
+
     return {"product": serialize_product(loaded_product)}
 
 
 @router.patch("/products/{product_id}")
 async def admin_update_product(
+    request: Request,
     product_id: str,
     data: Dict[str, Any] = Body(...),
     current_admin: dict = Depends(require_admin),
@@ -422,7 +439,11 @@ async def admin_update_product(
     x_store_id: Optional[str] = Header(None, alias="x-store-id"),
     db: AsyncSession = Depends(get_db)
 ):
-    """Update a product."""
+    """Update a product (hub-locked for hub admins)."""
+    actor = extract_actor_info(current_admin)
+    if actor["assignedStoreId"]:
+        storeId = actor["assignedStoreId"]
+        x_store_id = actor["assignedStoreId"]
     result = await db.execute(select(Product).where(Product.id == product_id))
     product = result.scalars().first()
     if not product:
@@ -607,16 +628,31 @@ async def admin_update_product(
     except Exception as rev_err:
         logger.warning(f"Failed to trigger revalidation on admin update product: {rev_err}")
 
+    await log_admin_action(
+        db,
+        current_admin,
+        "UPDATE",
+        "PRODUCT",
+        target_id=product.id,
+        store_id=target_store_id,
+        details={"name": loaded_product.name, "fields": list(data.keys())[:20], "localStock": local_stock_val},
+        request=request,
+    )
+
     return {"product": serialize_product(loaded_product, local_stock=local_stock_val, local_is_available=local_avail_val)}
 
 
 @router.delete("/products/{product_id}")
 async def admin_delete_product(
+    request: Request,
     product_id: str,
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
-    """Delete a product (soft delete by setting isAvailable=False)."""
+    """Delete a product (Super Admin only; soft delete by setting isAvailable=False)."""
+    if not is_super_admin(current_admin):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can delete catalog products")
+
     result = await db.execute(select(Product).where(Product.id == product_id))
     product = result.scalars().first()
     if not product:
@@ -624,6 +660,15 @@ async def admin_delete_product(
 
     product.isAvailable = False
     await db.commit()
+    await log_admin_action(
+        db,
+        current_admin,
+        "DELETE",
+        "PRODUCT",
+        target_id=product_id,
+        details={"name": product.name},
+        request=request,
+    )
     return {"success": True, "message": "Product deleted"}
 
 
@@ -1405,12 +1450,16 @@ async def admin_get_users(
 
 @router.patch("/users/{user_id}/block")
 async def admin_block_user(
+    request: Request,
     user_id: str,
     data: Dict[str, Any] = Body(...),
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
-    """Block or unblock a user."""
+    """Block or unblock a user (Super Admin only)."""
+    if not is_super_admin(current_admin):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can block or unblock users")
+
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalars().first()
     if not user:
@@ -1424,12 +1473,22 @@ async def admin_block_user(
         user.blockedAt = None
 
     await db.commit()
+    await log_admin_action(
+        db,
+        current_admin,
+        "BLOCK" if user.isBlocked else "UNBLOCK",
+        "USER",
+        target_id=user_id,
+        details={"isBlocked": user.isBlocked, "reason": user.blockReason, "targetPhone": user.phone},
+        request=request,
+    )
     return {"success": True, "isBlocked": user.isBlocked}
 
 
 @router.patch("/users")
 @router.patch("/users/{user_id}")
 async def admin_update_user(
+    request: Request,
     user_id: Optional[str] = None,
     data: Dict[str, Any] = Body(...),
     current_admin: dict = Depends(require_admin),
@@ -1437,8 +1496,11 @@ async def admin_update_user(
 ):
     """
     H19 FIX: Admin updates user details (role, name, phone, assignedStoreId, assignedRestaurantId).
-    Includes safeguard against downgrading root admin accounts.
+    Restricted to Super Admin only + root admin downgrade safeguard.
     """
+    if not is_super_admin(current_admin):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can modify user roles or assignments")
+
     target_id = user_id or data.get("userId")
     if not target_id:
         raise HTTPException(status_code=400, detail="userId is required")
@@ -1483,6 +1545,21 @@ async def admin_update_user(
 
     await db.commit()
     await db.refresh(user)
+    await log_admin_action(
+        db,
+        current_admin,
+        "UPDATE",
+        "USER_ROLE",
+        target_id=target_id,
+        store_id=user.assignedStoreId,
+        details={
+            "targetName": user.name,
+            "targetPhone": user.phone,
+            "role": user.role.value if hasattr(user.role, "value") else str(user.role),
+            "assignedStoreId": user.assignedStoreId,
+        },
+        request=request,
+    )
 
     return {
         "success": True,
@@ -1501,14 +1578,17 @@ async def admin_update_user(
 
 @router.post("/users")
 async def admin_set_worker_password(
+    request: Request,
     data: Dict[str, Any] = Body(...),
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """
-    H20 FIX: Admin sets/updates worker password.
+    H20 FIX: Admin sets/updates worker password (Super Admin only).
     Syncs across all linked accounts sharing phone number.
     """
+    if not is_super_admin(current_admin):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can create staff or reset passwords")
     action = data.get("action")
     user_id = data.get("userId") or data.get("id")
     password = data.get("password")
@@ -1705,10 +1785,13 @@ async def admin_get_coupons(
 
 @router.post("/coupons")
 async def admin_create_coupon(
+    request: Request,
     data: Dict[str, Any] = Body(...),
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
+    if not is_super_admin(current_admin):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can manage coupons & offers")
     code = (data.get("code") or "").upper().strip()
     discount_type = data.get("discountType")
     if not code or not discount_type:
@@ -1836,24 +1919,34 @@ async def _handle_update_coupon(
 
 @router.patch("/coupons")
 async def admin_patch_coupon_body(
+    request: Request,
     data: Dict[str, Any] = Body(...),
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
+    if not is_super_admin(current_admin):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can manage coupons & offers")
     target_id = data.get("couponId") or data.get("id")
     if not target_id:
         raise HTTPException(status_code=400, detail="Missing couponId in request body")
-    return await _handle_update_coupon(str(target_id), data, db)
+    res = await _handle_update_coupon(str(target_id), data, db)
+    await log_admin_action(db, current_admin, "UPDATE", "COUPON", target_id=str(target_id), details={"fields": list(data.keys())[:15]}, request=request)
+    return res
 
 
 @router.patch("/coupons/{coupon_id}")
 async def admin_update_coupon(
+    request: Request,
     coupon_id: str,
     data: Dict[str, Any] = Body(...),
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
-    return await _handle_update_coupon(coupon_id, data, db)
+    if not is_super_admin(current_admin):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can manage coupons & offers")
+    res = await _handle_update_coupon(coupon_id, data, db)
+    await log_admin_action(db, current_admin, "UPDATE", "COUPON", target_id=coupon_id, details={"fields": list(data.keys())[:15]}, request=request)
+    return res
 
 
 async def _handle_delete_coupon(target_id: str, db: AsyncSession) -> Dict[str, Any]:
@@ -1868,24 +1961,34 @@ async def _handle_delete_coupon(target_id: str, db: AsyncSession) -> Dict[str, A
 
 @router.delete("/coupons")
 async def admin_delete_coupon_body(
+    request: Request,
     data: Optional[Dict[str, Any]] = Body(None),
     couponId: Optional[str] = Query(None),
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
+    if not is_super_admin(current_admin):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can delete coupons & offers")
     target_id = (data or {}).get("couponId") or (data or {}).get("id") or couponId
     if not target_id:
         raise HTTPException(status_code=400, detail="Missing couponId in request")
-    return await _handle_delete_coupon(str(target_id), db)
+    res = await _handle_delete_coupon(str(target_id), db)
+    await log_admin_action(db, current_admin, "DELETE", "COUPON", target_id=str(target_id), request=request)
+    return res
 
 
 @router.delete("/coupons/{coupon_id}")
 async def admin_delete_coupon(
+    request: Request,
     coupon_id: str,
     current_admin: dict = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
-    return await _handle_delete_coupon(coupon_id, db)
+    if not is_super_admin(current_admin):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can delete coupons & offers")
+    res = await _handle_delete_coupon(coupon_id, db)
+    await log_admin_action(db, current_admin, "DELETE", "COUPON", target_id=coupon_id, request=request)
+    return res
 
 
 # ============================================================

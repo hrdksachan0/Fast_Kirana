@@ -79,11 +79,20 @@ export const authConfig = {
             const currentPwdVer = dbUser.passwordHash ? String(dbUser.passwordHash).slice(-10) : null
 
             if (user) {
-              // Fresh login: stamp current password fingerprint into the session token
+              // Fresh login: stamp current password fingerprint & admin login timestamp
               token.pwdVer = currentPwdVer
-            } else if ((dbRole === 'ADMIN' || dbRole === 'SUPER_ADMIN') && currentPwdVer) {
+              if (dbRole === 'ADMIN' || dbRole === 'SUPER_ADMIN') {
+                token.adminLoginAt = Date.now()
+              }
+            } else if (dbRole === 'ADMIN' || dbRole === 'SUPER_ADMIN') {
               // Existing Admin session: immediately invalidate if password was rotated
-              if (token.pwdVer !== currentPwdVer) {
+              if (currentPwdVer && token.pwdVer !== currentPwdVer) {
+                return null
+              }
+              // Auto-expire Admin Web session after 12 hours
+              if (!token.adminLoginAt) {
+                token.adminLoginAt = Date.now()
+              } else if (Date.now() - Number(token.adminLoginAt) > 12 * 60 * 60 * 1000) {
                 return null
               }
             }
@@ -142,7 +151,12 @@ export const authConfig = {
             })
               .setProtectedHeader({ alg: 'HS256' })
               .setIssuedAt()
-              .setExpirationTime('30d')
+              .setExpirationTime(
+                String(session.user.role || '').toUpperCase() === 'ADMIN' ||
+                  String(session.user.role || '').toUpperCase() === 'SUPER_ADMIN'
+                  ? '12h'
+                  : '30d'
+              )
               .sign(secret)
 
             session.fastapiToken = fastToken

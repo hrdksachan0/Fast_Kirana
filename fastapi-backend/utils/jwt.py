@@ -178,6 +178,7 @@ def _extract_supabase_claims(payload: Dict[str, Any]) -> Optional[Dict[str, Any]
         "assignedStoreId": app_meta.get("assignedStoreId"),
         "assignedRestaurantId": app_meta.get("assignedRestaurantId"),
         "vendorId": app_meta.get("vendorId"),
+        "aud": payload.get("aud") or "authenticated",
         "exp": payload.get("exp"),
     }
 
@@ -268,6 +269,8 @@ def extract_user_from_token(token: str, verify_exp: bool = True) -> Optional[Dic
         "scope": payload.get("scope"),
         "type": payload.get("type"),
         "channel": payload.get("channel"),
+        "pwdVer": payload.get("pwdVer"),
+        "aud": payload.get("aud"),
     }
 
 

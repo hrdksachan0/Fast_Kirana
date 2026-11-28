@@ -7,6 +7,7 @@ real client IP, user-agent, and structured JSON details.
 
 import json
 import uuid
+import asyncio
 import logging
 from datetime import datetime
 from typing import Any, Dict, Optional
@@ -16,6 +17,51 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger("admin_audit")
+
+SUPER_ADMIN_OWNER_USER_ID = "cmtonjafz0000toidff0801s5"
+HIGH_RISK_RESOURCES = {
+    "BANNER",
+    "SERVICEABILITY_HUB",
+    "SERVICEABILITY_RESTAURANT",
+    "SERVICEABILITY_GLOBAL",
+    "USER_ROLE",
+    "SETTINGS",
+    "COUPON",
+    "FORCE_LOGOUT_ADMINS",
+}
+
+
+async def _send_owner_security_alert(
+    actor: Dict[str, Optional[str]],
+    action: str,
+    resource: str,
+    target_id: Optional[str],
+    store_id: Optional[str],
+    client_ip: str,
+) -> None:
+    """Fire-and-forget Push alert to Super Admin owner for high-risk admin mutations."""
+    try:
+        from utils.push import send_push_notification
+        actor_label = actor.get("name") or actor.get("email") or "Admin"
+        actor_phone = actor.get("phone") or "N/A"
+        title = f"🚨 Admin Alert: {resource} ({action})"
+        body = f"{actor_label} ({actor_phone}) | IP: {client_ip}"
+        if store_id:
+            body += f" | Hub: {store_id}"
+        await send_push_notification(
+            user_id=SUPER_ADMIN_OWNER_USER_ID,
+            title=title,
+            body=body,
+            data={
+                "type": "SECURITY_ALERT",
+                "resource": resource,
+                "action": action,
+                "targetId": target_id or "",
+                "storeId": store_id or "",
+            },
+        )
+    except Exception as exc:
+        logger.warning(f"[ADMIN_AUDIT] Owner alert push failed: {exc}")
 
 
 def extract_actor_info(current_admin: Any) -> Dict[str, Optional[str]]:
@@ -109,6 +155,13 @@ async def log_admin_action(
             },
         )
         await db.commit()
+        if resource.upper() in HIGH_RISK_RESOURCES:
+            try:
+                asyncio.create_task(
+                    _send_owner_security_alert(actor, action, resource, target_id, store_id, client["ip"])
+                )
+            except Exception:
+                pass
     except Exception as exc:
         try:
             await db.rollback()

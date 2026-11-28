@@ -643,6 +643,7 @@ async def direct_login(
         "phone": user.phone,
         "assignedStoreId": user.assignedStoreId,
         "assignedRestaurantId": user.assignedRestaurantId,
+        "pwdVer": str(user.passwordHash)[-10:] if getattr(user, "passwordHash", None) else None,
     })
 
     return SessionResponse(
@@ -739,6 +740,7 @@ async def login(
         "phone": user.phone,
         "assignedStoreId": user.assignedStoreId,
         "assignedRestaurantId": user.assignedRestaurantId,
+        "pwdVer": str(user.passwordHash)[-10:] if getattr(user, "passwordHash", None) else None,
     })
 
     return SessionResponse(
@@ -787,6 +789,7 @@ async def get_me(
         "phone": user.phone,
         "assignedStoreId": user.assignedStoreId,
         "assignedRestaurantId": user.assignedRestaurantId,
+        "pwdVer": str(user.passwordHash)[-10:] if getattr(user, "passwordHash", None) else None,
     })
     return SessionResponse(
         id=user.id,
@@ -876,6 +879,15 @@ async def refresh_token(
         )
 
     role_val = user.role.value if hasattr(user.role, "value") else str(user.role)
+    is_supabase_otp = user_info.get("aud") == "authenticated"
+    if role_val.upper() in ("ADMIN", "SUPER_ADMIN") and user.passwordHash and not is_supabase_otp:
+        expected_pwd_ver = str(user.passwordHash)[-10:]
+        if user_info.get("pwdVer") != expected_pwd_ver:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Admin password changed — please sign in again"
+            )
+
     new_token = create_access_token({
         "id": user.id,
         "email": user.email,
@@ -884,6 +896,7 @@ async def refresh_token(
         "phone": user.phone,
         "assignedRestaurantId": user.assignedRestaurantId,
         "assignedStoreId": user.assignedStoreId,
+        "pwdVer": str(user.passwordHash)[-10:] if getattr(user, "passwordHash", None) else None,
     })
 
     return {
@@ -1242,6 +1255,7 @@ async def verify_otp(
         "assignedRestaurantId": user.assignedRestaurantId,
         "vendorId": assigned_v_id,
         "assignedVendorId": assigned_v_id,
+        "pwdVer": str(user.passwordHash)[-10:] if getattr(user, "passwordHash", None) else None,
     })
 
     return SessionResponse(
@@ -1309,6 +1323,7 @@ async def update_profile(
         "phone": user.phone,
         "assignedStoreId": user.assignedStoreId,
         "assignedRestaurantId": user.assignedRestaurantId,
+        "pwdVer": str(user.passwordHash)[-10:] if getattr(user, "passwordHash", None) else None,
     })
 
     return SessionResponse(
@@ -1436,6 +1451,7 @@ async def google_auth(
         "phone": user.phone,
         "assignedStoreId": user.assignedStoreId,
         "assignedRestaurantId": user.assignedRestaurantId,
+        "pwdVer": str(user.passwordHash)[-10:] if getattr(user, "passwordHash", None) else None,
     })
 
     return SessionResponse(

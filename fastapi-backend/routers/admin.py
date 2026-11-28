@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query, Body
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Body, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
@@ -22,6 +22,7 @@ from routers.auth import require_admin
 from routers.websockets import manager
 from routers.stores_service import clear_stores_cache
 from routers.settings import clear_settings_cache, toggle_serviceability, ServiceabilityToggleRequest
+from utils.audit import log_admin_action, is_super_admin
 import logging
 
 logger = logging.getLogger(__name__)
@@ -366,6 +367,7 @@ async def delete_rider_cash_log(
 
 @router.api_route("/settings", methods=["PATCH", "POST"])
 async def save_admin_settings(
+    request: Request,
     payload: Dict[str, Any] = Body(...),
     current_admin: Any = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
@@ -373,8 +375,13 @@ async def save_admin_settings(
     """
     Update administrative store configuration settings (run database writes only for changed keys).
     Supports storeId scoped overrides and synchronizes dark stores table and in-memory caches.
+    Restricted to Super Admin only.
     """
+    if not is_super_admin(current_admin):
+        raise HTTPException(status_code=403, detail="Forbidden: Only Super Admin can modify store configuration settings")
+
     try:
+        changed_keys = list(payload.keys())[:30]
         store_id = payload.pop("storeId", None)
         is_store_scoped = bool(store_id and store_id != "all")
         prefix = f"store:{store_id}:" if is_store_scoped else ""
@@ -462,6 +469,17 @@ async def save_admin_settings(
         await db.commit()
         clear_stores_cache()
         clear_settings_cache()
+
+        await log_admin_action(
+            db,
+            current_admin,
+            "UPDATE",
+            "SETTINGS",
+            target_id=target_hub_id,
+            store_id=target_hub_id,
+            details={"keys": changed_keys},
+            request=request,
+        )
 
         return {"success": True}
     except Exception as e:

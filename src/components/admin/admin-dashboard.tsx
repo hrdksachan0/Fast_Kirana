@@ -202,6 +202,24 @@ export function AdminDashboard({
     sessionUserEmail === 'superadmin@fastkirana.com' ||
     sessionUserEmail.startsWith('superadmin')
 
+  const SUPER_ADMIN_ONLY_TABS = useMemo(
+    () =>
+      new Set<string>([
+        'finance',
+        'rider-cash',
+        'restaurant-report',
+        'reports',
+        'coupons',
+        'banners',
+        'campaigns',
+        'home-layout',
+        'push-notifications',
+        'users',
+        'settings',
+      ]),
+    []
+  )
+
   const searchParams = useSearchParams()
   const urlStoreId = searchParams?.get('storeId') || null
   const effectiveInitialHub =
@@ -292,6 +310,13 @@ export function AdminDashboard({
       window.history.replaceState({}, '', url.toString())
     }
   }
+
+  // Guard: Non-super-admins (Hub/Ops managers) cannot access Super Admin tabs
+  useEffect(() => {
+    if (!isSuperAdmin && SUPER_ADMIN_ONLY_TABS.has(activeTab)) {
+      setActiveTab('orders')
+    }
+  }, [isSuperAdmin, activeTab, SUPER_ADMIN_ONLY_TABS])
 
   // Auto-synchronize activeHub when activeTab changes
   useEffect(() => {
@@ -901,6 +926,19 @@ export function AdminDashboard({
     reviewCouponHook.coupons?.length,
   ])
 
+  const visibleTabConfig = useMemo(() => {
+    if (isSuperAdmin) return tabConfig
+    return tabConfig.filter((t) => !SUPER_ADMIN_ONLY_TABS.has(t.key))
+  }, [isSuperAdmin, tabConfig, SUPER_ADMIN_ONLY_TABS])
+
+  const visibleHubs = useMemo(() => {
+    if (isSuperAdmin) return HUB_CONFIG
+    return HUB_CONFIG.map((hub) => ({
+      ...hub,
+      tabs: hub.tabs.filter((t) => !SUPER_ADMIN_ONLY_TABS.has(t)),
+    })).filter((hub) => hub.tabs.length > 0)
+  }, [isSuperAdmin, SUPER_ADMIN_ONLY_TABS])
+
   const activeStoreHub =
     storesList.find((s) => s.id === selectedHubId) ||
     (selectedHubId && selectedHubId !== 'all'
@@ -1019,8 +1057,8 @@ export function AdminDashboard({
         setActiveHub={setActiveHub}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        hubs={HUB_CONFIG}
-        tabConfig={tabConfig}
+        hubs={visibleHubs as any}
+        tabConfig={visibleTabConfig}
       />
 
       <AnimatePresence mode="wait">

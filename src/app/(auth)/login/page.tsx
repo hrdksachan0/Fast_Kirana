@@ -242,6 +242,11 @@ function LoginForm() {
 
       if (!res.ok) {
         toast.error(data.error || 'Failed to send OTP code')
+        if (res.status === 403 && String(data.error || '').toLowerCase().includes('password')) {
+          setIsWorker(true)
+          setHasPassword(true)
+          setStep('PASSWORD')
+        }
       } else {
         toast.success(`Verification code sent to ${formatIdentifierDisplay(emailToUse)}`)
         setStep('OTP')
