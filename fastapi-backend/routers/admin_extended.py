@@ -5249,6 +5249,11 @@ async def apply_bulk_update(
         if update_type == "PRICE":
             old_v = float(p.price)
             new_v = round(compute_new_bulk_val(old_v, mode, float(value)))
+            if new_v <= 0:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Bulk price update would set '{p.name or p.id}' to ₹{new_v} (must be > ₹0)"
+                )
             changes.append({"productId": p.id, "name": p.name or p.slug or "Product", "oldValue": old_v, "newValue": new_v})
         elif update_type == "STOCK":
             old_v = float(p.stock or 0)
@@ -5271,6 +5276,16 @@ async def apply_bulk_update(
             "batchId": batch_id,
             "changes": changes,
         }
+
+    # Safety gate: require explicit confirmation for global ("ALL") or large (>25) bulk mutations
+    is_global_scope = (not restaurant_id or restaurant_id == "ALL") and (not category_id or category_id == "ALL") and not product_ids
+    is_large_batch = len(changes) > 25
+    if is_global_scope or is_large_batch:
+        if payload.get("confirmAll") is not True or payload.get("confirmCount") != len(changes):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Explicit confirmation required to update {len(changes)} products. Pass confirmAll=true and confirmCount={len(changes)}."
+            )
 
     # Apply changes
     p_map = {p.id: p for p in products}
@@ -5312,6 +5327,10 @@ async def apply_bulk_update(
             prod.minStock = ch["newValue"]
 
     await db.commit()
+    logger.warning(
+        f"[BULK_UPDATE_APPLIED] admin={admin_identifier} type={update_type} mode={mode} "
+        f"value={value} restaurant={restaurant_id} category={category_id} count={len(changes)} batch={batch_id}"
+    )
     return {"success": True, "updated": len(changes), "batchId": batch_id, "changes": changes}
 
 
@@ -5435,6 +5454,12 @@ async def undo_bulk_update(
         await db.delete(rec)
 
     await db.commit()
+    admin_identifier = (
+        current_admin.get("email")
+        if isinstance(current_admin, dict)
+        else getattr(current_admin, "email", None)
+    ) or "ADMIN"
+    logger.warning(f"[BULK_UPDATE_UNDO] admin={admin_identifier} batch={target_batch_id} reverted={len(records)}")
     return {"success": True, "reverted": len(records)}
 
 

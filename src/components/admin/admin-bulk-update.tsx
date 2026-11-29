@@ -67,7 +67,7 @@ export function AdminBulkUpdate({ categories, onUpdateCompleted }: AdminBulkUpda
     { id: OUTLET_AS_RESTAURANT_ID, name: OUTLET_NAMES[OUTLET_AS_RESTAURANT_ID] || 'A.S Restaurant' },
     { id: OUTLET_WEDSON_ID, name: OUTLET_NAMES[OUTLET_WEDSON_ID] || 'Wedson Restaurant' },
   ])
-  const [selectedRestaurantId, setSelectedRestaurantId] = useState<string>('ALL')
+  const [selectedRestaurantId, setSelectedRestaurantId] = useState<string>('')
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('ALL')
   const [updateType, setUpdateType] = useState<'PRICE' | 'STOCK' | 'AVAILABILITY' | 'MIN_STOCK'>('PRICE')
   const [mode, setMode] = useState<'FLAT_INCREASE' | 'FLAT_DECREASE' | 'PERCENT_INCREASE' | 'PERCENT_DECREASE' | 'SET_VALUE'>('FLAT_INCREASE')
@@ -77,6 +77,7 @@ export function AdminBulkUpdate({ categories, onUpdateCompleted }: AdminBulkUpda
   const [previewing, setPreviewing] = useState(false)
   const [previews, setPreviews] = useState<ChangePreview[]>([])
   const [previewBatchId, setPreviewBatchId] = useState<string | null>(null)
+  const [confirmText, setConfirmText] = useState<string>('')
   
   const [applying, setApplying] = useState(false)
 
@@ -127,6 +128,11 @@ export function AdminBulkUpdate({ categories, onUpdateCompleted }: AdminBulkUpda
   // Get preview of changes
   const handlePreview = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!selectedRestaurantId) {
+      toast.error('Please select a target outlet or section first')
+      return
+    }
     
     const parsedVal = parseFloat(value)
     if (isNaN(parsedVal) && updateType !== 'AVAILABILITY') {
@@ -137,6 +143,7 @@ export function AdminBulkUpdate({ categories, onUpdateCompleted }: AdminBulkUpda
     try {
       setPreviewing(true)
       setPreviews([])
+      setConfirmText('')
       
       const payload = {
         restaurantId: selectedRestaurantId === 'ALL' ? undefined : selectedRestaurantId,
@@ -170,9 +177,17 @@ export function AdminBulkUpdate({ categories, onUpdateCompleted }: AdminBulkUpda
     }
   }
 
+  const requiresTypedConfirmation =
+    selectedRestaurantId === 'ALL' || previews.length > 25
+  const expectedConfirmPhrase = `UPDATE ${previews.length}`
+
   // Apply bulk update changes
   const handleApply = async () => {
     if (previews.length === 0) return
+    if (requiresTypedConfirmation && confirmText.trim() !== expectedConfirmPhrase) {
+      toast.error(`Please type "${expectedConfirmPhrase}" to confirm`)
+      return
+    }
 
     const parsedVal = parseFloat(value)
     try {
@@ -183,7 +198,9 @@ export function AdminBulkUpdate({ categories, onUpdateCompleted }: AdminBulkUpda
         updateType,
         mode,
         value: updateType === 'AVAILABILITY' ? parseInt(value, 10) : parsedVal,
-        preview: false
+        preview: false,
+        confirmAll: true,
+        confirmCount: previews.length,
       }
 
       const res = await fetch(`${apiUrl()}/api/admin/bulk-update`, {
@@ -200,6 +217,7 @@ export function AdminBulkUpdate({ categories, onUpdateCompleted }: AdminBulkUpda
       // Reset view
       setPreviews([])
       setPreviewBatchId(null)
+      setConfirmText('')
       setValue('')
       
       // Refresh database history table
@@ -216,6 +234,9 @@ export function AdminBulkUpdate({ categories, onUpdateCompleted }: AdminBulkUpda
 
   // Undo a previous price update batch
   const handleUndo = async (batchId: string) => {
+    if (!window.confirm(`Revert all product price changes from batch ${batchId}?`)) {
+      return
+    }
     try {
       setUndoingBatchId(batchId)
       const res = await fetch(`${apiUrl()}/api/admin/bulk-update`, {
@@ -291,14 +312,20 @@ export function AdminBulkUpdate({ categories, onUpdateCompleted }: AdminBulkUpda
                 <label className="text-[10px] font-extrabold uppercase tracking-wider text-text-secondary">Target Outlet / Section</label>
                 <select
                   value={selectedRestaurantId}
-                  onChange={(e) => setSelectedRestaurantId(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedRestaurantId(e.target.value)
+                    setPreviews([])
+                    setConfirmText('')
+                  }}
+                  required
                   className="w-full bg-muted/40 border border-border px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-primary font-bold"
                 >
-                  <option value="ALL">🌐 All Store & Outlets</option>
+                  <option value="" disabled>-- Select Target Outlet / Section --</option>
                   <option value="GROCERY">🏪 FastMinute Grocery Mart Only</option>
                   {restaurants.map((r) => (
                     <option key={r.id} value={r.id}>🍽️ {r.name} (Dishes Only)</option>
                   ))}
+                  <option value="ALL">⚠️ ALL Stores & Outlets (Entire Catalog)</option>
                 </select>
               </div>
 
@@ -400,7 +427,7 @@ export function AdminBulkUpdate({ categories, onUpdateCompleted }: AdminBulkUpda
             <div className="pt-2">
               <button
                 type="submit"
-                disabled={previewing || value === ''}
+                disabled={previewing || value === '' || !selectedRestaurantId}
                 className="w-full h-9 rounded-xl font-bold bg-primary hover:bg-primary-dark text-white transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60 text-xs"
               >
                 {previewing ? (
@@ -456,10 +483,28 @@ export function AdminBulkUpdate({ categories, onUpdateCompleted }: AdminBulkUpda
               ))}
             </div>
 
+            {requiresTypedConfirmation && (
+              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl space-y-2">
+                <p className="text-xs font-bold text-red-600 dark:text-red-400">
+                  ⚠️ High-Impact Bulk Update ({previews.length} products{selectedRestaurantId === 'ALL' ? ' across ALL stores & restaurants' : ''}).
+                </p>
+                <p className="text-[11px] text-text-secondary">
+                  Type <code className="px-1.5 py-0.5 rounded bg-muted font-mono font-bold text-text-primary">{expectedConfirmPhrase}</code> below to unlock Apply:
+                </p>
+                <input
+                  type="text"
+                  value={confirmText}
+                  onChange={(e) => setConfirmText(e.target.value)}
+                  placeholder={expectedConfirmPhrase}
+                  className="w-full bg-background border border-red-500/40 px-3 py-2 rounded-lg text-xs font-mono font-bold focus:outline-none focus:border-red-500"
+                />
+              </div>
+            )}
+
             <div className="pt-2 border-t border-border/60 flex items-center gap-3">
               <button
                 onClick={handleApply}
-                disabled={applying}
+                disabled={applying || (requiresTypedConfirmation && confirmText.trim() !== expectedConfirmPhrase)}
                 className="flex-1 h-9 rounded-xl font-bold bg-accent hover:bg-accent-dark text-white transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60 text-xs"
               >
                 {applying ? (
