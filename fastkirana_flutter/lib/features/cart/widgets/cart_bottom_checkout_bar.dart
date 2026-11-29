@@ -11,8 +11,10 @@ import '../../../core/utils/restaurant_utils.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/services/secure_storage_service.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../providers/address_provider.dart';
 import '../../../providers/cart_provider.dart';
 import '../../../providers/store_settings_provider.dart';
+import '../../../widgets/address_selector_sheet.dart';
 import '../../../widgets/unserviceable_location_banner.dart';
 import '../../auth/login_screen.dart';
 import '../../checkout/checkout_screen.dart';
@@ -148,8 +150,18 @@ class CartBottomCheckoutBar extends ConsumerWidget {
     final isStoreClosed = isGroceryClosed || isRestaurantClosed;
     final closedStoreName = closedRestItem?.product.restaurant?.name ?? 'Restaurant';
 
+    final selectedAddress = ref.watch(selectedAddressProvider);
+    final etaLabel = hasRestaurant
+        ? '20–30 mins'
+        : (tier.distanceKm <= 1.5 ? '10–15 mins' : '15–22 mins');
+    final addrTitle = selectedAddress != null
+        ? (selectedAddress.label.trim().isNotEmpty
+            ? selectedAddress.label.trim()
+            : selectedAddress.street.split(',').first.trim())
+        : 'Select Address';
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: Color(0xFFF1F5F9), width: 1)),
@@ -157,6 +169,103 @@ class CartBottomCheckoutBar extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // ─── One-Glance Delivery Address + ETA + Savings Strip ───
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              AddressSelectorSheet.show(
+                context,
+                activeAddress: selectedAddress,
+                onAddressSelected: (addr) {
+                  ref.read(selectedAddressProvider.notifier).selectAddress(addr);
+                },
+              );
+            },
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: selectedAddress == null
+                    ? const Color(0xFFFFF7ED)
+                    : const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: selectedAddress == null
+                      ? const Color(0xFFFED7AA)
+                      : const Color(0xFFE2E8F0),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.location_on_rounded,
+                    size: 15,
+                    color: selectedAddress == null
+                        ? const Color(0xFFEA580C)
+                        : const Color(0xFF16A34A),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: selectedAddress == null
+                                ? 'Add delivery address'
+                                : 'Delivering to $addrTitle',
+                            style: GoogleFonts.inter(
+                              fontSize: Responsive.scaledFontSize(context, 11.5),
+                              fontWeight: FontWeight.w800,
+                              color: AppDesignSystem.slate900,
+                            ),
+                          ),
+                          if (tier.isServiceable)
+                            TextSpan(
+                              text: ' • $etaLabel',
+                              style: GoogleFonts.inter(
+                                fontSize: Responsive.scaledFontSize(context, 11.0),
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF15803D),
+                              ),
+                            ),
+                        ],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (totalSavings > 0) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFDCFCE7),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        'Saved ₹${totalSavings.toInt()}',
+                        style: GoogleFonts.inter(
+                          fontSize: Responsive.scaledFontSize(context, 9.5),
+                          fontWeight: FontWeight.w900,
+                          color: const Color(0xFF15803D),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(width: 6),
+                  Text(
+                    selectedAddress == null ? 'Select' : 'Change',
+                    style: GoogleFonts.inter(
+                      fontSize: Responsive.scaledFontSize(context, 11.0),
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFFE20A22),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           // ─── Swiggy Style Seamless Integrated Store Closed Strip ───
           if (isStoreClosed) ...[
             Container(

@@ -344,6 +344,7 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
   }
 
   Future<void> _fetchVendorDetails(String vendorId, {DateTime? startDate, DateTime? endDate}) async {
+    if (!mounted) return;
     setState(() => _isLoadingDetails = true);
     try {
       final dio = ref.read(dioProvider);
@@ -598,7 +599,7 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
                             SnackBar(content: Text('Recorded payout of ₹$amt!'), backgroundColor: brandGreen),
                           );
                         }
-                        if (_selectedVendorId != null) {
+                        if (mounted && _selectedVendorId != null) {
                           _fetchVendorDetails(_selectedVendorId!);
                         }
                       }
