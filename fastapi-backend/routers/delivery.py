@@ -694,12 +694,56 @@ async def _get_or_create_razorpay_doorstep_qr(
 
     try:
         async with httpx.AsyncClient(timeout=8.0) as client:
+            # Attach Razorpay customer_id so Razorpay receipts & dashboard show customer name/phone instead of <nil>
+            digits10 = "".join(c for c in str(customer_phone or "") if c.isdigit())[-10:]
+            if len(digits10) == 10:
+                cust_cache_key = f"rzp_cust_id:{digits10}"
+                rzp_cust_id = None
+                try:
+                    cached_cust = await get_cache(cust_cache_key)
+                    if cached_cust and isinstance(cached_cust, str):
+                        rzp_cust_id = cached_cust
+                except Exception:
+                    pass
+                if not rzp_cust_id:
+                    try:
+                        c_resp = await client.post(
+                            "https://api.razorpay.com/v1/customers",
+                            auth=auth,
+                            headers=headers,
+                            json={
+                                "name": (customer_name or "FastMinute Customer").strip()[:50] or "FastMinute Customer",
+                                "contact": f"+91{digits10}",
+                                "fail_existing": "0",
+                            },
+                            timeout=3.0,
+                        )
+                        if c_resp.status_code in (200, 201):
+                            rzp_cust_id = str(c_resp.json().get("id") or "").strip() or None
+                            if rzp_cust_id:
+                                try:
+                                    await set_cache(cust_cache_key, rzp_cust_id, ttl=86400)
+                                except Exception:
+                                    pass
+                    except Exception as cust_err:
+                        log.debug(f"Razorpay customer lookup skipped: {cust_err}")
+                if rzp_cust_id:
+                    payload["customer_id"] = rzp_cust_id
+
             resp = await client.post(
                 "https://api.razorpay.com/v1/payments/qr_codes",
                 auth=auth,
                 headers=headers,
                 json=payload
             )
+            if resp.status_code >= 400 and "customer_id" in payload:
+                payload.pop("customer_id", None)
+                resp = await client.post(
+                    "https://api.razorpay.com/v1/payments/qr_codes",
+                    auth=auth,
+                    headers=headers,
+                    json=payload
+                )
             if resp.status_code in (200, 201):
                 data = resp.json()
                 qr_id = str(data.get("id") or "")
