@@ -177,8 +177,9 @@ async def create_order(
 
     # ── VALIDATE PAYMENT REFERENCE IDENTIFIERS ──
     raw_cf_order = str(payload.get("cfOrderId") or "").strip()
-    raw_payment_id = str(payload.get("paymentId") or payload.get("cfPaymentId") or "").strip()
-    check_ref = raw_cf_order or (raw_payment_id.replace("CF_", "") if raw_payment_id.startswith("CF_") else (raw_payment_id if raw_payment_id.startswith("cf_") else ""))
+    raw_rzp_order = str(payload.get("razorpay_order_id") or payload.get("razorpayOrderId") or "").strip()
+    raw_payment_id = str(payload.get("paymentId") or payload.get("cfPaymentId") or payload.get("razorpay_payment_id") or "").strip()
+    check_ref = raw_cf_order or raw_rzp_order or (raw_payment_id.replace("CF_", "") if raw_payment_id.startswith("CF_") else (raw_payment_id if raw_payment_id.startswith("cf_") else ""))
     if check_ref and re.search(r"[^a-zA-Z0-9_-]", check_ref):
         raise HTTPException(
             status_code=400,
@@ -221,26 +222,38 @@ async def create_order(
         else:
             user_id = user_obj.id
 
-    # ── EARLY IDEMPOTENCY CHECK FOR ONLINE/CASHFREE ORDERS ──
-    # If this Cashfree payment was already processed (auto-recovered on verify or webhook),
+    # ── EARLY IDEMPOTENCY CHECK FOR ONLINE/CASHFREE/RAZORPAY ORDERS ──
+    # If this payment was already processed (auto-recovered on verify or webhook),
     # immediately return the existing order without re-evaluating stock, store hours, or coupons.
     early_cf_order = str(payload.get("cfOrderId") or "").strip()
-    early_pm_id = str(payload.get("paymentId") or payload.get("cfPaymentId") or "").strip()
-    early_cf_id = early_cf_order or (early_pm_id.replace("CF_", "") if early_pm_id.startswith("CF_") else (early_pm_id if early_pm_id.startswith("cf_") else ""))
-    if early_cf_id:
-        early_clean_cf = re.sub(r"[^a-zA-Z0-9_-]", "_", early_cf_id)[:45]
-        early_base_cf = re.sub(r"_r\d+$", "", early_clean_cf.strip())
+    early_rzp_order = str(payload.get("razorpay_order_id") or payload.get("razorpayOrderId") or "").strip()
+    early_pm_id = str(payload.get("paymentId") or payload.get("cfPaymentId") or payload.get("razorpay_payment_id") or "").strip()
+    if not early_cf_order and not early_rzp_order:
+        notes_tag_match = re.search(r"\[(?:RZP_ORDER|CF_ORDER):([a-zA-Z0-9_-]+)\]", str(payload.get("notes") or ""))
+        if notes_tag_match:
+            early_rzp_order = notes_tag_match.group(1).strip()
+    early_cf_id = early_cf_order or early_rzp_order or (early_pm_id.replace("CF_", "") if early_pm_id.startswith("CF_") else (early_pm_id if early_pm_id.startswith("cf_") else ""))
+    if early_cf_id or (early_pm_id and early_pm_id.startswith("pay_")):
+        early_clean_cf = re.sub(r"[^a-zA-Z0-9_-]", "_", early_cf_id)[:45] if early_cf_id else ""
+        early_base_cf = re.sub(r"_r\d+$", "", early_clean_cf.strip()) if early_clean_cf else ""
+        idemp_filters = []
+        if early_clean_cf:
+            idemp_filters.extend([
+                Order.id == early_clean_cf,
+                Order.id == early_base_cf,
+                Order.readableId == early_clean_cf,
+                Order.readableId == early_base_cf,
+                Order.cfOrderId == early_clean_cf,
+                Order.cfOrderId == early_base_cf,
+                Order.notes.ilike(f"%[RZP_ORDER:{early_clean_cf}]%"),
+                Order.notes.ilike(f"%[CF_ORDER:{early_clean_cf}]%"),
+            ])
+        if early_pm_id and early_pm_id.startswith("pay_"):
+            idemp_filters.append(Order.notes.ilike(f"%Ref: {early_pm_id}%"))
         try:
             exist_res = await db.execute(
                 select(Order).where(
-                    or_(
-                        Order.id == early_clean_cf,
-                        Order.id == early_base_cf,
-                        Order.readableId == early_clean_cf,
-                        Order.readableId == early_base_cf,
-                        Order.cfOrderId == early_clean_cf,
-                        Order.cfOrderId == early_base_cf,
-                    )
+                    or_(*idemp_filters)
                 ).options(selectinload(Order.items), selectinload(Order.address), selectinload(Order.user)).order_by(Order.createdAt.asc())
             )
             existing_matched = exist_res.scalars().all()

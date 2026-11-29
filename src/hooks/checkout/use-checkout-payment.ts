@@ -488,6 +488,7 @@ export function useCheckoutPayment({
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({
                         ...pendingRzpPayload,
+                        cfOrderId: response.razorpay_order_id || rzpOrderId,
                         paymentMethod: 'UPI',
                         paymentStatus: 'PAID',
                         paymentId: response.razorpay_payment_id,
