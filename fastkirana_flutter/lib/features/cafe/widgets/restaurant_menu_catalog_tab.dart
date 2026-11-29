@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bounceable/flutter_bounceable.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/design_system.dart';
 import '../../../data/models/product.dart';
@@ -291,8 +292,59 @@ class _RestaurantMenuCatalogTabState extends State<RestaurantMenuCatalogTab> {
                 )
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
-                  itemCount: filteredItems.length,
+                  itemCount: filteredItems.length + 1,
                   itemBuilder: (context, idx) {
+                    if (idx == filteredItems.length) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6, bottom: 12),
+                        child: InkWell(
+                          onTap: () async {
+                            final uri = Uri.parse('https://fastminute.in/admin/restaurants');
+                            if (await canLaunchUrl(uri)) {
+                              await launchUrl(uri, mode: LaunchMode.externalApplication);
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEFF6FF),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: const Color(0xFFBFDBFE)),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.open_in_new_rounded, color: Color(0xFF2563EB), size: 20),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Full Menu Builder & Add Dish',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w800,
+                                          color: const Color(0xFF1E40AF),
+                                        ),
+                                      ),
+                                      Text(
+                                        'Upload dish photos, descriptions & tags on Web Admin',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 11,
+                                          color: slateMuted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(Icons.arrow_forward_rounded, color: Color(0xFF3B82F6), size: 18),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }
                     final item = filteredItems[idx];
                     final isAvailable = item['isAvailable'] ?? true;
                     final num price = (item['price'] is num)
@@ -413,24 +465,24 @@ class _RestaurantMenuCatalogTabState extends State<RestaurantMenuCatalogTab> {
                                 widget.onEditDish!(item);
                               },
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                 margin: const EdgeInsets.only(right: 6),
                                 decoration: BoxDecoration(
-                                  color: AppDesignSystem.slate50,
+                                  color: const Color(0xFFEFF6FF),
                                   borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: AppDesignSystem.slate200),
+                                  border: Border.all(color: const Color(0xFFBFDBFE)),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.edit_note_rounded, color: AppDesignSystem.slate700, size: 18),
+                                    const Icon(Icons.edit_note_rounded, color: Color(0xFF2563EB), size: 17),
                                     const SizedBox(width: 3),
                                     Text(
-                                      'Rates',
+                                      '₹ Edit',
                                       style: GoogleFonts.inter(
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppDesignSystem.slate700,
+                                        fontWeight: FontWeight.w800,
+                                        color: const Color(0xFF1D4ED8),
                                       ),
                                     ),
                                   ],

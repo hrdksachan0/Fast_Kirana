@@ -14,7 +14,7 @@ class RestaurantOrderCardView extends StatelessWidget {
   final VoidCallback onAcceptAndCook;
   final VoidCallback onMarkReady;
   final VoidCallback onEditOrder;
-  final VoidCallback onPrintKot;
+  final VoidCallback? onPrintKot;
 
   const RestaurantOrderCardView({
     super.key,
@@ -24,7 +24,7 @@ class RestaurantOrderCardView extends StatelessWidget {
     required this.onAcceptAndCook,
     required this.onMarkReady,
     required this.onEditOrder,
-    required this.onPrintKot,
+    this.onPrintKot,
   });
 
   @override
@@ -201,31 +201,33 @@ class RestaurantOrderCardView extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Bounceable(
-                      onTap: onPrintKot,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppDesignSystem.blue50,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppDesignSystem.blue200),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.print_rounded, size: 12, color: AppDesignSystem.blue600),
-                            const SizedBox(width: 4),
-                            Text('KOT', style: GoogleFonts.inter(fontSize: Responsive.scaledFontSize(context, 11), fontWeight: FontWeight.w900, color: AppDesignSystem.blue600)),
-                          ],
+                if (onPrintKot != null) ...[
+                  const SizedBox(width: 8),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Bounceable(
+                        onTap: onPrintKot!,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.blue50,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppDesignSystem.blue200),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.print_rounded, size: 12, color: AppDesignSystem.blue600),
+                              const SizedBox(width: 4),
+                              Text('KOT', style: GoogleFonts.inter(fontSize: Responsive.scaledFontSize(context, 11), fontWeight: FontWeight.w900, color: AppDesignSystem.blue600)),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 12),
@@ -494,19 +496,21 @@ class RestaurantOrderCardView extends StatelessWidget {
                       child: const Icon(Icons.edit_note_rounded, size: 18, color: AppDesignSystem.amber700),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Bounceable(
-                    onTap: onPrintKot,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                      decoration: BoxDecoration(
-                        color: AppDesignSystem.blue50,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppDesignSystem.blue200),
+                  if (onPrintKot != null) ...[
+                    const SizedBox(width: 8),
+                    Bounceable(
+                      onTap: onPrintKot!,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                        decoration: BoxDecoration(
+                          color: AppDesignSystem.blue50,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppDesignSystem.blue200),
+                        ),
+                        child: const Icon(Icons.print_rounded, size: 18, color: AppDesignSystem.blue600),
                       ),
-                      child: const Icon(Icons.print_rounded, size: 18, color: AppDesignSystem.blue600),
                     ),
-                  ),
+                  ],
                 ],
               )
             else if (status == 'PACKED' || status == 'READY')
@@ -528,19 +532,21 @@ class RestaurantOrderCardView extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Bounceable(
-                    onTap: onPrintKot,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                      decoration: BoxDecoration(
-                        color: AppDesignSystem.blue50,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppDesignSystem.blue200),
+                  if (onPrintKot != null) ...[
+                    const SizedBox(width: 8),
+                    Bounceable(
+                      onTap: onPrintKot!,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                        decoration: BoxDecoration(
+                          color: AppDesignSystem.blue50,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppDesignSystem.blue200),
+                        ),
+                        child: const Icon(Icons.print_rounded, size: 18, color: AppDesignSystem.blue600),
                       ),
-                      child: const Icon(Icons.print_rounded, size: 18, color: AppDesignSystem.blue600),
                     ),
-                  ),
+                  ],
                 ],
               ),
           ],

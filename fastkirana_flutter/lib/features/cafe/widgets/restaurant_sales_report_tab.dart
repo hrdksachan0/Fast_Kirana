@@ -505,6 +505,7 @@ class _RestaurantSalesReportTabState extends State<RestaurantSalesReportTab> {
                   ],
                 ),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
                       padding: const EdgeInsets.all(9),
@@ -570,9 +571,8 @@ class _RestaurantSalesReportTabState extends State<RestaurantSalesReportTab> {
                               fontSize: Responsive.scaledFontSize(context, 11.5),
                               color: widget.slateMuted,
                               fontWeight: FontWeight.w600,
+                              height: 1.35,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),

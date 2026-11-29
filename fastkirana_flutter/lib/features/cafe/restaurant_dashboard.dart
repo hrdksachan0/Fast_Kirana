@@ -22,6 +22,7 @@ import '../../core/services/notification_service.dart';
 import '../../core/utils/restaurant_utils.dart';
 import '../common/widgets/battery_optimization_dialog.dart';
 import '../../widgets/app_confirmation_dialog.dart';
+import '../../widgets/store_serviceability_sheet.dart';
 import '../../core/utils/app_toast.dart';
 import '../../core/utils/safe_json.dart';
 import '../../data/models/order.dart';
@@ -41,7 +42,6 @@ import 'widgets/restaurant_metrics_bar.dart';
 import 'widgets/restaurant_order_card_view.dart';
 import 'widgets/restaurant_prep_time_modal.dart';
 import '../admin/widgets/admin_console_skeletons.dart';
-import 'widgets/restaurant_kot_modal.dart';
 import 'widgets/restaurant_outlet_switcher_modal.dart';
 import 'widgets/restaurant_quick86_sheet.dart';
 import 'widgets/restaurant_settings_tab.dart';
@@ -99,8 +99,9 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
   bool _isPlayingAlarm = false;
   RealtimeChannel? _restaurantOrdersChannel;
   RealtimeChannel? _restaurantBroadcastChannel;
+  RealtimeChannel? _restaurantOutletChannel;
   String? _currentlySubscribedOutletId;
-  String _selectedStatusFilter = 'ALL'; // ALL, PENDING, CONFIRMED, PACKED
+  String _selectedStatusFilter = 'ACTIVE'; // ACTIVE (New + Cooking), READY (Ready / Past)
 
   // Dynamic Theme Colors
   static const Color primaryRed = AppDesignSystem.primary;
@@ -406,6 +407,9 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
     if (_restaurantBroadcastChannel != null) {
       SupabaseService.unsubscribe(_restaurantBroadcastChannel);
     }
+    if (_restaurantOutletChannel != null) {
+      SupabaseService.unsubscribe(_restaurantOutletChannel);
+    }
     if (_currentlySubscribedOutletId != null) {
       final notif = NotificationService();
       notif.unsubscribeFromTopic('restaurant_$_currentlySubscribedOutletId');
@@ -442,8 +446,12 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
     // 1. Fetch dynamic active restaurants from backend to support ANY new outlet
     try {
       final res = await dio.get('/api/restaurants');
-      if (res.statusCode == 200 && res.data is List) {
-        final List list = res.data as List;
+      final List list = (res.data is List)
+          ? (res.data as List)
+          : (res.data is Map && res.data['restaurants'] is List)
+              ? (res.data['restaurants'] as List)
+              : const [];
+      if (res.statusCode == 200 && list.isNotEmpty) {
         for (final item in list) {
           if (item is Map) {
             final id = item['id']?.toString() ?? '';
@@ -457,8 +465,12 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
                 'commissionRate': item['commissionRate']?.toString() ?? '25',
                 'isOpen': (item['isOpen'] == true).toString(),
                 'discountBadge': item['discountBadge']?.toString() ?? '',
-                'openTime': item['openTime']?.toString() ?? '10:00',
-                'closeTime': item['closeTime']?.toString() ?? '22:00',
+                'openTime': (item['openTime'] != null && item['openTime'].toString().isNotEmpty)
+                    ? item['openTime'].toString()
+                    : '10:00',
+                'closeTime': (item['closeTime'] != null && item['closeTime'].toString().isNotEmpty)
+                    ? item['closeTime'].toString()
+                    : '22:00',
               };
               if (idx >= 0) {
                 _availableOutlets[idx] = outletData;
@@ -532,6 +544,8 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
         if (_assignedRestaurantId != null) {
           prefs.setBool('busy_mode_$_assignedRestaurantId', isBusy);
           prefs.setBool('store_open_$_assignedRestaurantId', _isStoreOpen);
+          prefs.setString('open_time_$_assignedRestaurantId', _openTime);
+          prefs.setString('close_time_$_assignedRestaurantId', _closeTime);
         }
       });
     }
@@ -679,6 +693,10 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
         SupabaseService.unsubscribe(_restaurantBroadcastChannel);
         _restaurantBroadcastChannel = null;
       }
+      if (_restaurantOutletChannel != null) {
+        SupabaseService.unsubscribe(_restaurantOutletChannel);
+        _restaurantOutletChannel = null;
+      }
 
       // Never open unfiltered global order streams when outlet is unresolved
       if (_assignedRestaurantId == null || _assignedRestaurantId!.isEmpty) {
@@ -730,6 +748,34 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
             },
           );
       _restaurantOrdersChannel?.subscribe();
+
+      // 1b. Real-time outlet status/timings/busy-mode sync from `restaurants` table
+      if (_assignedRestaurantId != 'ALL') {
+        _restaurantOutletChannel = supabase
+            .channel('public:restaurant_outlet_$_assignedRestaurantId')
+            .onPostgresChanges(
+              event: PostgresChangeEvent.update,
+              schema: 'public',
+              table: 'restaurants',
+              filter: PostgresChangeFilter(
+                type: PostgresChangeFilterType.eq,
+                column: 'id',
+                value: _assignedRestaurantId!,
+              ),
+              callback: (payload) {
+                final rec = payload.newRecord;
+                if (!mounted || rec.isEmpty) return;
+                setState(() {
+                  if (rec['isOpen'] != null) _isStoreOpen = rec['isOpen'] == true;
+                  if (rec['openTime'] != null) _openTime = rec['openTime'].toString();
+                  if (rec['closeTime'] != null) _closeTime = rec['closeTime'].toString();
+                  final badge = (rec['discountBadge'] ?? '').toString().toUpperCase();
+                  _isBusyMode = badge.contains('HIGH RUSH') || badge.contains('BUSY');
+                });
+              },
+            );
+        _restaurantOutletChannel?.subscribe();
+      }
 
       // 2. Direct broadcast channel for instant KOT and order sync across devices
       final broadcastChannelName = (_assignedRestaurantId != null && _assignedRestaurantId!.isNotEmpty)
@@ -1269,18 +1315,6 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
 
 
 
-  void _showKOTPrintModal(Map<String, dynamic> order) {
-    final user = ref.read(authProvider).valueOrNull;
-    final isAdmin = user?.role.toUpperCase() == 'ADMIN';
-    RestaurantKotModal.show(
-      context: context,
-      order: order,
-      isAdmin: isAdmin,
-      defaultOutletName: _restaurantName,
-    );
-  }
-
-
   void _showOutletSwitcherModal() {
     RestaurantOutletSwitcherModal.show(
       context: context,
@@ -1794,47 +1828,41 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
   }
 
   Widget _buildLiveOrdersTab() {
-    const liveStatuses = {'PENDING', 'CONFIRMED', 'PREPARING', 'PACKED', 'READY', 'OUT_FOR_DELIVERY'};
-    final allLive = _orders.where((o) => liveStatuses.contains((o['status'] ?? '').toString().toUpperCase())).toList();
-    final newCount = _orders.where((o) => (o['status'] ?? '').toString().toUpperCase() == 'PENDING').length;
-    final cookingCount = _orders.where((o) {
-      final s = (o['status'] ?? '').toString().toUpperCase();
-      return s == 'CONFIRMED' || s == 'PREPARING';
-    }).length;
-    final readyCount = _orders.where((o) {
-      final s = (o['status'] ?? '').toString().toUpperCase();
-      return s == 'PACKED' || s == 'READY' || s == 'OUT_FOR_DELIVERY';
-    }).length;
+    const activeStatuses = {'PENDING', 'CONFIRMED', 'PREPARING'};
+    const readyStatuses = {'PACKED', 'READY', 'OUT_FOR_DELIVERY'};
+    final activeList = _orders.where((o) => activeStatuses.contains((o['status'] ?? '').toString().toUpperCase())).toList();
+    final readyList = _orders.where((o) => readyStatuses.contains((o['status'] ?? '').toString().toUpperCase())).toList();
+    final hasNewAlert = activeList.any((o) => (o['status'] ?? '').toString().toUpperCase() == 'PENDING');
 
-    final filtered = allLive.where((o) {
-      final s = (o['status'] ?? '').toString().toUpperCase();
-      if (_selectedStatusFilter == 'ALL') return true;
-      if (_selectedStatusFilter == 'PENDING') return s == 'PENDING';
-      if (_selectedStatusFilter == 'PREPARING') return s == 'CONFIRMED' || s == 'PREPARING';
-      if (_selectedStatusFilter == 'PACKED') return s == 'PACKED' || s == 'READY' || s == 'OUT_FOR_DELIVERY';
-      return true;
-    }).toList();
+    final filtered = _selectedStatusFilter == 'READY' ? readyList : activeList;
 
     return Column(
       children: [
-        // Quick Status Filter Pills Strip
+        // 2-Option Simple Toggle: Active (New + Cooking) vs Ready / Past
         Container(
           color: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            child: Row(
-              children: [
-                _buildStatusChip('ALL', 'All Live', allLive.length, Icons.all_inbox_rounded),
-                const SizedBox(width: 8),
-                _buildStatusChip('PENDING', 'New Orders', newCount, Icons.notifications_active_rounded, isAlert: newCount > 0),
-                const SizedBox(width: 8),
-                _buildStatusChip('PREPARING', 'Cooking', cookingCount, Icons.outdoor_grill_rounded),
-                const SizedBox(width: 8),
-                _buildStatusChip('PACKED', 'Ready', readyCount, Icons.check_circle_rounded),
-              ],
-            ),
+          child: Row(
+            children: [
+              Expanded(
+                child: _buildStatusChip(
+                  'ACTIVE',
+                  '🔥 Active',
+                  activeList.length,
+                  Icons.local_fire_department_rounded,
+                  isAlert: hasNewAlert,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildStatusChip(
+                  'READY',
+                  '✅ Ready / Past',
+                  readyList.length,
+                  Icons.check_circle_rounded,
+                ),
+              ),
+            ],
           ),
         ),
         const Divider(height: 1, color: slateBorder),
@@ -1854,9 +1882,9 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
                         ),
                         const SizedBox(height: 14),
                         Text(
-                          _selectedStatusFilter == 'ALL'
+                          _selectedStatusFilter == 'ACTIVE'
                               ? 'No active orders right now'
-                              : 'No $_selectedStatusFilter orders',
+                              : 'No ready / past orders',
                           style: GoogleFonts.inter(fontSize: Responsive.scaledFontSize(context, 16), fontWeight: FontWeight.w800, color: slateDark),
                         ),
                         const SizedBox(height: 6),
@@ -1897,7 +1925,7 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
                             ),
                           );
                         },
-                        onPrintKot: () => _showKOTPrintModal(order),
+                        onPrintKot: null,
                       );
                     },
                   ),
@@ -1916,6 +1944,24 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
       onToggleStoreOpen: _handleStoreOpenToggle,
       onToggleBusyMode: _handleBusyModeToggle,
       onUpdateTimings: _handleTimingsUpdate,
+      onOpenPauseSheet: (_assignedRestaurantId != null && _assignedRestaurantId != 'ALL')
+          ? () {
+              StoreServiceabilitySheet.show(
+                context,
+                targetType: 'RESTAURANT',
+                targetId: _assignedRestaurantId!,
+                storeName: _restaurantName,
+                currentIsOpen: _isStoreOpen,
+                dio: ref.read(dioProvider),
+                onStatusChanged: (isOpen, _) {
+                  if (mounted) {
+                    setState(() => _isStoreOpen = isOpen);
+                    ref.invalidate(restaurantsProvider);
+                  }
+                },
+              );
+            }
+          : null,
     );
   }
 
@@ -1987,6 +2033,12 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
       
       if (_assignedRestaurantId != null && _assignedRestaurantId!.isNotEmpty && _assignedRestaurantId != 'ALL') {
         if (!mounted) return;
+        final sb = SupabaseService.client;
+        if (sb != null) {
+          try {
+            await sb.from('restaurants').update({'isOpen': val}).eq('id', _assignedRestaurantId!);
+          } catch (_) {}
+        }
         final dio = ref.read(dioProvider);
         await dio.patch('/api/restaurants/$_assignedRestaurantId', data: {'isOpen': val});
         if (val) {
@@ -1997,6 +2049,8 @@ class _RestaurantDashboardState extends ConsumerState<RestaurantDashboard> with 
             });
           } catch (_) {}
         }
+        RestaurantRepository.invalidateCache();
+        if (mounted) ref.invalidate(restaurantsProvider);
       }
     } catch (e) {
       LoggerService.error('Store open toggle error: $e');

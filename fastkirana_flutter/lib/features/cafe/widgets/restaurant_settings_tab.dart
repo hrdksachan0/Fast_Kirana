@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/design_system.dart';
 import '../../../../core/utils/restaurant_utils.dart';
 
-/// Restaurant store settings tab (open/closed status, operating hours, kitchen high rush mode)
+/// Restaurant store settings tab (open/closed status, pause presets, operating hours, kitchen high rush mode)
 class RestaurantSettingsTab extends StatefulWidget {
   final bool isStoreOpen;
   final bool isBusyMode;
@@ -13,6 +13,7 @@ class RestaurantSettingsTab extends StatefulWidget {
   final ValueChanged<bool> onToggleStoreOpen;
   final ValueChanged<bool> onToggleBusyMode;
   final void Function(String openTime, String closeTime) onUpdateTimings;
+  final VoidCallback? onOpenPauseSheet;
 
   const RestaurantSettingsTab({
     super.key,
@@ -23,6 +24,7 @@ class RestaurantSettingsTab extends StatefulWidget {
     required this.onToggleStoreOpen,
     required this.onToggleBusyMode,
     required this.onUpdateTimings,
+    this.onOpenPauseSheet,
   });
 
   @override
@@ -146,6 +148,54 @@ class _RestaurantSettingsTabState extends State<RestaurantSettingsTab> {
                   widget.onToggleStoreOpen(val);
                 },
               ),
+              if (widget.onOpenPauseSheet != null) ...[
+                const Divider(height: 1, color: AppDesignSystem.slate100),
+                InkWell(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    widget.onOpenPauseSheet!();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF3C7),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(Icons.pause_circle_outline_rounded, size: 18, color: Color(0xFFD97706)),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Timed Pause / Close Today',
+                                style: GoogleFonts.inter(
+                                  fontSize: Responsive.scaledFontSize(context, 13),
+                                  fontWeight: FontWeight.w800,
+                                  color: AppDesignSystem.slate900,
+                                ),
+                              ),
+                              Text(
+                                'Pause 15m, 30m, 1hr or close with reason',
+                                style: GoogleFonts.inter(
+                                  fontSize: Responsive.scaledFontSize(context, 11),
+                                  color: AppDesignSystem.slate500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right_rounded, color: AppDesignSystem.slate400, size: 20),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const Divider(height: 1, color: AppDesignSystem.slate100),
               SwitchListTile.adaptive(
                 title: Text(
@@ -336,14 +386,19 @@ class _RestaurantSettingsTabState extends State<RestaurantSettingsTab> {
                 ),
               ),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+              Row(
                 children: [
-                  _buildPresetChip('☀️ 10 AM - 10 PM', '10:00', '22:00'),
-                  _buildPresetChip('🌙 10 AM - 11:30 PM', '10:00', '23:30'),
-                  _buildPresetChip('🦉 11 AM - 12:00 Midnight', '11:00', '23:59'),
-                  _buildPresetChip('⚡ 24 Hours Open', '00:00', '23:59', isHighlight: true),
+                  Expanded(child: _buildPresetChip('☀️ 10 AM – 10 PM', '10:00', '22:00')),
+                  const SizedBox(width: 8),
+                  Expanded(child: _buildPresetChip('🌙 10 AM – 11:30 PM', '10:00', '23:30')),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(child: _buildPresetChip('🦉 11 AM – 12 AM', '11:00', '23:59')),
+                  const SizedBox(width: 8),
+                  Expanded(child: _buildPresetChip('⚡ 24 Hours Open', '00:00', '23:59', isHighlight: true)),
                 ],
               ),
             ],

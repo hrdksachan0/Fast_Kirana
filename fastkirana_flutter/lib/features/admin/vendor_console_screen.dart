@@ -63,6 +63,8 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
   List<Map<String, dynamic>> _payouts = [];
   List<Map<String, dynamic>> _lowStockItems = [];
   List<Map<String, dynamic>> _liveOrders = [];
+  String _liveOrdersSubTab = 'LIVE'; // 'LIVE' or 'PACKED'
+  final Set<String> _pickedVendorItems = <String>{};
   bool _isLoadingLiveOrders = false;
   Timer? _liveOrdersPollingTimer;
   final AudioPlayer _audioPlayer = AudioPlayer();
@@ -89,7 +91,7 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _searchController.addListener(() {
       if (mounted) {
         setState(() => _searchQuery = _searchController.text.trim().toLowerCase());
@@ -1443,14 +1445,14 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
                       child: _buildFinancialKPIBanner(),
                     ),
 
-                    // Navigation Tabs (Pins cleanly below AppBar)
+                    // Navigation Tabs (Pins cleanly below AppBar) — 3 clean truncation-free tabs
                     SliverPersistentHeader(
                       pinned: true,
                       delegate: _VendorTabBarHeaderDelegate(
                         tabBar: TabBar(
                           controller: _tabController,
-                          isScrollable: true,
-                          tabAlignment: TabAlignment.start,
+                          isScrollable: false,
+                          labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                           labelColor: primaryRed,
                           unselectedLabelColor: slateMuted,
                           indicatorColor: primaryRed,
@@ -1462,9 +1464,10 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
                           tabs: [
                             Tab(
                               child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Text('🔔 Live Orders'),
+                                  const Text('🔔 Live'),
                                   if (_liveOrders.where((o) => o['status'] != 'DELIVERED').isNotEmpty) ...[
                                     const SizedBox(width: 5),
                                     Container(
@@ -1482,25 +1485,30 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
                                 ],
                               ),
                             ),
-                            const Tab(text: '📊 Sales (Bikri)'),
-                            Tab(text: '📦 Products (${_products.length})'),
+                            const Tab(text: '📊 Sales'),
                             Tab(
                               child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Text('📱 Reorder'),
+                                  const Text('📦 Products'),
                                   if (_lowStockItems.isNotEmpty) ...[
                                     const SizedBox(width: 5),
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                      decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10)),
-                                      child: Text('${_lowStockItems.length}', style: const TextStyle(fontSize: 9.5, color: Colors.white, fontWeight: FontWeight.w900)),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFD97706),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        '${_lowStockItems.length}',
+                                        style: const TextStyle(fontSize: 9.5, color: Colors.white, fontWeight: FontWeight.w900),
+                                      ),
                                     ),
                                   ],
                                 ],
                               ),
                             ),
-                            const Tab(text: '💵 Payouts'),
                           ],
                         ),
                       ),
@@ -1514,8 +1522,6 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
                             _buildLiveOrdersTab(),
                             _buildSalesTab(),
                             _buildProductsTab(),
-                            _buildReorderTab(),
-                            _buildPayoutsTab(),
                           ],
                         ),
                 ),
@@ -1898,67 +1904,49 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
   Widget _buildFinancialKPIBanner() {
     final units = (_kpis['totalUnitsSold'] as num?)?.toInt() ?? 0;
     final payable = (_kpis['totalPayableAmount'] as num?)?.toDouble() ?? 0.0;
-    final balance = (_kpis['pendingBalance'] as num?)?.toDouble() ?? 0.0;
     final productsCount = (_kpis['totalProducts'] as num?)?.toInt() ?? _products.length;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-      child: Column(
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: _buildKPITile(
-                  label: 'ATTACHED ITEMS',
-                  value: '$productsCount items',
-                  icon: Icons.layers_rounded,
-                  bgColor: const Color(0xFFEFF6FF),
-                  borderColor: const Color(0xFFBFDBFE),
-                  textColor: const Color(0xFF1D4ED8),
-                  iconColor: const Color(0xFF2563EB),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildKPITile(
-                  label: 'UNITS SOLD',
-                  value: '$units units',
-                  icon: Icons.shopping_bag_rounded,
-                  bgColor: const Color(0xFFECFDF5),
-                  borderColor: const Color(0xFFA7F3D0),
-                  textColor: const Color(0xFF047857),
-                  iconColor: const Color(0xFF059669),
-                ),
-              ),
-            ],
+          Expanded(
+            child: _buildKPITile(
+              label: 'ITEMS',
+              value: '$productsCount',
+              icon: Icons.layers_rounded,
+              bgColor: const Color(0xFFEFF6FF),
+              borderColor: const Color(0xFFBFDBFE),
+              textColor: const Color(0xFF1D4ED8),
+              iconColor: const Color(0xFF2563EB),
+            ),
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _buildKPITile(
-                  label: 'TOTAL PAYABLE',
-                  value: '₹${payable.toStringAsFixed(0)}',
-                  icon: Icons.payments_rounded,
-                  bgColor: const Color(0xFFF8FAFC),
-                  borderColor: const Color(0xFFE2E8F0),
-                  textColor: slateDark,
-                  iconColor: slateDark,
-                ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _buildKPITile(
+              label: 'SOLD',
+              value: '$units',
+              icon: Icons.shopping_bag_rounded,
+              bgColor: const Color(0xFFECFDF5),
+              borderColor: const Color(0xFFA7F3D0),
+              textColor: const Color(0xFF047857),
+              iconColor: const Color(0xFF059669),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => _openToolSheet('💵 Payouts & Settlements', _buildPayoutsTab()),
+              child: _buildKPITile(
+                label: 'PAYABLE',
+                value: '₹${payable.toStringAsFixed(0)}',
+                icon: Icons.payments_rounded,
+                bgColor: const Color(0xFFFFF7ED),
+                borderColor: const Color(0xFFFED7AA),
+                textColor: const Color(0xFFC2410C),
+                iconColor: const Color(0xFFEA580C),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildKPITile(
-                  label: 'BALANCE DUE',
-                  value: '₹${balance.toStringAsFixed(0)}',
-                  icon: Icons.account_balance_wallet_rounded,
-                  bgColor: const Color(0xFFFFF7ED),
-                  borderColor: const Color(0xFFFED7AA),
-                  textColor: const Color(0xFFC2410C),
-                  iconColor: const Color(0xFFEA580C),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -1975,67 +1963,85 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
     required Color iconColor,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: iconColor.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderColor, width: 1),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(7.5),
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 16, color: iconColor),
-          ),
-          const SizedBox(width: 9),
+          Icon(icon, size: 16, color: iconColor),
+          const SizedBox(width: 6),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    label,
-                    style: GoogleFonts.inter(
-                      fontSize: Responsive.scaledFontSize(context, 9.5),
-                      fontWeight: FontWeight.w800,
-                      color: textColor.withValues(alpha: 0.75),
-                      letterSpacing: 0.3,
-                    ),
+                Text(
+                  label,
+                  style: GoogleFonts.inter(
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w800,
+                    color: slateMuted,
+                    letterSpacing: 0.4,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 2),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    style: GoogleFonts.inter(
-                      fontSize: Responsive.scaledFontSize(context, 15),
-                      fontWeight: FontWeight.w900,
-                      color: textColor,
-                      letterSpacing: -0.3,
-                    ),
+                Text(
+                  value,
+                  style: GoogleFonts.inter(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w900,
+                    color: textColor,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _openToolSheet(String title, Widget child) {
+    HapticFeedback.lightImpact();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        height: MediaQuery.of(context).size.height * 0.85,
+        decoration: const BoxDecoration(
+          color: Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 12, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w900, color: slateDark),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, color: slateMuted),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: Color(0xFFE2E8F0)),
+            Expanded(child: child),
+          ],
+        ),
       ),
     );
   }
@@ -2752,6 +2758,15 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
       return name.contains(_searchQuery) || barcode.contains(_searchQuery) || unit.contains(_searchQuery);
     }).toList();
 
+    // Put low stock items at the top so staff sees what needs restock immediately
+    filtered.sort((a, b) {
+      final sa = (a['stock'] as num?)?.toInt() ?? 0;
+      final sb = (b['stock'] as num?)?.toInt() ?? 0;
+      final lowA = sa <= 5 ? 0 : 1;
+      final lowB = sb <= 5 ? 0 : 1;
+      return lowA.compareTo(lowB);
+    });
+
     return Column(
       children: [
         Padding(
@@ -2793,6 +2808,53 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
             ),
           ),
         ),
+        if (_lowStockItems.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFFDE68A)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFD97706)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${_lowStockItems.length} low stock items pinned at top',
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFFB45309),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  GestureDetector(
+                    onTap: () => _openToolSheet('📱 WhatsApp Reorder PO', _buildReorderTab()),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD97706),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        'Reorder PO',
+                        style: GoogleFonts.inter(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         Expanded(
           child: filtered.isEmpty
               ? SingleChildScrollView(
@@ -2996,9 +3058,9 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
                             const Icon(Icons.edit_note_rounded, size: 14, color: Colors.blue),
                             const SizedBox(width: 2),
                             Text(
-                              'Edit Rates',
+                              '₹ Edit',
                               style: GoogleFonts.inter(
-                                fontSize: 10,
+                                fontSize: 10.5,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.blue.shade800,
                               ),
@@ -3299,53 +3361,56 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
     );
   }
 
-  Future<void> _shareVendorOrderWhatsApp(Map<String, dynamic> ord) async {
-    final orderId = ord['orderId']?.toString() ?? '';
-    final readableId = ord['readableId']?.toString() ?? (orderId.length > 6 ? orderId.substring(0, 6) : orderId);
-    final items = (ord['items'] as List<dynamic>?) ?? [];
-    final totalVal = (ord['totalVendorValue'] as num?)?.toDouble() ?? 0.0;
-    final status = (ord['status'] ?? 'PENDING').toString();
-    final vendorName = _vendorProfile?['name'] ?? 'Supplier';
-
-    final buffer = StringBuffer();
-    buffer.writeln('📦 *VENDOR DISPATCH SLIP - FASTMINUTE*');
-    buffer.writeln('Order: *#$readableId* (${status.toUpperCase()})');
-    buffer.writeln('Supplier: *$vendorName*');
-    buffer.writeln('Generated: ${DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.now())}\n');
-    buffer.writeln('*Products to Dispatch / Pack:*');
-
-    int idx = 1;
-    for (final it in items) {
-      final name = it['name'] ?? 'Product';
-      final qty = (it['quantity'] as num?)?.toInt() ?? 1;
-      final weight = OrderItemHelper.resolveWeightOrVariant(it, name);
-      final weightLabel = weight.isNotEmpty ? ' [$weight]' : '';
-      final cost = OrderItemHelper.resolveCostPrice(it);
-      final itemTotal = (it['totalCost'] as num?)?.toDouble() ?? (cost * qty);
-      final rateStr = cost > 0 ? '@ ₹${cost.toStringAsFixed(0)} = ₹${itemTotal.toStringAsFixed(0)}' : '@ Cost Not Mentioned';
-      buffer.writeln('$idx. *$name$weightLabel* x *$qty* ($rateStr)');
-      idx++;
-    }
-
-    buffer.writeln('\n*Total Supplier Supply Value: ₹${totalVal.toStringAsFixed(0)}*');
-    buffer.writeln('Dark Store FastMinute Hub · Please ensure accurate weight & packing.');
-
-    final url = Uri.parse('whatsapp://send?text=${Uri.encodeComponent(buffer.toString())}');
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url);
-    } else {
-      Clipboard.setData(ClipboardData(text: buffer.toString()));
+  Future<void> _markOrderPacked(Map<String, dynamic> ord) async {
+    final orderId = ord['orderId']?.toString() ?? ord['id']?.toString() ?? '';
+    if (orderId.isEmpty) return;
+    HapticFeedback.mediumImpact();
+    setState(() {
+      ord['status'] = 'PACKED';
+    });
+    try {
+      await ref.read(dioProvider).patch(
+        '/api/orders/$orderId',
+        data: {'status': 'PACKED'},
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Dispatch slip copied to clipboard!'), backgroundColor: brandGreen),
+          SnackBar(
+            content: Text(
+              'Order #${ord['readableId'] ?? orderId} marked PACKED!',
+              style: GoogleFonts.inter(fontWeight: FontWeight.w700),
+            ),
+            backgroundColor: brandGreen,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to mark packed: $e'),
+            backgroundColor: primaryRed,
+            behavior: SnackBarBehavior.floating,
+          ),
         );
       }
     }
   }
 
-  // ── Tab 0: Live Orders (Restaurant / Kitchen KDS style) ──
+  // ── Tab 0: Live Orders & Packed (2 Sub-Tabs) ──
   Widget _buildLiveOrdersTab() {
-    final activeOrders = _liveOrders.where((ord) {
+    final liveList = _liveOrders.where((o) {
+      final st = (o['status'] ?? 'PENDING').toString().toUpperCase();
+      return st != 'PACKED' && st != 'SHIPPED' && st != 'DELIVERED' && st != 'CANCELLED';
+    }).toList();
+    final packedList = _liveOrders.where((o) {
+      final st = (o['status'] ?? 'PENDING').toString().toUpperCase();
+      return st == 'PACKED' || st == 'SHIPPED' || st == 'DELIVERED';
+    }).toList();
+
+    final sourceList = _liveOrdersSubTab == 'LIVE' ? liveList : packedList;
+    final activeOrders = sourceList.where((ord) {
       if (_searchQuery.isEmpty) return true;
       final readableId = (ord['readableId'] ?? ord['orderId'] ?? '').toString().toLowerCase();
       final status = (ord['status'] ?? '').toString().toLowerCase();
@@ -3354,79 +3419,62 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
       return readableId.contains(_searchQuery) || status.contains(_searchQuery) || matchesItem;
     }).toList();
 
-    final nonDeliveredCount = _liveOrders.where((o) => o['status'] != 'DELIVERED').length;
-    final totalVendorPendingVal = _liveOrders
-        .where((o) => o['status'] != 'DELIVERED')
-        .fold<double>(0.0, (sum, o) => sum + ((o['totalVendorValue'] as num?)?.toDouble() ?? 0.0));
-
     return Column(
       children: [
-        // Live Header Summary Strip
+        // 2 Sub-Tabs: Live Orders vs Packed
         Container(
-          margin: const EdgeInsets.fromLTRB(14, 4, 14, 8),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          margin: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+          padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            color: const Color(0xFFE2E8F0),
+            borderRadius: BorderRadius.circular(11),
           ),
           child: Row(
             children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: brandGreen,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  'Live Store Dispatch Queue',
-                  style: GoogleFonts.outfit(fontSize: 13.5, fontWeight: FontWeight.w800, color: slateDark),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-                decoration: BoxDecoration(
-                  color: nonDeliveredCount > 0 ? const Color(0xFFFEE2E2) : const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '$nonDeliveredCount Active',
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: nonDeliveredCount > 0 ? primaryRed : slateMuted,
+                child: GestureDetector(
+                  onTap: () => setState(() => _liveOrdersSubTab = 'LIVE'),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color: _liveOrdersSubTab == 'LIVE' ? Colors.white : Colors.transparent,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                      child: Text(
+                        '🔔 Live Orders (${liveList.length})',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: _liveOrdersSubTab == 'LIVE' ? FontWeight.w800 : FontWeight.w600,
+                          color: _liveOrdersSubTab == 'LIVE' ? slateDark : slateMuted,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-              if (totalVendorPendingVal > 0) ...[
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFBBF7D0)),
-                  ),
-                  child: Text(
-                    '₹${totalVendorPendingVal.toStringAsFixed(0)} Due',
-                    style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w800, color: const Color(0xFF15803D)),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => setState(() => _liveOrdersSubTab = 'PACKED'),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color: _liveOrdersSubTab == 'PACKED' ? Colors.white : Colors.transparent,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                      child: Text(
+                        '📦 Packed (${packedList.length})',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: _liveOrdersSubTab == 'PACKED' ? FontWeight.w800 : FontWeight.w600,
+                          color: _liveOrdersSubTab == 'PACKED' ? slateDark : slateMuted,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ],
+              ),
             ],
           ),
         ),
@@ -3486,7 +3534,6 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
                           final isDelivered = ord['isDelivered'] == true || status == 'DELIVERED';
                           final totalVal = (ord['totalVendorValue'] as num?)?.toDouble() ?? 0.0;
                           final items = (ord['items'] as List<dynamic>?) ?? [];
-                          final createdAt = ord['createdAt']?.toString() ?? '';
 
                           Color statusBg;
                           Color statusFg;
@@ -3507,23 +3554,6 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
                             statusBg = const Color(0xFFF3E8FF);
                             statusFg = const Color(0xFF7E22CE);
                             statusIcon = Icons.info_outline_rounded;
-                          }
-
-                          String timeFormatted = '';
-                          if (createdAt.isNotEmpty) {
-                            final dt = DateTime.tryParse(createdAt);
-                            if (dt != null) {
-                              final diff = DateTime.now().difference(dt.toLocal());
-                              if (diff.inMinutes < 1) {
-                                timeFormatted = 'Just now';
-                              } else if (diff.inMinutes < 60) {
-                                timeFormatted = '${diff.inMinutes}m ago';
-                              } else if (diff.inHours < 24) {
-                                timeFormatted = '${diff.inHours}h ago';
-                              } else {
-                                timeFormatted = DateFormat('dd MMM, hh:mm a').format(dt.toLocal());
-                              }
-                            }
                           }
 
                           return Container(
@@ -3570,19 +3600,23 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      if (timeFormatted.isNotEmpty)
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(Icons.access_time_rounded, size: 12, color: slateMuted),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              timeFormatted,
-                                              style: GoogleFonts.inter(fontSize: 11, color: slateMuted, fontWeight: FontWeight.w600),
-                                            ),
-                                          ],
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFEFF6FF),
+                                          borderRadius: BorderRadius.circular(7),
+                                          border: Border.all(color: const Color(0xFFBFDBFE)),
                                         ),
+                                        child: Text(
+                                          '${items.fold<int>(0, (s, it) => s + ((it['quantity'] as num?)?.toInt() ?? 1))} UNITS • ${items.length} ITEMS',
+                                          style: GoogleFonts.inter(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: const Color(0xFF1D4ED8),
+                                          ),
+                                        ),
+                                      ),
                                       const Spacer(),
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -3611,127 +3645,215 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
                                   ),
                                 ),
 
-                                // Items List (Prominent Quantities & Pack Sizes)
+                                // Items List (Packing Station / View Cart Style)
                                 Padding(
-                                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
                                   child: Column(
-                                    children: items.map((it) {
+                                    children: items.asMap().entries.map((entry) {
+                                      final itemIdx = entry.key;
+                                      final it = entry.value;
                                       final name = (it['name'] ?? 'Product').toString();
                                       final qty = (it['quantity'] as num?)?.toInt() ?? 1;
                                       final cost = OrderItemHelper.resolveCostPrice(it);
                                       final itemTotal = (it['totalCost'] as num?)?.toDouble() ?? (cost * qty);
                                       final imgUrl = _resolveImgUrl(it['imageUrl']);
                                       final weightVariant = OrderItemHelper.resolveWeightOrVariant(it, name);
+                                      final pickKey = '${ord['orderId'] ?? ord['id']}_$itemIdx';
+                                      final isPicked = _pickedVendorItems.contains(pickKey);
 
-                                      return Padding(
-                                        padding: const EdgeInsets.only(bottom: 10),
-                                        child: Row(
-                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                          children: [
-                                            // Prominent Quantity Box
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFFEF2F2),
-                                                borderRadius: BorderRadius.circular(10),
-                                                border: Border.all(color: const Color(0xFFFECACA), width: 1.2),
-                                              ),
-                                              child: Text(
-                                                '${qty}x',
-                                                style: GoogleFonts.inter(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w900,
-                                                  color: primaryRed,
+                                      return GestureDetector(
+                                        onTap: () {
+                                          HapticFeedback.selectionClick();
+                                          setState(() {
+                                            if (isPicked) {
+                                              _pickedVendorItems.remove(pickKey);
+                                            } else {
+                                              _pickedVendorItems.add(pickKey);
+                                            }
+                                          });
+                                        },
+                                        child: Container(
+                                          margin: const EdgeInsets.only(bottom: 8),
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                                          decoration: BoxDecoration(
+                                            color: isPicked ? const Color(0xFFF0FDF4) : Colors.white,
+                                            borderRadius: BorderRadius.circular(13),
+                                            border: Border.all(
+                                              color: isPicked
+                                                  ? const Color(0xFF86EFAC)
+                                                  : (qty > 1 ? const Color(0xFFFED7AA) : const Color(0xFFE2E8F0)),
+                                              width: qty > 1 ? 1.3 : 1.0,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                            children: [
+                                              // Pick Checkbox
+                                              SizedBox(
+                                                width: 22,
+                                                height: 22,
+                                                child: Checkbox(
+                                                  value: isPicked,
+                                                  activeColor: brandGreen,
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                  onChanged: (_) {
+                                                    HapticFeedback.selectionClick();
+                                                    setState(() {
+                                                      if (isPicked) {
+                                                        _pickedVendorItems.remove(pickKey);
+                                                      } else {
+                                                        _pickedVendorItems.add(pickKey);
+                                                      }
+                                                    });
+                                                  },
                                                 ),
                                               ),
-                                            ),
-                                            const SizedBox(width: 10),
+                                              const SizedBox(width: 8),
 
-                                            // Product Image
-                                            ClipRRect(
-                                              borderRadius: BorderRadius.circular(10),
-                                              child: Container(
-                                                width: 44,
-                                                height: 44,
-                                                decoration: BoxDecoration(
-                                                  color: const Color(0xFFF8FAFC),
-                                                  borderRadius: BorderRadius.circular(10),
-                                                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                                                ),
-                                                child: imgUrl.isNotEmpty
-                                                    ? CachedNetworkImage(
-                                                        imageUrl: imgUrl,
-                                                        fit: BoxFit.contain,
-                                                        errorWidget: (_, __, ___) => const Icon(Icons.image_not_supported_rounded, size: 18, color: slateMuted),
-                                                      )
-                                                    : const Icon(Icons.shopping_bag_outlined, size: 20, color: slateMuted),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 10),
-
-                                            // Title and Pack Size
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    name,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 13,
-                                                      fontWeight: FontWeight.w800,
-                                                      color: slateDark,
-                                                    ),
-                                                    maxLines: 2,
-                                                    overflow: TextOverflow.ellipsis,
+                                              // Product Image
+                                              ClipRRect(
+                                                borderRadius: BorderRadius.circular(9),
+                                                child: Container(
+                                                  width: 40,
+                                                  height: 40,
+                                                  decoration: BoxDecoration(
+                                                    color: const Color(0xFFF8FAFC),
+                                                    borderRadius: BorderRadius.circular(9),
+                                                    border: Border.all(color: const Color(0xFFE2E8F0)),
                                                   ),
-                                                  const SizedBox(height: 3),
-                                                    Row(
-                                                      children: [
-                                                        if (weightVariant.isNotEmpty) ...[
-                                                          OrderItemHelper.buildWeightBadge(context, weightVariant),
-                                                          const SizedBox(width: 6),
-                                                        ],
-                                                        cost > 0
-                                                            ? Text(
-                                                                '@ ₹${cost.toStringAsFixed(0)}',
-                                                                style: GoogleFonts.inter(fontSize: 11, color: slateMuted, fontWeight: FontWeight.w600),
-                                                              )
-                                                            : Container(
-                                                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                                                decoration: BoxDecoration(
-                                                                  color: const Color(0xFFFEF3C7),
-                                                                  borderRadius: BorderRadius.circular(4),
-                                                                ),
-                                                                child: Text(
-                                                                  'Not Mentioned',
-                                                                  style: GoogleFonts.inter(fontSize: 9.5, fontWeight: FontWeight.w800, color: const Color(0xFFB45309)),
-                                                                ),
-                                                              ),
-                                                      ],
+                                                  child: imgUrl.isNotEmpty
+                                                      ? CachedNetworkImage(
+                                                          imageUrl: imgUrl,
+                                                          fit: BoxFit.contain,
+                                                          errorWidget: (_, __, ___) => const Icon(Icons.image_not_supported_rounded, size: 17, color: slateMuted),
+                                                        )
+                                                      : const Icon(Icons.shopping_bag_outlined, size: 18, color: slateMuted),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 9),
+
+                                              // Prominent Quantity Box (3x QTY / 1x)
+                                              Container(
+                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: qty > 1 ? 4 : 5),
+                                                decoration: BoxDecoration(
+                                                  color: qty > 1 ? const Color(0xFFFFF7ED) : const Color(0xFFF8FAFC),
+                                                  borderRadius: BorderRadius.circular(9),
+                                                  border: Border.all(
+                                                    color: qty > 1 ? const Color(0xFFEA580C) : const Color(0xFFCBD5E1),
+                                                    width: 1.2,
+                                                  ),
+                                                ),
+                                                child: Column(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Text(
+                                                      '${qty}x',
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 13,
+                                                        fontWeight: FontWeight.w900,
+                                                        color: qty > 1 ? const Color(0xFFC2410C) : slateDark,
+                                                        height: 1.1,
+                                                      ),
                                                     ),
+                                                    if (qty > 1)
+                                                      Text(
+                                                        'QTY',
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 8,
+                                                          fontWeight: FontWeight.w900,
+                                                          color: const Color(0xFFC2410C),
+                                                          height: 1.0,
+                                                        ),
+                                                      ),
                                                   ],
                                                 ),
                                               ),
+                                              const SizedBox(width: 9),
+
+                                              // Title, PICK X PIECES & Weight Badge
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      name,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 12.5,
+                                                        fontWeight: FontWeight.w800,
+                                                        color: slateDark,
+                                                        decoration: isPicked ? TextDecoration.lineThrough : null,
+                                                      ),
+                                                      maxLines: 2,
+                                                      overflow: TextOverflow.ellipsis,
+                                                    ),
+                                                    const SizedBox(height: 4),
+                                                    Wrap(
+                                                      spacing: 5,
+                                                      runSpacing: 3,
+                                                      crossAxisAlignment: WrapCrossAlignment.center,
+                                                      children: [
+                                                        if (qty > 1)
+                                                          Container(
+                                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                                            decoration: BoxDecoration(
+                                                              color: const Color(0xFFFFF7ED),
+                                                              borderRadius: BorderRadius.circular(5),
+                                                              border: Border.all(color: const Color(0xFFFED7AA)),
+                                                            ),
+                                                            child: Text(
+                                                              '⚠ PICK $qty PIECES',
+                                                              style: GoogleFonts.inter(
+                                                                fontSize: 8.5,
+                                                                fontWeight: FontWeight.w900,
+                                                                color: const Color(0xFFC2410C),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        if (weightVariant.isNotEmpty)
+                                                          OrderItemHelper.buildWeightBadge(context, weightVariant),
+                                                      ],
+                                                    ),
+                                                    if (cost > 0) ...[
+                                                      const SizedBox(height: 3),
+                                                      Text(
+                                                        '₹${cost.toStringAsFixed(0)} each',
+                                                        style: GoogleFonts.inter(fontSize: 10, color: slateMuted, fontWeight: FontWeight.w600),
+                                                      ),
+                                                    ],
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
 
                                               // Total Cost
                                               cost > 0
-                                                  ? Text(
-                                                      '₹${itemTotal.toStringAsFixed(0)}',
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 14,
-                                                        fontWeight: FontWeight.w900,
-                                                        color: slateDark,
+                                                  ? Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                                                      decoration: BoxDecoration(
+                                                        color: const Color(0xFFF8FAFC),
+                                                        borderRadius: BorderRadius.circular(7),
+                                                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                                                      ),
+                                                      child: Text(
+                                                        '₹${itemTotal.toStringAsFixed(0)}',
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 12.5,
+                                                          fontWeight: FontWeight.w900,
+                                                          color: slateDark,
+                                                        ),
                                                       ),
                                                     )
                                                   : Text(
-                                                      'Not Mentioned',
+                                                      'N/A',
                                                       style: GoogleFonts.inter(
-                                                        fontSize: 11,
+                                                        fontSize: 10.5,
                                                         fontWeight: FontWeight.w800,
                                                         color: const Color(0xFFB45309),
                                                       ),
                                                     ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       );
                                     }).toList(),
@@ -3763,32 +3885,34 @@ class _VendorConsoleScreenState extends ConsumerState<VendorConsoleScreen> with 
                                         ],
                                       ),
                                       const Spacer(),
-                                      Bounceable(
-                                        onTap: () => _shareVendorOrderWhatsApp(ord),
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFFF0FDF4),
-                                            borderRadius: BorderRadius.circular(12),
-                                            border: Border.all(color: const Color(0xFFBBF7D0)),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const Icon(Icons.share_rounded, size: 14, color: Color(0xFF16A34A)),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                'Dispatch Slip',
-                                                style: GoogleFonts.inter(
-                                                  fontSize: 11.5,
-                                                  fontWeight: FontWeight.w800,
-                                                  color: const Color(0xFF15803D),
+                                      if ((ord['status'] ?? '').toString().toUpperCase() != 'PACKED' &&
+                                          (ord['status'] ?? '').toString().toUpperCase() != 'SHIPPED' &&
+                                          (ord['status'] ?? '').toString().toUpperCase() != 'DELIVERED')
+                                        Bounceable(
+                                          onTap: () => _markOrderPacked(ord),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                            decoration: BoxDecoration(
+                                              color: slateDark,
+                                              borderRadius: BorderRadius.circular(10),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(Icons.check_circle_outline_rounded, size: 15, color: Colors.white),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  'Mark Packed',
+                                                  style: GoogleFonts.inter(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: Colors.white,
+                                                  ),
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                      ),
                                     ],
                                   ),
                                 ),

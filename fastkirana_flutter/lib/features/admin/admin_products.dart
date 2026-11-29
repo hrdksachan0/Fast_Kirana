@@ -870,36 +870,72 @@ class _AdminProductsScreenState extends ConsumerState<AdminProductsScreen> {
                         builder: (context) {
                           final effectivePrice = variants.isNotEmpty ? variants.first.price : p.price;
                           final effectiveMrp = variants.isNotEmpty ? variants.first.mrp : p.mrp;
+                          final effectiveCp = variants.isNotEmpty ? variants.first.costPrice : p.costPrice;
+                          final margin = effectivePrice - effectiveCp;
+                          final marginPct = effectivePrice > 0 ? (margin / effectivePrice * 100) : 0.0;
 
                           return Row(
                             children: [
                               Expanded(
-                                child: Row(
+                                child: Wrap(
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 5,
+                                  runSpacing: 3,
                                   children: [
-                                    Flexible(
-                                      child: Text(
-                                        '₹${effectivePrice.toInt()}',
+                                    Text(
+                                      '₹${effectivePrice.toInt()}',
+                                      style: GoogleFonts.inter(
+                                        fontSize: Responsive.scaledFontSize(context, 14),
+                                        fontWeight: FontWeight.w900,
+                                        color: AppDesignSystem.slate900,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    if (effectiveMrp > effectivePrice)
+                                      Text(
+                                        '₹${effectiveMrp.toInt()}',
                                         style: GoogleFonts.inter(
-                                          fontSize: Responsive.scaledFontSize(context, 14),
-                                          fontWeight: FontWeight.w900,
-                                          color: AppDesignSystem.slate900,
+                                          fontSize: Responsive.scaledFontSize(context, 11),
+                                          color: AppDesignSystem.slate400,
+                                          decoration: TextDecoration.lineThrough,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
-                                    ),
-                                    if (effectiveMrp > effectivePrice) ...[
-                                      const SizedBox(width: 6),
-                                      Flexible(
+                                    if (!isRestaurant && effectiveCp > 0) ...[
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                        decoration: BoxDecoration(
+                                          color: AppDesignSystem.blue50,
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
                                         child: Text(
-                                          '₹${effectiveMrp.toInt()}',
+                                          'CP ₹${effectiveCp.toInt()}',
                                           style: GoogleFonts.inter(
-                                            fontSize: Responsive.scaledFontSize(context, 11),
-                                            color: AppDesignSystem.slate400,
-                                            decoration: TextDecoration.lineThrough,
+                                            fontSize: Responsive.scaledFontSize(context, 9.5),
+                                            fontWeight: FontWeight.w700,
+                                            color: AppDesignSystem.blue700,
                                           ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                        decoration: BoxDecoration(
+                                          color: margin >= 0
+                                              ? const Color(0xFFDCFCE7)
+                                              : const Color(0xFFFEE2E2),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: Text(
+                                          '${margin >= 0 ? '+' : ''}₹${margin.toInt()} (${marginPct.toStringAsFixed(0)}%)',
+                                          style: GoogleFonts.inter(
+                                            fontSize: Responsive.scaledFontSize(context, 9),
+                                            fontWeight: FontWeight.w800,
+                                            color: margin >= 0
+                                                ? AppDesignSystem.green600
+                                                : AppDesignSystem.red600,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -1127,33 +1163,39 @@ class _VariantEditItem {
   final TextEditingController nameController;
   final TextEditingController priceController;
   final TextEditingController mrpController;
+  final TextEditingController costPriceController;
   final TextEditingController stockController;
 
   _VariantEditItem({
     required String name,
     required double price,
     required double mrp,
+    double costPrice = 0.0,
     required int stock,
   })  : nameController = TextEditingController(text: name),
         priceController = TextEditingController(text: price.toInt().toString()),
         mrpController = TextEditingController(text: mrp.toInt().toString()),
+        costPriceController = TextEditingController(text: costPrice > 0 ? costPrice.toInt().toString() : ''),
         stockController = TextEditingController(text: stock.toString());
 
   void dispose() {
     nameController.dispose();
     priceController.dispose();
     mrpController.dispose();
+    costPriceController.dispose();
     stockController.dispose();
   }
 
   Map<String, dynamic> toJson() {
     final p = double.tryParse(priceController.text.trim()) ?? 0.0;
     final m = double.tryParse(mrpController.text.trim()) ?? p;
+    final cp = double.tryParse(costPriceController.text.trim()) ?? 0.0;
     final s = int.tryParse(stockController.text.trim()) ?? 999;
     return {
       'name': nameController.text.trim(),
       'price': p,
       'mrp': m > p ? m : p,
+      if (cp > 0) 'costPrice': cp,
       'stock': s,
     };
   }
@@ -1164,6 +1206,7 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
   late TextEditingController _unitController;
   late TextEditingController _priceController;
   late TextEditingController _mrpController;
+  late TextEditingController _costPriceController;
   late TextEditingController _stockController;
   late TextEditingController _tagsController;
   late bool _isAvailable;
@@ -1176,6 +1219,10 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
 
   static const Color primaryRed = AppDesignSystem.primary;
 
+  void _onPriceChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1184,6 +1231,7 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
     _unitController = TextEditingController(text: p.unit);
     _priceController = TextEditingController(text: p.price.toInt().toString());
     _mrpController = TextEditingController(text: p.mrp.toInt().toString());
+    _costPriceController = TextEditingController(text: p.costPrice > 0 ? p.costPrice.toInt().toString() : '');
     _stockController = TextEditingController(text: p.stock.toString());
     _tagsController = TextEditingController(text: p.tags.join(', '));
     _isAvailable = p.isAvailable;
@@ -1191,12 +1239,16 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
     _isBestSeller = p.isBestSeller;
     _isTopPick = p.isTopPick;
 
+    _priceController.addListener(_onPriceChanged);
+    _costPriceController.addListener(_onPriceChanged);
+
     // Initialize existing variants
     for (final v in p.parsedVariants) {
       _variantItems.add(_VariantEditItem(
         name: v.name,
         price: v.price,
         mrp: v.mrp,
+        costPrice: v.costPrice,
         stock: v.stock,
       ));
     }
@@ -1204,10 +1256,13 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
 
   @override
   void dispose() {
+    _priceController.removeListener(_onPriceChanged);
+    _costPriceController.removeListener(_onPriceChanged);
     _nameController.dispose();
     _unitController.dispose();
     _priceController.dispose();
     _mrpController.dispose();
+    _costPriceController.dispose();
     _stockController.dispose();
     _tagsController.dispose();
     for (final item in _variantItems) {
@@ -1223,6 +1278,7 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
         name: '${_variantItems.length + 1} Pack',
         price: double.tryParse(_priceController.text.trim()) ?? 0.0,
         mrp: double.tryParse(_mrpController.text.trim()) ?? 0.0,
+        costPrice: double.tryParse(_costPriceController.text.trim()) ?? 0.0,
         stock: int.tryParse(_stockController.text.trim()) ?? 100,
       ));
     });
@@ -1292,6 +1348,7 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
 
     final price = double.tryParse(_priceController.text.trim()) ?? 0.0;
     final mrp = double.tryParse(_mrpController.text.trim()) ?? price;
+    final costPrice = double.tryParse(_costPriceController.text.trim()) ?? 0.0;
     final stock = int.tryParse(_stockController.text.trim()) ?? 0;
     final unit = _unitController.text.trim().isNotEmpty ? _unitController.text.trim() : '1 unit';
     final tagsList = _tagsController.text
@@ -1312,6 +1369,7 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
         'unit': unit,
         'price': price,
         'mrp': mrp > price ? mrp : price,
+        'costPrice': costPrice,
         'stock': stock,
         'isAvailable': _isAvailable,
         'storeId': currentHub.id,
@@ -1337,6 +1395,7 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
               'unit': unit,
               'price': price,
               'mrp': mrp > price ? mrp : price,
+              'costPrice': costPrice,
               'tags': tagsList,
               'variants': variantsJson.isNotEmpty ? variantsJson : null,
               'updatedAt': DateTime.now().toIso8601String(),
@@ -1609,7 +1668,21 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
                           icon: Icons.tag_rounded,
                         ),
                       ),
-                      if (!isRestaurant) ...[
+                    ],
+                  ),
+                  if (!isRestaurant) ...[
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildTextField(
+                            label: 'Cost Price / CP (₹)',
+                            controller: _costPriceController,
+                            hint: 'e.g. 210',
+                            keyboardType: TextInputType.number,
+                            icon: Icons.account_balance_wallet_outlined,
+                          ),
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: _buildTextField(
@@ -1621,8 +1694,89 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
                           ),
                         ),
                       ],
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 10),
+                    Builder(
+                      builder: (context) {
+                        final sp = double.tryParse(_priceController.text.trim()) ?? 0.0;
+                        final cp = double.tryParse(_costPriceController.text.trim()) ?? 0.0;
+                        if (cp <= 0) {
+                          return Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                            decoration: BoxDecoration(
+                              color: AppDesignSystem.slate100,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppDesignSystem.slate200),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.info_outline_rounded, size: 16, color: AppDesignSystem.slate500),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Enter Cost Price (CP) to see live profit margin per unit',
+                                    style: GoogleFonts.inter(
+                                      fontSize: Responsive.scaledFontSize(context, 11),
+                                      fontWeight: FontWeight.w600,
+                                      color: AppDesignSystem.slate600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                        final margin = sp - cp;
+                        final marginPct = sp > 0 ? (margin / sp * 100) : 0.0;
+                        final isProfit = margin >= 0;
+                        return Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: isProfit ? const Color(0xFFF0FDF4) : const Color(0xFFFEF2F2),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isProfit ? const Color(0xFFBBF7D0) : const Color(0xFFFECACA),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                isProfit ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+                                size: 20,
+                                color: isProfit ? AppDesignSystem.green600 : AppDesignSystem.red600,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      isProfit
+                                          ? 'Margin: ₹${margin.toStringAsFixed(margin % 1 == 0 ? 0 : 1)} (${marginPct.toStringAsFixed(1)}%)'
+                                          : 'Loss: -₹${margin.abs().toStringAsFixed(margin % 1 == 0 ? 0 : 1)} (${marginPct.toStringAsFixed(1)}%)',
+                                      style: GoogleFonts.inter(
+                                        fontSize: Responsive.scaledFontSize(context, 13),
+                                        fontWeight: FontWeight.w900,
+                                        color: isProfit ? AppDesignSystem.green600 : AppDesignSystem.red600,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Live calculation • SP ₹${sp.toInt()} − CP ₹${cp.toInt()} per unit',
+                                      style: GoogleFonts.inter(
+                                        fontSize: Responsive.scaledFontSize(context, 10),
+                                        fontWeight: FontWeight.w600,
+                                        color: AppDesignSystem.slate500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ],
 
                   const SizedBox(height: 20),
 
@@ -1815,7 +1969,7 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
                                       hint: '100',
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: 6),
                                   Expanded(
                                     child: _buildMiniInput(
                                       label: 'MRP (₹)',
@@ -1824,7 +1978,15 @@ class _ProductEditBottomSheetState extends ConsumerState<_ProductEditBottomSheet
                                     ),
                                   ),
                                   if (!isRestaurant) ...[
-                                    const SizedBox(width: 8),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: _buildMiniInput(
+                                        label: 'CP (₹)',
+                                        controller: v.costPriceController,
+                                        hint: '85',
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
                                     Expanded(
                                       child: _buildMiniInput(
                                         label: 'Stock',
