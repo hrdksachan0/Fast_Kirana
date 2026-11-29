@@ -3,7 +3,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import or_, and_, func
+from sqlalchemy import or_, and_, func, delete
 import bcrypt
 import re
 from pydantic import BaseModel, EmailStr, Field
@@ -734,6 +734,7 @@ async def login(
     role_val = user.role.value if hasattr(user.role, "value") else str(user.role)
     # Mandatory 2FA OTP enforcement for ADMIN / SUPER_ADMIN password logins
     if role_val.upper() in ("ADMIN", "SUPER_ADMIN") and os.getenv("ADMIN_2FA_ENABLED", "true").lower() != "false":
+        from models import OtpToken
         two_fa_key = f"2fa:{user.id}"
         entered_2fa = (body.twoFactorOtp or "").strip()
         if not entered_2fa:
