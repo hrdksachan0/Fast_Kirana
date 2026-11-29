@@ -745,16 +745,62 @@ async def login(
             ))
             await db.commit()
 
-            # Send 2FA OTP to personal WhatsApp (never shared store phone 8112849854; fallback to Super Admin +917054470303)
+            requested_channel = (getattr(body, "twoFactorChannel", None) or "email").strip().lower()
+            raw_user_email = (user.email or "").strip().lower()
+            is_internal_email = (
+                not raw_user_email
+                or raw_user_email.endswith("@fastkirana.com")
+                or raw_user_email.endswith("@fastkirana.in")
+                or raw_user_email.endswith("@users.fastkirana.in")
+            )
+            target_email = raw_user_email if (not is_internal_email and "@" in raw_user_email) else "yuvrajyadavgtm26@gmail.com"
             user_phone_digits = re.sub(r"\D", "", user.phone or "")[-10:]
             target_phone = f"+91{user_phone_digits}" if (len(user_phone_digits) == 10 and user_phone_digits != "8112849854") else "+917054470303"
-            await send_whatsapp_otp(target_phone, otp_2fa)
-            channel_label = f"+91 ******{target_phone[-4:]}"
+
+            async def _send_2fa_email(to_addr: str, code: str) -> bool:
+                resend_key = os.getenv("RESEND_API_KEY", "").strip().strip('"').strip("'")
+                if not resend_key:
+                    return False
+                from_addr = os.getenv("EMAIL_FROM", "").strip().strip('"').strip("'") or "FastMinute <onboarding@resend.dev>"
+                if any(d in from_addr for d in ("@gmail.com", "@yahoo.com", "@outlook.com")):
+                    from_addr = "onboarding@resend.dev"
+                try:
+                    import httpx
+                    async with httpx.AsyncClient(timeout=8.0) as client:
+                        r = await client.post(
+                            "https://api.resend.com/emails",
+                            headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json"},
+                            json={
+                                "from": from_addr,
+                                "to": to_addr,
+                                "subject": f"{code} is your FastMinute Admin 2FA code",
+                                "html": f"<p>Your FastMinute Admin 2FA verification code is <strong style='font-size:20px;letter-spacing:4px'>{code}</strong>. Valid for 5 minutes.</p>",
+                            },
+                        )
+                        return 200 <= r.status_code < 300
+                except Exception as email_err:
+                    logger.warning(f"[AUTH] 2FA email send failed: {email_err}")
+                    return False
+
+            channel_label = ""
+            if requested_channel == "whatsapp":
+                await send_whatsapp_otp(target_phone, otp_2fa)
+                channel_label = f"+91 ******{target_phone[-4:]}"
+            else:
+                email_ok = await _send_2fa_email(target_email, otp_2fa)
+                if email_ok:
+                    local_p, dom_p = target_email.split("@", 1)
+                    channel_label = f"{local_p[:2]}***@{dom_p}"
+                else:
+                    await send_whatsapp_otp(target_phone, otp_2fa)
+                    channel_label = f"+91 ******{target_phone[-4:]}"
+
             from fastapi.responses import JSONResponse
             return JSONResponse(
                 status_code=202,
                 content={
                     "requires2FA": True,
+                    "channel": "whatsapp" if requested_channel == "whatsapp" else "email",
                     "channelLabel": channel_label,
                     "message": f"2FA verification code sent to {channel_label}",
                 },
@@ -889,6 +935,18 @@ async def refresh_token(
         )
 
     user_info = extract_user_from_token(raw_token, verify_exp=True)
+    was_expired = False
+    if not user_info:
+        # Allow refreshing cryptographically valid customer tokens that expired within 30 days
+        # (e.g. 1-hour Supabase Auth JWTs on existing mobile APKs)
+        unexpired_sig = extract_user_from_token(raw_token, verify_exp=False)
+        if unexpired_sig and unexpired_sig.get("id"):
+            exp_val = unexpired_sig.get("exp")
+            now_ts = datetime.now(timezone.utc).timestamp()
+            if exp_val is None or float(exp_val) >= (now_ts - 30 * 86400):
+                user_info = unexpired_sig
+                was_expired = True
+
     if not user_info or not user_info.get("id"):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -906,6 +964,25 @@ async def refresh_token(
     user = res.scalars().first()
 
     if not user:
+        # Dual-Token Bridge: resolve public.users record via verified 10-digit phone for Supabase Auth tokens
+        raw_phone = str(user_info.get("phone") or "")
+        digits10 = re.sub(r"\D", "", raw_phone)[-10:] if raw_phone else ""
+        if len(digits10) == 10:
+            p_stmt = (
+                select(User)
+                .where(
+                    User.deletedAt.is_(None),
+                    or_(
+                        User.phone == digits10,
+                        User.phone == f"+91{digits10}",
+                        User.phone == f"91{digits10}",
+                    ),
+                )
+                .order_by(User.createdAt.asc())
+            )
+            user = (await db.execute(p_stmt)).scalars().first()
+
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User account no longer exists"
@@ -918,6 +995,11 @@ async def refresh_token(
         )
 
     role_val = user.role.value if hasattr(user.role, "value") else str(user.role)
+    if was_expired and role_val.upper() in ("ADMIN", "SUPER_ADMIN"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Admin session expired — please sign in again"
+        )
     is_supabase_otp = user_info.get("aud") == "authenticated"
     if role_val.upper() in ("ADMIN", "SUPER_ADMIN") and user.passwordHash and not is_supabase_otp:
         expected_pwd_ver = str(user.passwordHash)[-10:]

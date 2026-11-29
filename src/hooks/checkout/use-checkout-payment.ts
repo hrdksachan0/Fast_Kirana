@@ -280,6 +280,12 @@ export function useCheckoutPayment({
         navigateToTracking(targetOrderId)
       } else {
         setOverlayState(null)
+        if (res.status === 401) {
+          toast.error('Session expired — please sign in again to place your order.')
+          router.push('/login?callbackUrl=/checkout')
+          setIsPlacingOrder(false)
+          return
+        }
         toast.error(getApiErrorMessage(data, 'Failed to place order'))
         setIsPlacingOrder(false)
       }

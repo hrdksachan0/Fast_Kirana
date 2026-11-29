@@ -1611,6 +1611,24 @@ class CheckoutController extends StateNotifier<CheckoutState> {
       } else {
         state = state.copyWith(isPlacingOrder: false);
         if (context != null && context.mounted) {
+          final isAuthError = e is DioException &&
+              (e.response?.statusCode == 401 ||
+                  (e.response?.data?.toString().toLowerCase().contains('jwt') ?? false) ||
+                  (e.response?.data?.toString().toLowerCase().contains('unauthorized') ?? false));
+
+          if (isAuthError) {
+            await SecureStorage.write('auth_token', '');
+            if (context.mounted) {
+              AppToast.showError(
+                context,
+                'Session Expired',
+                subtitle: 'Please verify your mobile number to continue.',
+              );
+              Navigator.of(context).pushNamed('/login');
+            }
+            return;
+          }
+
           String errorMsg = 'Failed to place order. Please check your connection and try again.';
           if (e is DioException) {
             final serverErr = e.response?.data;

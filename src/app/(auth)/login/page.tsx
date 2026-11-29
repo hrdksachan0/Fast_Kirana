@@ -784,19 +784,49 @@ function LoginForm() {
               )}
             </Button>
 
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                setStep('PASSWORD')
-                setTwoFactorOtp('')
-                setErrors({})
-              }}
-              className="w-full text-xs text-text-muted"
-              disabled={isLoading}
-            >
-              ← Back to Password
-            </Button>
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  if (isLoading) return
+                  setIsLoading(true)
+                  try {
+                    const res = await fetch(`${apiUrl()}/api/auth/admin-2fa`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ email: email.toLowerCase().trim(), password, channel: 'whatsapp' }),
+                    })
+                    const d = await res.json().catch(() => ({}))
+                    if (res.ok && d.requires2FA) {
+                      setTwoFactorHint(d.channelLabel || 'your registered WhatsApp')
+                      toast.success(`2FA code sent on WhatsApp (${d.channelLabel || ''})`)
+                    } else {
+                      toast.error(d.error || 'Could not send 2FA code on WhatsApp')
+                    }
+                  } catch {
+                    toast.error('Network error sending WhatsApp 2FA code')
+                  } finally {
+                    setIsLoading(false)
+                  }
+                }}
+                className="text-xs font-bold text-primary hover:underline cursor-pointer"
+                disabled={isLoading}
+              >
+                Send code on WhatsApp instead
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStep('PASSWORD')
+                  setTwoFactorOtp('')
+                  setErrors({})
+                }}
+                className="text-xs font-medium text-text-muted hover:text-text-primary cursor-pointer"
+                disabled={isLoading}
+              >
+                ← Back to Password
+              </button>
+            </div>
           </form>
         )}
 

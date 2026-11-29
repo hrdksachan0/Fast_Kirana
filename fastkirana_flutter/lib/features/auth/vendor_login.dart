@@ -40,11 +40,14 @@ class _VendorLoginScreenState extends ConsumerState<VendorLoginScreen> {
   final _phoneController = TextEditingController();
   final _otpController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _twoFaOtpController = TextEditingController();
 
   bool _isOtpSent = false;
   bool _isLoading = false;
   late bool _usePasswordLogin;
   bool _obscurePassword = true;
+  bool _requires2fa = false;
+  String _twoFaHint = '';
   int _resendCooldown = 0;
   String? _errorMessage;
   String? _successMessage;
@@ -67,6 +70,7 @@ class _VendorLoginScreenState extends ConsumerState<VendorLoginScreen> {
     _phoneController.dispose();
     _otpController.dispose();
     _passwordController.dispose();
+    _twoFaOtpController.dispose();
     super.dispose();
   }
 
@@ -275,14 +279,26 @@ class _VendorLoginScreenState extends ConsumerState<VendorLoginScreen> {
     }
   }
 
-  Future<void> _handlePasswordLogin() async {
-    final rawPhone = _phoneController.text.replaceAll(RegExp(r'\D'), '').trim();
-    final phone = rawPhone.length > 10 ? rawPhone.substring(rawPhone.length - 10) : rawPhone;
+  Future<void> _handlePasswordLogin({String? twoFactorChannelOverride}) async {
+    final rawInput = _phoneController.text.trim();
+    final isEmailOrUsername = rawInput.contains('@') || RegExp(r'[a-zA-Z]').hasMatch(rawInput);
+    final digitsOnly = rawInput.replaceAll(RegExp(r'\D'), '');
+    final identifier = isEmailOrUsername
+        ? rawInput
+        : (digitsOnly.length > 10 ? digitsOnly.substring(digitsOnly.length - 10) : digitsOnly);
     final password = _passwordController.text;
 
-    if (phone.isEmpty || password.isEmpty) {
-      setState(() => _errorMessage = 'Please enter phone number and password');
+    if (identifier.isEmpty || password.isEmpty) {
+      setState(() => _errorMessage = 'Please enter email/phone and password');
       return;
+    }
+
+    if (_requires2fa && twoFactorChannelOverride == null) {
+      final otp = _twoFaOtpController.text.trim();
+      if (otp.length != 6) {
+        setState(() => _errorMessage = 'Please enter the 6-digit 2FA verification code');
+        return;
+      }
     }
 
     setState(() {
@@ -292,11 +308,28 @@ class _VendorLoginScreenState extends ConsumerState<VendorLoginScreen> {
 
     try {
       final dio = ref.read(dioProvider);
-      final res = await dio.post('/api/auth/login', data: {
-        'phone': phone,
-        'email': phone,
+      final payload = <String, dynamic>{
+        'email': identifier,
+        if (!isEmailOrUsername) 'phone': identifier,
         'password': password,
-      });
+        'twoFactorChannel': twoFactorChannelOverride ?? 'email',
+      };
+      if (_requires2fa && twoFactorChannelOverride == null) {
+        payload['twoFactorOtp'] = _twoFaOtpController.text.trim();
+      }
+
+      final res = await dio.post('/api/auth/login', data: payload);
+
+      if (res.statusCode == 202 || (res.data is Map && res.data['requires2FA'] == true)) {
+        if (!mounted) return;
+        setState(() {
+          _isLoading = false;
+          _requires2fa = true;
+          _twoFaHint = (res.data is Map ? res.data['channelLabel']?.toString() : null) ?? 'your registered WhatsApp';
+          _errorMessage = null;
+        });
+        return;
+      }
 
       if (res.statusCode == 200 && res.data != null) {
         final data = res.data;
@@ -307,15 +340,16 @@ class _VendorLoginScreenState extends ConsumerState<VendorLoginScreen> {
         final role = (userData['role'] ?? data['role'] ?? 'USER').toString().toUpperCase();
 
         final user = User.fromJson(userData);
+        final userPhoneVal = user.phone?.isNotEmpty == true ? user.phone! : (!isEmailOrUsername ? identifier : '');
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('user_data', jsonEncode(user.toJson()));
         await prefs.setString('user_role', role);
-        await prefs.setString('user_phone', phone);
+        await prefs.setString('user_phone', userPhoneVal);
 
         await SecureStorage.write('user_data', jsonEncode(user.toJson()));
         await SecureStorage.write('auth_token', token);
         await SecureStorage.write('user_role', role);
-        await SecureStorage.write('user_phone', phone);
+        await SecureStorage.write('user_phone', userPhoneVal);
         await SecureStorage.loadCache();
 
         if (!mounted) return;
@@ -330,7 +364,7 @@ class _VendorLoginScreenState extends ConsumerState<VendorLoginScreen> {
         if (!mounted) return;
 
         Widget targetConsole;
-        if (roleUpper == 'ADMIN') {
+        if (roleUpper == 'ADMIN' || roleUpper == 'SUPER_ADMIN') {
           targetConsole = const AdminDashboard();
         } else if (roleUpper == 'DELIVERY' || roleUpper == 'RIDER' || roleUpper == 'DELIVERY_PARTNER') {
           targetConsole = const DeliveryDashboard();
@@ -356,6 +390,18 @@ class _VendorLoginScreenState extends ConsumerState<VendorLoginScreen> {
       } else {
         throw Exception('Login failed');
       }
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final data = e.response?.data;
+      String msg = 'Invalid credentials or staff account not active.';
+      if (data is Map) {
+        msg = data['detail']?.toString() ?? data['error']?.toString() ?? data['message']?.toString() ?? msg;
+      }
+      setState(() {
+        _isLoading = false;
+        _errorMessage = msg;
+      });
+      HapticFeedback.vibrate();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -773,64 +819,167 @@ class _VendorLoginScreenState extends ConsumerState<VendorLoginScreen> {
                                 ),
                               ] else ...[
                                 // ─── PASSWORD LOGIN FLOW ───
-                                Text(
-                                  'PHONE / STAFF ID',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: Responsive.scaledFontSize(context, 11),
-                                    fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF94A3B8),
-                                    letterSpacing: 0.6,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                TextField(
-                                  controller: _phoneController,
-                                  keyboardType: TextInputType.text,
-                                  style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w700),
-                                  decoration: InputDecoration(
-                                    hintText: 'Phone or username',
-                                    hintStyle: GoogleFonts.plusJakartaSans(color: const Color(0xFF64748B), fontSize: 13.5),
-                                    prefixIcon: const Icon(Icons.person_outline_rounded, color: Color(0xFF60A5FA), size: 19),
-                                    filled: true,
-                                    fillColor: const Color(0xFF0A0F1D),
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF1E293B))),
-                                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF1E293B))),
-                                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5)),
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'PASSWORD',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: Responsive.scaledFontSize(context, 11),
-                                    fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF94A3B8),
-                                    letterSpacing: 0.6,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                TextField(
-                                  controller: _passwordController,
-                                  obscureText: _obscurePassword,
-                                  style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w700),
-                                  decoration: InputDecoration(
-                                    hintText: 'Enter password',
-                                    hintStyle: GoogleFonts.plusJakartaSans(color: const Color(0xFF64748B), fontSize: 13.5),
-                                    prefixIcon: const Icon(Icons.lock_outline_rounded, color: Color(0xFF60A5FA), size: 19),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(_obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: const Color(0xFF64748B), size: 19),
-                                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                if (!_requires2fa) ...[
+                                  Text(
+                                    'PHONE / STAFF ID',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: Responsive.scaledFontSize(context, 11),
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF94A3B8),
+                                      letterSpacing: 0.6,
                                     ),
-                                    filled: true,
-                                    fillColor: const Color(0xFF0A0F1D),
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF1E293B))),
-                                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF1E293B))),
-                                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5)),
                                   ),
-                                  onSubmitted: (_) => _handlePasswordLogin(),
-                                ),
+                                  const SizedBox(height: 8),
+                                  TextField(
+                                    controller: _phoneController,
+                                    keyboardType: TextInputType.text,
+                                    style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w700),
+                                    decoration: InputDecoration(
+                                      hintText: 'Email or phone',
+                                      hintStyle: GoogleFonts.plusJakartaSans(color: const Color(0xFF64748B), fontSize: 13.5),
+                                      prefixIcon: const Icon(Icons.person_outline_rounded, color: Color(0xFF60A5FA), size: 19),
+                                      filled: true,
+                                      fillColor: const Color(0xFF0A0F1D),
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF1E293B))),
+                                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF1E293B))),
+                                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5)),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'PASSWORD',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: Responsive.scaledFontSize(context, 11),
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF94A3B8),
+                                      letterSpacing: 0.6,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  TextField(
+                                    controller: _passwordController,
+                                    obscureText: _obscurePassword,
+                                    style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w700),
+                                    decoration: InputDecoration(
+                                      hintText: 'Enter password',
+                                      hintStyle: GoogleFonts.plusJakartaSans(color: const Color(0xFF64748B), fontSize: 13.5),
+                                      prefixIcon: const Icon(Icons.lock_outline_rounded, color: Color(0xFF60A5FA), size: 19),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(_obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: const Color(0xFF64748B), size: 19),
+                                        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                      ),
+                                      filled: true,
+                                      fillColor: const Color(0xFF0A0F1D),
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF1E293B))),
+                                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF1E293B))),
+                                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5)),
+                                    ),
+                                    onSubmitted: (_) => _handlePasswordLogin(),
+                                  ),
+                                ] else ...[
+                                  Container(
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF0F172A),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.45)),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            const Icon(Icons.verified_user_rounded, color: Color(0xFF60A5FA), size: 16),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              '2FA SECURITY CHECK',
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: Responsive.scaledFontSize(context, 11),
+                                                fontWeight: FontWeight.w800,
+                                                color: const Color(0xFF60A5FA),
+                                                letterSpacing: 0.6,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Enter the 6-digit code sent to $_twoFaHint',
+                                          style: GoogleFonts.plusJakartaSans(fontSize: 12, color: const Color(0xFFCBD5E1), fontWeight: FontWeight.w500),
+                                        ),
+                                        const SizedBox(height: 14),
+                                        TextField(
+                                          controller: _twoFaOtpController,
+                                          keyboardType: TextInputType.number,
+                                          maxLength: 6,
+                                          autofocus: true,
+                                          style: GoogleFonts.plusJakartaSans(
+                                            color: Colors.white,
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: 8,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                          decoration: InputDecoration(
+                                            counterText: '',
+                                            hintText: '• • • • • •',
+                                            hintStyle: GoogleFonts.plusJakartaSans(color: const Color(0xFF475569)),
+                                            filled: true,
+                                            fillColor: const Color(0xFF0A0F1D),
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF1E293B))),
+                                            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF1E293B))),
+                                            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5)),
+                                          ),
+                                          onChanged: (val) {
+                                            if (val.trim().length == 6 && !_isLoading) {
+                                              _handlePasswordLogin();
+                                            }
+                                          },
+                                          onSubmitted: (_) => _handlePasswordLogin(),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            GestureDetector(
+                                              onTap: _isLoading
+                                                  ? null
+                                                  : () {
+                                                      setState(() {
+                                                        _requires2fa = false;
+                                                        _twoFaOtpController.clear();
+                                                        _errorMessage = null;
+                                                      });
+                                                    },
+                                              child: Text(
+                                                '← Back to Password',
+                                                style: GoogleFonts.plusJakartaSans(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: const Color(0xFF94A3B8),
+                                                ),
+                                              ),
+                                            ),
+                                            GestureDetector(
+                                              onTap: _isLoading ? null : () => _handlePasswordLogin(twoFactorChannelOverride: 'whatsapp'),
+                                              child: Text(
+                                                'Send on WhatsApp instead',
+                                                style: GoogleFonts.plusJakartaSans(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: const Color(0xFF60A5FA),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
 
                                 if (_errorMessage != null) ...[
                                   const SizedBox(height: 12),
@@ -883,7 +1032,7 @@ class _VendorLoginScreenState extends ConsumerState<VendorLoginScreen> {
                                     child: _isLoading
                                         ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                                         : Text(
-                                            'Login with Password',
+                                            _requires2fa ? 'Verify 2FA & Enter Console' : 'Login with Password',
                                             style: GoogleFonts.plusJakartaSans(fontSize: 14.5, fontWeight: FontWeight.w800, color: Colors.white),
                                           ),
                                   ),

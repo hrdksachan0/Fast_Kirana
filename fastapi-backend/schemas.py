@@ -23,6 +23,7 @@ class LoginRequest(BaseModel):
     email: str = Field(..., description="Email or phone number")
     password: Optional[str] = Field(None, description="Password for password login")
     twoFactorOtp: Optional[str] = Field(None, description="6-digit 2FA OTP for Admin login")
+    twoFactorChannel: Optional[str] = Field("email", description="2FA delivery channel: 'email' (default) or 'whatsapp'")
 
 class SignupRequest(BaseModel):
     email: EmailStr

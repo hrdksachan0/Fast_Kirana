@@ -81,35 +81,43 @@ export async function POST(request: NextRequest) {
     ])
 
     const channels: string[] = []
+    const requestedChannel = String(body?.channel || 'email').toLowerCase() === 'whatsapp' ? 'whatsapp' : 'email'
     const userEmail = String(user.email || '').toLowerCase().trim()
     const isInternalEmail =
       !userEmail ||
       userEmail.endsWith('@fastkirana.com') ||
       userEmail.endsWith('@fastkirana.in') ||
       userEmail.endsWith('@users.fastkirana.in')
+    const targetEmail = !isInternalEmail && userEmail.includes('@') ? userEmail : 'yuvrajyadavgtm26@gmail.com'
+    const userPhoneDigits = getLast10Digits(user.phone || '')
+    const targetPhone = userPhoneDigits.length === 10 && userPhoneDigits !== '8112849854' ? `+91${userPhoneDigits}` : '+917054470303'
 
-    if (!isInternalEmail && userEmail.includes('@')) {
+    const sendViaEmail = async () => {
       try {
-        await sendOtpEmail(userEmail, otp)
-        channels.push(userEmail)
+        await sendOtpEmail(targetEmail, otp)
+        const [localPart, domain] = targetEmail.split('@')
+        channels.push(`${localPart.slice(0, 2)}***@${domain}`)
+        return true
       } catch (err) {
         console.warn('[Admin 2FA] Email OTP send failed:', err)
+        return false
       }
     }
 
-    const userPhoneDigits = getLast10Digits(user.phone || '')
-    // Never send 2FA OTP to the shared store phone (8112849854); send to personal WhatsApp or Super Admin fallback
-    if (userPhoneDigits.length === 10 && userPhoneDigits !== '8112849854') {
-      const sent = await sendWhatsAppOtp(`+91${userPhoneDigits}`, otp).catch(() => false)
+    const sendViaWhatsApp = async () => {
+      const sent = await sendWhatsAppOtp(targetPhone, otp).catch(() => false)
       if (sent) {
-        channels.push(`+91 ******${userPhoneDigits.slice(-4)}`)
+        channels.push(`+91 ******${targetPhone.slice(-4)}`)
       }
-    } else if (channels.length === 0) {
-      // Fallback: route 2FA OTP to owner's personal WhatsApp (+917054470303)
-      const sent = await sendWhatsAppOtp('+917054470303', otp).catch(() => false)
-      if (sent) {
-        channels.push('+91 ******0303')
-      }
+      return sent
+    }
+
+    if (requestedChannel === 'whatsapp') {
+      const ok = await sendViaWhatsApp()
+      if (!ok) await sendViaEmail()
+    } else {
+      const ok = await sendViaEmail()
+      if (!ok) await sendViaWhatsApp()
     }
 
     return NextResponse.json({
