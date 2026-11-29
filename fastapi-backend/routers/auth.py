@@ -758,15 +758,15 @@ async def login(
             )
             target_email = raw_user_email if (not is_internal_email and "@" in raw_user_email) else "yuvrajyadavgtm26@gmail.com"
             user_phone_digits = re.sub(r"\D", "", user.phone or "")[-10:]
-            target_phone = f"+91{user_phone_digits}" if (len(user_phone_digits) == 10 and user_phone_digits != "8112849854") else "+917054470303"
+            target_phone = f"+91{user_phone_digits}" if len(user_phone_digits) == 10 else "+917054470303"
 
             async def _send_2fa_email(to_addr: str, code: str) -> bool:
                 resend_key = os.getenv("RESEND_API_KEY", "").strip().strip('"').strip("'")
                 if not resend_key:
                     return False
-                from_addr = os.getenv("EMAIL_FROM", "").strip().strip('"').strip("'") or "FastMinute <onboarding@resend.dev>"
+                from_addr = os.getenv("EMAIL_FROM", "").strip().strip('"').strip("'") or "FastMinute <noreply@fastkirana.in>"
                 if any(d in from_addr for d in ("@gmail.com", "@yahoo.com", "@outlook.com")):
-                    from_addr = "onboarding@resend.dev"
+                    from_addr = "FastMinute <noreply@fastkirana.in>"
                 try:
                     import httpx
                     async with httpx.AsyncClient(timeout=8.0) as client:
@@ -780,7 +780,10 @@ async def login(
                                 "html": f"<p>Your FastMinute Admin 2FA verification code is <strong style='font-size:20px;letter-spacing:4px'>{code}</strong>. Valid for 5 minutes.</p>",
                             },
                         )
-                        return 200 <= r.status_code < 300
+                        if not (200 <= r.status_code < 300):
+                            logger.warning(f"[AUTH] 2FA email Resend returned {r.status_code}: {r.text}")
+                            return False
+                        return True
                 except Exception as email_err:
                     logger.warning(f"[AUTH] 2FA email send failed: {email_err}")
                     return False

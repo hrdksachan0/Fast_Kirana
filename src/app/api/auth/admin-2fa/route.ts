@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
       userEmail.endsWith('@users.fastkirana.in')
     const targetEmail = !isInternalEmail && userEmail.includes('@') ? userEmail : 'yuvrajyadavgtm26@gmail.com'
     const userPhoneDigits = getLast10Digits(user.phone || '')
-    const targetPhone = userPhoneDigits.length === 10 && userPhoneDigits !== '8112849854' ? `+91${userPhoneDigits}` : '+917054470303'
+    const targetPhone = userPhoneDigits.length === 10 ? `+91${userPhoneDigits}` : '+917054470303'
 
     const sendViaEmail = async () => {
       try {
