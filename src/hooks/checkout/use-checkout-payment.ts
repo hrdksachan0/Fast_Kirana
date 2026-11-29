@@ -91,6 +91,7 @@ export function useCheckoutPayment({
 
   const [paymentMethod, setPaymentMethod] = useState<'COD' | 'UPI' | 'CARD' | 'WALLET'>('COD')
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
+  const [isSessionVerifyOpen, setIsSessionVerifyOpen] = useState(false)
   const [isPlacingOrder, setIsPlacingOrder] = useState(false)
   const [activePendingOrderId, setActivePendingOrderId] = useState<string | null>(null)
   const [failedPaymentOrder, setFailedPaymentOrder] = useState<{
@@ -281,8 +282,7 @@ export function useCheckoutPayment({
       } else {
         setOverlayState(null)
         if (res.status === 401) {
-          toast.error('Session expired — please sign in again to place your order.')
-          router.push('/login?callbackUrl=/checkout')
+          setIsSessionVerifyOpen(true)
           setIsPlacingOrder(false)
           return
         }
@@ -971,6 +971,8 @@ export function useCheckoutPayment({
     setPaymentMethod,
     isPaymentModalOpen,
     setIsPaymentModalOpen,
+    isSessionVerifyOpen,
+    setIsSessionVerifyOpen,
     isPlacingOrder,
     activePendingOrderId,
     failedPaymentOrder,

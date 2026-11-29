@@ -319,6 +319,8 @@ class SignupRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str
     password: str
+    twoFactorOtp: Optional[str] = None
+    twoFactorChannel: Optional[str] = "email"
 
 
 class OTPRequest(BaseModel):

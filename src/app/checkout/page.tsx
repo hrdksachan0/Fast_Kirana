@@ -30,6 +30,7 @@ import { CheckoutMobileBar } from '@/components/checkout/checkout-mobile-bar'
 import { PaymentSelectionModal } from '@/components/checkout/payment-selection-modal'
 import { PaymentFailedCodModal } from '@/components/checkout/payment-failed-cod-modal'
 import { CheckoutProcessingOverlay } from '@/components/checkout/checkout-processing-overlay'
+import { SessionVerifySheet } from '@/components/checkout/session-verify-sheet'
 import { useSwipeBack } from '@/components/shared/swipe-back-wrapper'
 
 export default function CheckoutPage() {
@@ -466,6 +467,15 @@ export default function CheckoutPage() {
         totalAmount={pricing.grandTotal}
         isCod={payment.paymentMethod === 'COD'}
         trackingUrl={payment.trackingUrl}
+      />
+
+      {/* Quick Session Re-Verification Bottom Sheet (on 401 / expired session) */}
+      <SessionVerifySheet
+        isOpen={payment.isSessionVerifyOpen}
+        onClose={() => payment.setIsSessionVerifyOpen(false)}
+        initialPhone={selectedAddress?.phone || recipientPhone || ''}
+        grandTotal={pricing.grandTotal}
+        onVerified={() => payment.handlePlaceOrderClick()}
       />
     </div>
   )

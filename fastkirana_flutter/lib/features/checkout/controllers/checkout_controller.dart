@@ -8,12 +8,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_cashfree_pg_sdk/api/cferrorresponse/cferrorresponse.dart';
 import 'payment_gateway_handler.dart';
+import '../widgets/session_verify_sheet.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 import '../../../core/routes/page_transitions.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/services/location_service.dart';
+import '../../../core/services/secure_storage_service.dart';
 import '../../../core/services/logger_service.dart';
 import '../../../core/services/tracer_service.dart';
 import '../../../core/services/customer_sound_service.dart';
@@ -1619,12 +1621,18 @@ class CheckoutController extends StateNotifier<CheckoutState> {
           if (isAuthError) {
             await SecureStorage.write('auth_token', '');
             if (context.mounted) {
-              AppToast.showError(
+              final verified = await showSessionVerifySheet(
                 context,
-                'Session Expired',
-                subtitle: 'Please verify your mobile number to continue.',
+                initialPhone: '',
+                grandTotal: grandTotal,
               );
-              Navigator.of(context).pushNamed('/login');
+              if (verified && context.mounted) {
+                AppToast.showSuccess(
+                  context,
+                  'Verified!',
+                  subtitle: 'Tap Proceed to Pay to complete your order.',
+                );
+              }
             }
             return;
           }
