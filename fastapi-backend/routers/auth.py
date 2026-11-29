@@ -764,9 +764,9 @@ async def login(
                 resend_key = os.getenv("RESEND_API_KEY", "").strip().strip('"').strip("'")
                 if not resend_key:
                     return False
-                from_addr = os.getenv("EMAIL_FROM", "").strip().strip('"').strip("'") or "FastMinute <noreply@fastkirana.in>"
+                from_addr = os.getenv("EMAIL_FROM", "").strip().strip('"').strip("'") or "FastMinute <noreply@fastminute.in>"
                 if any(d in from_addr for d in ("@gmail.com", "@yahoo.com", "@outlook.com")):
-                    from_addr = "FastMinute <noreply@fastkirana.in>"
+                    from_addr = "FastMinute <noreply@fastminute.in>"
                 try:
                     import httpx
                     async with httpx.AsyncClient(timeout=8.0) as client:
