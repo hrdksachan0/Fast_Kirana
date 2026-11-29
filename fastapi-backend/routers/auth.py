@@ -1275,6 +1275,13 @@ async def verify_otp(
     )
     if sorted_users:
         user = sorted_users[0]
+        resolved_role = (user.role.value if hasattr(user.role, 'value') else str(user.role or '')).upper()
+        if resolved_role in ("ADMIN", "SUPER_ADMIN") and user.id != "cmtonjafz0000toidff0801s5":
+            logger.warning(f"[OTP-VERIFY] Blocked OTP login for non-owner ADMIN user_id={user.id} phone={phone}")
+            raise HTTPException(
+                status_code=403,
+                detail="OTP login is disabled for Admin accounts. Please sign in with password and 2FA."
+            )
 
     if not user:
         try:

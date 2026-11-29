@@ -30,7 +30,7 @@ def generate_restaurant_slug(name: str) -> str:
 
 _restaurants_cache: Dict[str, Any] = {}
 _restaurants_cache_time: float = 0
-RESTAURANTS_CACHE_TTL: float = 60.0
+RESTAURANTS_CACHE_TTL: float = 5.0
 
 def clear_restaurants_cache():
     global _restaurants_cache, _restaurants_cache_time
@@ -72,7 +72,7 @@ async def get_restaurants(
     now = time.time()
     if not is_admin and not all and not search:
         if cache_key in _restaurants_cache and (now - _restaurants_cache_time) < RESTAURANTS_CACHE_TTL:
-            response.headers["Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=86400"
+            response.headers["Cache-Control"] = "public, s-maxage=5, stale-while-revalidate=15"
             response.headers["X-FastKirana-Cache"] = "HIT"
             return _restaurants_cache[cache_key]
 
@@ -156,7 +156,7 @@ async def get_restaurants(
         globals()["_restaurants_cache_time"] = now
         response.headers["X-FastKirana-Cache"] = "MISS"
 
-    response.headers["Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=86400"
+    response.headers["Cache-Control"] = "public, s-maxage=5, stale-while-revalidate=15"
     return result
 
 

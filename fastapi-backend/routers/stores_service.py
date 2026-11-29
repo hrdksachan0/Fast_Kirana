@@ -131,7 +131,7 @@ HUBS_CACHE_TTL: float = 60.0
 
 _status_cache: Dict[str, Any] = {}
 _status_cache_time: float = 0
-STATUS_CACHE_TTL: float = 30.0
+STATUS_CACHE_TTL: float = 5.0
 
 def clear_stores_cache():
     global _hubs_cache, _hubs_cache_time, _status_cache, _status_cache_time
@@ -316,7 +316,7 @@ async def get_store_status(
     now = time.time()
 
     if cache_key in _status_cache and (now - _status_cache_time) < STATUS_CACHE_TTL:
-        response.headers["Cache-Control"] = "public, s-maxage=15, stale-while-revalidate=30"
+        response.headers["Cache-Control"] = "public, s-maxage=5, stale-while-revalidate=15"
         response.headers["X-FastKirana-Cache"] = "HIT"
         return _status_cache[cache_key]
 
@@ -417,7 +417,7 @@ async def get_store_status(
         _status_cache[cache_key] = payload
         _status_cache_time = now
 
-        response.headers["Cache-Control"] = "public, s-maxage=15, stale-while-revalidate=30"
+        response.headers["Cache-Control"] = "public, s-maxage=5, stale-while-revalidate=15"
         response.headers["X-FastKirana-Cache"] = "MISS"
         return payload
     except Exception as e:
